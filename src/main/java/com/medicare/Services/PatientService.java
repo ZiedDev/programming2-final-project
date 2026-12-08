@@ -1,5 +1,5 @@
 package com.medicare.Services;
 
-public class PatientsService {
+public class PatientService {
     
 }

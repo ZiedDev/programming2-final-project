@@ -13,6 +13,7 @@ public class Patient implements Serializable {
     private String address;
     private LocalDate dob;
     private String emergencyContact;
+    private boolean active;
 
     // medical history
     // appointments
@@ -26,6 +27,7 @@ public class Patient implements Serializable {
         this.address = address;
         this.dob = dob;
         this.emergencyContact = emergencyContact;
+        this.active = true;
     }
 
     public String getId() {
@@ -70,5 +72,13 @@ public class Patient implements Serializable {
 
     public void setEmergencyContact(String emergencyContact) {
         this.emergencyContact = emergencyContact;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }
