@@ -1,8 +1,7 @@
-module com.github.zieddev.programming2finalproject {
+module com.medicare {
     requires javafx.controls;
     requires javafx.fxml;
 
-
-    opens com.github.zieddev.programming2finalproject to javafx.fxml;
-    exports com.github.zieddev.programming2finalproject;
+    opens com.medicare.ui to javafx.fxml;
+    exports com.medicare;
 }
