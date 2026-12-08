@@ -40,14 +40,4 @@ public class FileHandler {
             return new ArrayList<>();
         }
     }
-
-    //////////////////
-
-    // public static void saveEmployees(List<Employee> employees) throws IOException {
-    //     saveData(EMPLOYEES_FILE, employees);
-    // }
-
-    // public static List<Employee> loadEmployees() {
-    //     return loadData(EMPLOYEES_FILE);
-    // }
 }
