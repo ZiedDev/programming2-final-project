@@ -11,5 +11,5 @@ public class Medication implements Serializable {
     // stockQuantity
     // reorderLevel
     // unitPrice
-    // StockStatus
+    // StockStatus  (DERIVED)
 }

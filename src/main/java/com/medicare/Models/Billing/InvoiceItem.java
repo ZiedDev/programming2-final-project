@@ -8,5 +8,5 @@ public class InvoiceItem implements Serializable {
     // description
     // quantity
     // unitPrice
-    // amount
+    // amount   (DERIVED)
 }

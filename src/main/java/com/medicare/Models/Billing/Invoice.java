@@ -11,9 +11,10 @@ public class Invoice implements Serializable {
     // InvoiceState
     // List<InvoiceItem>
 
-    // subtotal
+    // subtotal     (DERIVED)
     // discount
-    // total
+    // total        (DERIVED)  
     // paid
-    // remaining
+    // remaining    (DERIVED)
+    // List<Payment>
 }

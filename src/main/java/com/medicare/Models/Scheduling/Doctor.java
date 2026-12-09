@@ -7,6 +7,9 @@ public class Doctor implements Serializable {
 
     private boolean active;
     private String specialty;
+
+    // ID
+    // name
     
     // Department
     // WorkingSchedule

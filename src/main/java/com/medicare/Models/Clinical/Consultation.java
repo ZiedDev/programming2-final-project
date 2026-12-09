@@ -18,6 +18,7 @@ public class Consultation implements Serializable {
     // diagnosis
     // notes
     // List<Prescription>
+    // Medical Tests: List<String>
 
     // requestedTests?
 }
