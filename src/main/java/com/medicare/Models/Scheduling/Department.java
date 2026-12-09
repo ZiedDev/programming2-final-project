@@ -7,6 +7,8 @@ public class Department implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final String name;
+    // List<Doctor> [aggregates -> IDs]
+    // List<Appointment> [ref -> IDs]
 
     public Department(String name) {
         this.name = name;

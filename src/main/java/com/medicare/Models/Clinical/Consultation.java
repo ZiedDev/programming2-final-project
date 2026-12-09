@@ -6,19 +6,18 @@ public class Consultation implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // id
-    // Appointment (optional)
+    // Appointment [ref -> ID, 0..1]
     // VisitType
-    // Patient
-    // Doctor
+    // Patient [ref -> ID]
+    // Doctor [ref -> ID]
     // dateTime
     // symptoms
     // completed
 
-    // VitalSigns
+    // VitalSigns [composes 1-1]
     // diagnosis
     // notes
-    // List<Prescription>
+    // List<Prescription> [aggregates -> IDs]
+    // Invoice [ref -> ID, 0..1]
     // Medical Tests: List<String>
-
-    // requestedTests?
 }

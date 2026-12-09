@@ -15,7 +15,9 @@ public class Patient implements Serializable {
     private String emergencyContact;
     private boolean active;
 
-    // List<Appointment>
-    // List<Invoice>
-    // MedicalFile
+    // MedicalFile [composes 1-1]
+    // List<Appointment> [aggregates -> IDs]
+    // List<Consultation> [aggregates -> IDs]
+    // List<Invoice> [aggregates -> IDs]
+    // QueueEntry [ref -> active, 0..1]
 }

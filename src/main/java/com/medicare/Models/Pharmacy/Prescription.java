@@ -7,12 +7,15 @@ public class Prescription implements Serializable {
     // ID
     // Consultation
 
-    // Medication
+    // Medication [ref -> ID]
     // dosage
     // frequency
     // duration
     // instructions
+    // quantityPrescribed
+    // quantityDispensed
     // PrescriptionStatus
+    // List<DispenseRecord> [aggregates -> IDs]
     // quantityPrescribed
     // quantityDispensed 
 }

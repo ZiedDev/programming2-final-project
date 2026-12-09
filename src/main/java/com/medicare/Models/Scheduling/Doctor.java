@@ -10,9 +10,12 @@ public class Doctor implements Serializable {
 
     // ID
     // name
-    
-    // Department
-    // WorkingSchedule
-    // List<Appointment>
+    // User [ref -> ID, 0..1]
+
+    // Department [ref -> ID]
+    // WorkingSchedule [composes 1-1]
+    // List<Appointment> [aggregates -> IDs]
+    // List<Consultation> [aggregates -> IDs]
+    // List<QueueEntry> [aggregates -> IDs]
     // consultation fees
 }
