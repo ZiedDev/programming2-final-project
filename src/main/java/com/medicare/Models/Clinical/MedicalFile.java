@@ -5,8 +5,8 @@ import java.io.Serializable;
 public class MedicalFile implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    // patient
+    // Patient
     // allergies
     // chronic conditions / medical history?
-    // consultations
+    // List<Consultation>
 }

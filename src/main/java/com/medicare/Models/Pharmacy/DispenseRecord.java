@@ -6,9 +6,9 @@ public class DispenseRecord implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // id
-    // prescription
-    // medication
-    // pharmacist
+    // Prescription
+    // Medication
+    // pharmacist (User / PharmacistRole)
     // quantityDispensed
     // dispensedAt
 }

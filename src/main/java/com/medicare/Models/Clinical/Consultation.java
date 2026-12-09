@@ -6,18 +6,18 @@ public class Consultation implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // id
-    // appointment
-    // visit type TODO: (ENUM: Follow-up, Consultation, Check-up) 
-    // patient
-    // doctor
+    // Appointment (optional)
+    // VisitType
+    // Patient
+    // Doctor
     // dateTime
     // symptoms
     // completed
 
-    // vitalSigns
+    // VitalSigns
     // diagnosis
     // notes
-    // prescriptions
+    // List<Prescription>
 
     // requestedTests?
 }

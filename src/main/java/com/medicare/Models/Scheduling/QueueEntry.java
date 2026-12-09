@@ -6,11 +6,11 @@ public class QueueEntry implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // tokenNumber
-    // appointment (optional)
-    // patient
-    // doctor
-    // priority (QueuePriority)
-    // status (QueueStatus)
+    // Appointment (optional)
+    // Patient
+    // Doctor
+    // QueuePriority
+    // QueueStatus
     // checkedInAt
     // calledAt
 }

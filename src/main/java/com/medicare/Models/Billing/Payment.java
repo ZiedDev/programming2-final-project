@@ -6,9 +6,9 @@ public class Payment implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // id
-    // invoice
+    // Invoice
     // amount
     // method
     // paidAt
-    // recordedBy?
+    // recordedBy (User)?
 }

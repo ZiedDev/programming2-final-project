@@ -6,10 +6,10 @@ public class Invoice implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // ID
-    // patient
+    // Patient
     // date
     // InvoiceState
-    // InvoiceItems
+    // List<InvoiceItem>
 
     // subtotal
     // discount

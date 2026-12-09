@@ -8,8 +8,8 @@ public class Doctor implements Serializable {
     private boolean active;
     private String specialty;
     
-    // department
-    // working schedule
-    // appointments
+    // Department
+    // WorkingSchedule
+    // List<Appointment>
     // consultation fees
 }
