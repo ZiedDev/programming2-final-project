@@ -7,14 +7,17 @@ public class Consultation implements Serializable {
 
     // id
     // appointment
+    // visit type TODO: (ENUM: Follow-up, Consultation, Check-up) 
     // patient
     // doctor
     // dateTime
     // symptoms
+    // completed
+
     // vitalSigns
     // diagnosis
     // notes
-    // requestedTests
     // prescriptions
-    // completed
+
+    // requestedTests?
 }

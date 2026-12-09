@@ -10,5 +10,5 @@ public class Payment implements Serializable {
     // amount
     // method
     // paidAt
-    // recordedBy
+    // recordedBy?
 }

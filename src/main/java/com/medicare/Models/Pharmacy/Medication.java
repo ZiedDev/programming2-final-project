@@ -11,4 +11,5 @@ public class Medication implements Serializable {
     // stockQuantity
     // reorderLevel
     // unitPrice
+    // Stock status TODO: in out low stock enum
 }

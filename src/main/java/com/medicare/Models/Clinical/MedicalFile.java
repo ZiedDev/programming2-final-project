@@ -7,6 +7,6 @@ public class MedicalFile implements Serializable {
 
     // patient
     // allergies
-    // chronic conditions / medical history
+    // chronic conditions / medical history?
     // consultations
 }
