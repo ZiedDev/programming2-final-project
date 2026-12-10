@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="8" styleClass="card" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.medicare.ui.pages.LoginController">
+    <Label fx:id="title" styleClass="page-title" text="Login" />
+   <Button fx:id="moveButton" mnemonicParsing="false" text="Go To Home" />
+</VBox>
