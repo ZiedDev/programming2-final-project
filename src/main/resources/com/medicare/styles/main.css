@@ -1,0 +1,60 @@
+.root {
+    /* Palette */
+    -bg-canvas:           #F4F7FA;
+    -bg-surface:          #FFFFFF;
+    -bg-sidebar:          #0F172A;
+    -bg-sidebar-hover:    #1E293B;
+    -border-subtle:       #E2E8F0;
+    -border-sidebar:      #1E293B;
+
+    -accent:              #0D9488;
+    -accent-hover:        #0F766E;
+    -danger:              #DC2626;
+    -danger-soft:         rgba(220, 38, 38, 0.14);
+    -danger-soft-hover:   rgba(220, 38, 38, 0.25);
+
+    -text-primary:        #0F172A;
+    -text-muted:          #64748B;
+    -text-on-dark:        #F8FAFC;
+    -text-on-dark-muted:  #94A3B8;
+
+    /* Typography */
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -bg-canvas;
+    -fx-text-fill: -text-primary;
+}
+
+.app-canvas {
+    -fx-background-color: -bg-canvas;
+}
+
+.page-container {
+    -fx-padding: 24 28;
+}
+
+.card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 20 22;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.muted-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+}

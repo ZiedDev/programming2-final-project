@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.components.SidebarController"
+      stylesheets="@../../styles/components/sidebar.css"
+      styleClass="sidebar"
+      spacing="6">
+
+    <!-- Brand Header -->
+    <VBox styleClass="brand-box" spacing="2">
+        <Label text="Medicare" styleClass="brand-title"/>
+        <Label text="HOSPITAL SYSTEM" styleClass="brand-subtitle"/>
+    </VBox>
+
+    <Region styleClass="sidebar-divider">
+        <VBox.margin>
+            <Insets bottom="8"/>
+        </VBox.margin>
+    </Region>
+
+    <!-- Navigation Buttons (populated dynamically added from Route -->
+    <VBox fx:id="navContainer" spacing="4"/>
+
+    <Region VBox.vgrow="ALWAYS"/>
+
+    <Region styleClass="sidebar-divider">
+        <VBox.margin>
+            <Insets top="8" bottom="10"/>
+        </VBox.margin>
+    </Region>
+
+    <HBox styleClass="user-footer" spacing="10" alignment="CENTER_LEFT">
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label fx:id="userNameLabel" text="Admin User" styleClass="user-name"/>
+            <Label fx:id="userRoleLabel" text="Administrator" styleClass="user-role"/>
+        </VBox>
+        <Button text="Sign Out" onAction="#handleSignOut" styleClass="btn-logout"/>
+    </HBox>
+</VBox>

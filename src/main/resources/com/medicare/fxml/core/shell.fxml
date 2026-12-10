@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.medicare.ui.core.ShellController"
+            styleClass="app-canvas"
+            prefWidth="1024"
+            prefHeight="720">
+    <left>
+        <fx:include fx:id="sidebar" source="../components/sidebar.fxml"/>
+    </left>
+
+    <center>
+        <StackPane fx:id="contentArea" styleClass="page-container"/>
+    </center>
+</BorderPane>

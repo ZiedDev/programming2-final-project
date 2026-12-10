@@ -1,0 +1,84 @@
+.sidebar {
+    -fx-background-color: -bg-sidebar;
+    -fx-pref-width: 232px;
+    -fx-min-width: 232px;
+    -fx-max-width: 232px;
+    -fx-padding: 20 12 16 12;
+}
+
+.brand-box {
+    -fx-padding: 2 8 14 8;
+}
+
+.brand-title {
+    -fx-text-fill: -text-on-dark;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.brand-subtitle {
+    -fx-text-fill: -accent;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.sidebar-divider {
+    -fx-background-color: -border-sidebar;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+}
+
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-on-dark-muted;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-max-width: Infinity;
+}
+
+.nav-btn:hover {
+    -fx-background-color: -bg-sidebar-hover;
+    -fx-text-fill: -text-on-dark;
+}
+
+.nav-btn-active,
+.nav-btn-active:hover {
+    -fx-background-color: -accent;
+    -fx-text-fill: -text-on-dark;
+}
+
+.user-footer {
+    -fx-background-color: -bg-sidebar-hover;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12;
+}
+
+.user-name {
+    -fx-text-fill: -text-on-dark;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.user-role {
+    -fx-text-fill: -text-on-dark-muted;
+    -fx-font-size: 11px;
+}
+
+.btn-logout {
+    -fx-background-color: -danger-soft;
+    -fx-text-fill: #FCA5A5;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 5 10;
+    -fx-cursor: hand;
+}
+
+.btn-logout:hover {
+    -fx-background-color: -danger-soft-hover;
+    -fx-text-fill: -text-on-dark;
+}
