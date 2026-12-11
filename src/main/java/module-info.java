@@ -2,6 +2,10 @@ module com.medicare {
     requires javafx.controls;
     requires javafx.fxml;
 
+    requires org.kordamp.ikonli.core;
+    requires org.kordamp.ikonli.javafx;
+    requires org.kordamp.ikonli.fluentui;
+
     opens com.medicare.ui.core to javafx.fxml;
     opens com.medicare.ui.components to javafx.fxml;
     opens com.medicare.ui.pages to javafx.fxml;

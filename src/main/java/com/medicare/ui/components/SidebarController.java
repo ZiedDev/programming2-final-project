@@ -2,10 +2,12 @@ package com.medicare.ui.components;
 
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.Route;
+import com.medicare.ui.theme.AppIcon;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -17,6 +19,7 @@ public class SidebarController {
 
     private AppContext context;
     private final Map<Route, Button> navButtons = new EnumMap<>(Route.class);
+    private static final Map<Route, AppIcon> ICONS = Map.of(Route.HOME, AppIcon.HOME, Route.PATIENTS, AppIcon.PATIENTS, Route.DOCTORS, AppIcon.DOCTORS);
     private Button activeButton;
 
     public void init(AppContext context) {
@@ -30,7 +33,12 @@ public class SidebarController {
     }
 
     private void addNavButton(Route route) {
-        Button button = new Button(route.getTitle());
+        Button button = new Button(
+                route.getTitle(),
+                ICONS.get(route).icon()
+                        .color(Color.valueOf("ffffff"))
+                        .size(16)
+        );
         button.getStyleClass().add("nav-btn");
         button.setOnAction(event -> context.navigate(route));
 

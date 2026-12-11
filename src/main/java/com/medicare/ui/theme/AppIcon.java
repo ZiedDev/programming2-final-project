@@ -1,0 +1,51 @@
+package com.medicare.ui.theme;
+
+import javafx.scene.paint.Color;
+import org.kordamp.ikonli.Ikon;
+import org.kordamp.ikonli.fluentui.FluentUiRegularAL;
+import org.kordamp.ikonli.fluentui.FluentUiRegularMZ;
+import org.kordamp.ikonli.javafx.FontIcon;
+
+public enum AppIcon {
+    HOME(FluentUiRegularAL.HOME_24),
+    PATIENTS(FluentUiRegularMZ.PEOPLE_24),
+    DOCTORS(FluentUiRegularMZ.STETHOSCOPE_24),
+    ADD(FluentUiRegularAL.ADD_24),
+    EDIT(FluentUiRegularAL.EDIT_24),
+    DELETE(FluentUiRegularAL.DELETE_24),
+    LOGOUT(FluentUiRegularMZ.SIGN_OUT_24);
+
+    private final Ikon ikon;
+
+    AppIcon(Ikon ikon) {
+        this.ikon = ikon;
+    }
+
+    public Icon icon() {
+        return new Icon(ikon);
+    }
+
+    public Icon size(int size) {
+        return icon().size(size);
+    }
+
+    public Icon color(Color color) {
+        return icon().color(color);
+    }
+
+    public static class Icon extends FontIcon {
+        private Icon(Ikon ikon) {
+            super(ikon);
+        }
+
+        public Icon size(int size) {
+            setIconSize(size);
+            return this;
+        }
+
+        public Icon color(Color color) {
+            setIconColor(color);
+            return this;
+        }
+    }
+}
