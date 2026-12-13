@@ -19,7 +19,7 @@ public class SidebarController {
 
     private AppContext context;
     private final Map<Route, Button> navButtons = new EnumMap<>(Route.class);
-    private static final Map<Route, AppIcon> ICONS = Map.of(Route.HOME, AppIcon.HOME, Route.PATIENTS, AppIcon.PATIENTS, Route.DOCTORS, AppIcon.DOCTORS);
+    private static final Map<Route, AppIcon> ICONS = Map.of(Route.HOME, AppIcon.HOME, Route.PATIENTS, AppIcon.PATIENTS, Route.DOCTORS, AppIcon.DOCTORS, Route.USERS, AppIcon.USERS);
     private Button activeButton;
 
     public void init(AppContext context) {

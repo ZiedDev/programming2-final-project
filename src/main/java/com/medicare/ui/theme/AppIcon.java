@@ -13,7 +13,8 @@ public enum AppIcon {
     ADD(FluentUiRegularAL.ADD_24),
     EDIT(FluentUiRegularAL.EDIT_24),
     DELETE(FluentUiRegularAL.DELETE_24),
-    LOGOUT(FluentUiRegularMZ.SIGN_OUT_24);
+    LOGOUT(FluentUiRegularMZ.SIGN_OUT_24),
+    USERS(FluentUiRegularMZ.PEOPLE_24);
 
     private final Ikon ikon;
 

@@ -1,5 +1,6 @@
 package com.medicare.ui.pages;
 
-public class UsersController {
+import com.medicare.ui.core.PageController;
+public class UsersController extends PageController {
     
 }
