@@ -34,7 +34,7 @@ public class ShellController {
             registerPage(route);
 
         // starting route
-        navigate(Route.HOME);
+        navigate(Route.LOGIN);
     }
 
     private void registerPage(Route route) throws IOException {

@@ -58,3 +58,16 @@
     -fx-font-size: 12px;
     -fx-text-fill: -text-muted;
 }
+
+.primary-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 16;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: -accent-hover;
+}

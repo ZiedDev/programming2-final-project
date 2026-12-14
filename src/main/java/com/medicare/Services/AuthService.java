@@ -44,7 +44,7 @@ public class AuthService {
         }
     }
 
-    public void login(String username, String password) {
+    public void login(String username, String password) throws IllegalArgumentException, IllegalStateException {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
             throw new IllegalArgumentException("Username and password cannot be blank");
         }
