@@ -11,7 +11,7 @@ public class Doctor implements Serializable {
     private String ID;
     private String name;
     private String userID; // Reference to User ID
-    private String departmentID; // Reference to Department
+    private String departmentName; // Reference to Department
     private WorkingSchedule workingSchedule; // Reference to Working Schedule
     // private List<Appointment> appointments; // List of Appointments , TODO :i
     // might need to reference by ID cuz their
@@ -20,23 +20,27 @@ public class Doctor implements Serializable {
     // private List<QueueEntry> queueEntries; // List of Queue Entries
     private int consultationFee; // Consultation fee in EGP
 
-    public Doctor(String name, String specialty, String userID, String departmentID, WorkingSchedule workingSchedule,
+    public Doctor(String name, String specialty, String userID, String departmentName, WorkingSchedule workingSchedule,
             int consultationFee) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Doctor name cannot be blank");
+        }
+        if (consultationFee < 0) {
+            throw new IllegalArgumentException("Consultation fee cannot be negative");
+        }
         this.ID = UUID.randomUUID().toString();
-        this.name = name;
+        this.name = name.trim();
         this.specialty = specialty;
         this.userID = userID;
-        this.departmentID = departmentID;
-        this.workingSchedule = workingSchedule; // TODO: maybe we want to make this using a builder
+        this.departmentName = departmentName;
+        this.workingSchedule = workingSchedule;
         this.consultationFee = consultationFee;
         this.active = true; // default to active
-        // this.appointments = new ArrayList<>();
-        // this.queueEntries = new ArrayList<>();
     }
 
-    public Doctor(String name, String specialty, String departmentID,
+    public Doctor(String name, String specialty, String departmentName,
             WorkingSchedule workingSchedule, int consultationFee) {
-        this(name, specialty, null, departmentID, workingSchedule, consultationFee);
+        this(name, specialty, null, departmentName, workingSchedule, consultationFee);
     }
 
     public String getName() {
@@ -51,8 +55,8 @@ public class Doctor implements Serializable {
         return active;
     }
 
-    public String getDepartmentID() {
-        return departmentID;
+    public String getDepartmentName() {
+        return departmentName;
     }
 
     public WorkingSchedule getWorkingSchedule() {
@@ -71,8 +75,8 @@ public class Doctor implements Serializable {
         this.specialty = specialty;
     }
 
-    public void setDepartmentID(String departmentID) {
-        this.departmentID = departmentID;
+    public void setDepartmentName(String departmentName) {
+        this.departmentName = departmentName;
     }
 
     public void setWorkingSchedule(WorkingSchedule workingSchedule) {
@@ -80,6 +84,9 @@ public class Doctor implements Serializable {
     }
 
     public void setConsultationFee(int consultationFee) {
+        if (consultationFee < 0) {
+            throw new IllegalArgumentException("Consultation fee cannot be negative");
+        }
         this.consultationFee = consultationFee;
     }
 
