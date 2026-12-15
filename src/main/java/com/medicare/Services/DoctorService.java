@@ -21,6 +21,13 @@ public class DoctorService {
         this.doctors = doctorStore.load();
         this.departments = departmentStore.load();
         this.authService = authService;
+        if(departments.isEmpty()) {
+            // Initialize with some default departments if none exist
+            departments.add(new Department("Cardiology"));
+            departments.add(new Department("Neurology"));
+            departments.add(new Department("Pediatrics"));
+            departmentStore.save(departments);
+        }
     }
     public List<Doctor> getDoctors() {
         authService.requireAuthorization(Route.DOCTORS, Action.READ);
@@ -30,4 +37,15 @@ public class DoctorService {
         authService.requireAuthorization(Route.DOCTORS, Action.READ);
         return Collections.unmodifiableList(departments);
     }
+    public void addDepartment(Department department) throws DataPersistenceException {
+        authService.requireAuthorization(Route.DOCTORS, Action.WRITE);
+        departments.add(department);
+        departmentStore.save(departments);
+    }
+    public void addDoctor(Doctor doctor) throws DataPersistenceException {
+        authService.requireAuthorization(Route.DOCTORS, Action.WRITE);
+        doctors.add(doctor);
+        doctorStore.save(doctors);
+    }
+    
 }
