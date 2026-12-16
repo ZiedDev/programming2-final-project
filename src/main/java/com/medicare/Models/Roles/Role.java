@@ -10,13 +10,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-public class Role implements Serializable {
+public abstract class Role implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final String name;
     private final Map<Route, Set<Action>> permissions;
 
-    public Role(String name) {
+    protected Role(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Role name cannot be blank");
         }
@@ -74,6 +74,12 @@ public class Role implements Serializable {
     public void grantAll(Action... actions) {
         for (Route pageRoute : Route.values()) {
             grant(pageRoute, actions);
+        }
+    }
+    
+    protected void grantReadOnly(Route... pageModules) {
+        for (Route pageModule : pageModules) {
+            grant(pageModule, Action.READ);
         }
     }
 

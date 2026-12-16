@@ -184,7 +184,7 @@ public class DoctorService {
 
         try {
             doctorStore.save(doctors);
-        } catch (DataPersistenceException e) {
+        } catch (DataPersistenceException e) { //might do memento here 
             doctor.setConsultationFee(prevFee);
             doctor.setWorkingSchedule(prevSchedule);
             doctor.setDepartmentName(prevDept);

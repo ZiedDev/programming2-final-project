@@ -1,7 +1,5 @@
 package com.medicare.Models.Roles;
 
-import com.medicare.ui.core.Route;
-
 import java.util.Locale;
 
 public final class RoleFactory {
@@ -24,39 +22,22 @@ public final class RoleFactory {
     }
 
     public static Role createAdministrator() {
-        Role role = new Role("Administrator");
-        role.grantAll(Action.values());
-        return role;
+        return new AdministratorRole();
     }
 
     public static Role createReceptionist() {
-        Role role = new Role("Receptionist");
-        grantReadOnly(role, Route.HOME, Route.LOGIN, Route.DOCTORS);
-        role.grant(Route.PATIENTS, Action.READ, Action.WRITE, Action.UPDATE);
-        return role;
+        return new ReceptionistRole();
     }
 
     public static Role createDoctor() {
-        Role role = new Role("Doctor");
-        grantReadOnly(role, Route.HOME, Route.LOGIN, Route.PATIENTS, Route.DOCTORS);
-        return role;
+        return new DoctorRole();
     }
 
     public static Role createPharmacist() {
-        Role role = new Role("Pharmacist");
-        grantReadOnly(role, Route.HOME, Route.LOGIN, Route.PATIENTS, Route.DOCTORS);
-        return role;
+        return new PharmacistRole();
     }
 
     public static Role createAccountant() {
-        Role role = new Role("Accountant");
-        grantReadOnly(role, Route.HOME, Route.LOGIN, Route.PATIENTS);
-        return role;
-    }
-
-    private static void grantReadOnly(Role role, Route... pageModules) {
-        for (Route pageModule : pageModules) {
-            role.grant(pageModule, Action.READ);
-        }
+        return new AccountantRole();
     }
 }
