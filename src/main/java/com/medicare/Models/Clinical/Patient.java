@@ -14,10 +14,88 @@ public class Patient implements Serializable {
     private LocalDate dob;
     private String emergencyContact;
     private boolean active;
+    private final MedicalFile medicalFile;
 
-    // MedicalFile [composes 1-1]
-    // List<Appointment> [aggregates -> IDs]
-    // List<Consultation> [aggregates -> IDs]
-    // List<Invoice> [aggregates -> IDs]
-    // QueueEntry [ref -> active, 0..1]
+    public Patient(String name, String phone, String address, LocalDate dob, String emergencyContact) {
+        setName(name);
+        setPhone(phone);
+        setAddress(address);
+        setDob(dob);
+        setEmergencyContact(emergencyContact);
+        this.active = true;
+        this.medicalFile = new MedicalFile();
+    }
+
+    public String getID() {
+        return ID;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Patient name cannot be blank");
+        }
+        this.name = name.trim();
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        if (phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException("Phone number cannot be blank");
+        }
+        this.phone = phone.trim();
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address == null ? "" : address.trim();
+    }
+
+    public LocalDate getDob() {
+        return dob;
+    }
+
+    public void setDob(LocalDate dob) {
+        if (dob == null) {
+            throw new IllegalArgumentException("Date of birth cannot be null");
+        }
+        if (dob.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Date of birth cannot be in the future");
+        }
+        this.dob = dob;
+    }
+
+    public String getEmergencyContact() {
+        return emergencyContact;
+    }
+
+    public void setEmergencyContact(String emergencyContact) {
+        this.emergencyContact = emergencyContact == null ? "" : emergencyContact.trim();
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public MedicalFile getMedicalFile() {
+        return medicalFile;
+    }
+
+    @Override
+    public String toString() {
+        return name + " (" + phone + ")";
+    }
 }
