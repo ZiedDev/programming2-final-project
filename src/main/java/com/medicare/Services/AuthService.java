@@ -31,15 +31,55 @@ public class AuthService {
     }
 
     public List<User> getUsers() {
+        requireAuthorization(Route.USERS, Action.READ);
         return Collections.unmodifiableList(users);
     }
 
+    public List<String> getRoles() {
+        requireAuthorization(Route.USERS, Action.READ);
+        return Collections.unmodifiableList(RoleFactory.getValidRoles());
+    }
+
     private void addUser(User user) throws DataPersistenceException {
+        requireAuthorization(Route.USERS, Action.WRITE);
         users.add(user);
         try {
             userDataStore.save(users);
         } catch (DataPersistenceException e) {
             users.remove(users.size() - 1); // rollback in-memory addition
+            throw e;
+        }
+    }
+
+    public void updateRole(String userID, Role newRole) throws DataPersistenceException {
+        requireAuthorization(Route.USERS, Action.WRITE);
+        User user = users.stream()
+                .filter(u -> u.getId().equals(userID))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        user.setRole(newRole);
+        Role oldRole = user.getRole();
+        try {
+            userDataStore.save(users);
+        } catch (DataPersistenceException e) {
+            user.setRole(oldRole); // rollback in-memory change
+            throw e;
+        }
+    }
+
+    public void updatePassword(String userID, String newPassword) throws DataPersistenceException {
+        requireAuthorization(Route.USERS, Action.WRITE);
+        User user = users.stream()
+                .filter(u -> u.getId().equals(userID))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String hashedPassword = hashPassword(newPassword);
+        String oldPasswordHash = user.getPasswordHash();
+        user.setPasswordHash(hashedPassword);
+        try {
+            userDataStore.save(users);
+        } catch (DataPersistenceException e) {
+            user.setPasswordHash(oldPasswordHash); // rollback in-memory change
             throw e;
         }
     }
