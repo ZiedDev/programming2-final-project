@@ -8,5 +8,6 @@ public class PharmacistRole extends Role {
     public PharmacistRole() {
         super("Pharmacist");
         grantReadOnly(Route.HOME, Route.LOGIN, Route.PATIENTS, Route.DOCTORS);
+        grant(Route.PHARMACY, Action.READ, Action.WRITE, Action.UPDATE, Action.DELETE);
     }
 }

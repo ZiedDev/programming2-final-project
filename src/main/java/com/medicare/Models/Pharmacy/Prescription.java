@@ -1,9 +1,6 @@
 package com.medicare.Models.Pharmacy;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.UUID;
 
 public class Prescription implements Serializable {
@@ -19,6 +16,7 @@ public class Prescription implements Serializable {
     private int quantityPrescribed;
     private int quantityDispensed;
     private PrescriptionStatus status;
+    private String rejectionReason;
 
     public Prescription(String consultationId, String medicationId, String dosage,
                         String frequency, String duration, String instructions, int quantityPrescribed) {
@@ -32,6 +30,7 @@ public class Prescription implements Serializable {
         setQuantityPrescribed(quantityPrescribed);
         this.quantityDispensed = 0;
         this.status = PrescriptionStatus.PENDING;
+        this.rejectionReason = "";
     }
 
     public String getId() {
@@ -132,6 +131,14 @@ public class Prescription implements Serializable {
             throw new IllegalArgumentException("Prescription status cannot be null");
         }
         this.status = status;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) { //TODO: should i force this to be non blank ?
+        this.rejectionReason = rejectionReason == null ? "" : rejectionReason.trim();
     }
 
     @Override

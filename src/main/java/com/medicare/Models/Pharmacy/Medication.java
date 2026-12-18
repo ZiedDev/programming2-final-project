@@ -14,6 +14,7 @@ public class Medication implements Serializable {
     private int reorderLevel;
     private double unitPrice;
     private StockStatus stockStatus;
+    private boolean active;
 
     public Medication(String name, String category, int stockQuantity, int reorderLevel, double unitPrice) {
         this.medicationID = UUID.randomUUID().toString();
@@ -22,6 +23,7 @@ public class Medication implements Serializable {
         setStockQuantity(stockQuantity);
         setReorderLevel(reorderLevel);
         setUnitPrice(unitPrice);
+        this.active = true;
         updateStockStatus();
     }
 
@@ -57,6 +59,7 @@ public class Medication implements Serializable {
             throw new IllegalArgumentException("Stock quantity cannot be negative");
         }
         this.stockQuantity = stockQuantity;
+        updateStockStatus();
     }
 
     public int getReorderLevel() {
@@ -68,6 +71,7 @@ public class Medication implements Serializable {
             throw new IllegalArgumentException("Reorder level cannot be negative");
         }
         this.reorderLevel = reorderLevel;
+        updateStockStatus();
     }
 
     public double getUnitPrice() {
@@ -97,6 +101,14 @@ public class Medication implements Serializable {
         } else {
             setStockStatus(StockStatus.IN_STOCK);
         }
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     @Override
