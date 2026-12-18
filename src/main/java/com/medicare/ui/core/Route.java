@@ -5,7 +5,8 @@ public enum Route {
     HOME("Home", "fxml/pages/home.fxml"),
     PATIENTS("Patients", "fxml/pages/patients.fxml"),
     DOCTORS("Doctors & Depts", "fxml/pages/doctors.fxml"),
-    USERS("Users", "fxml/pages/users.fxml");
+    USERS("Users", "fxml/pages/users.fxml"),
+    PHARMACY("Pharmacy", "fxml/pages/pharmacy.fxml");
     private final String title;
     private final String fxmlPath;
 
