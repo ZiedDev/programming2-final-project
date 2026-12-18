@@ -26,10 +26,15 @@ public class AuthService {
         this.userDataStore = new DataStore<>("users");
         this.users = userDataStore.load();
         if (users.isEmpty()) {
-            addUser(new User(defaultAdminUsername, defaultAdminHashedPassword, RoleFactory.createAdministrator()));
+            seed();
         }
     }
 
+    private void seed() throws DataPersistenceException {
+        if (users.isEmpty()) {
+            addUser(new User(defaultAdminUsername, defaultAdminHashedPassword, RoleFactory.createAdministrator()));
+        }
+    }
     public List<User> getUsers() {
         requireAuthorization(Route.USERS, Action.READ);
         return Collections.unmodifiableList(users);
