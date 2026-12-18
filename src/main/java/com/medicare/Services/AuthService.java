@@ -31,7 +31,7 @@ public class AuthService {
     }
 
     private void seed() throws DataPersistenceException {
-        
+
         users.add(new User(defaultAdminUsername, defaultAdminHashedPassword, RoleFactory.createAdministrator()));
         try {
             userDataStore.save(users);
@@ -76,6 +76,37 @@ public class AuthService {
             user.setRole(oldRole); // rollback in-memory change
             throw e;
         }
+    }
+
+    private void setUserActivity(String userID, boolean state) throws DataPersistenceException {
+        requireAuthorization(Route.USERS, Action.UPDATE);
+        User user = users.stream()
+                .filter(u -> u.getId().equals(userID))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        user.setActive(state);
+        boolean oldActiveState = user.isActive();
+        try {
+            userDataStore.save(users);
+        } catch (DataPersistenceException e) {
+            user.setActive(oldActiveState); // rollback in-memory change
+            throw e;
+        }
+    }
+
+    public void deactivateUser(String userID) throws DataPersistenceException {
+        setUserActivity(userID, false);
+    }
+
+    public void activateUser(String userID) throws DataPersistenceException {
+        setUserActivity(userID, true);
+    }
+
+    public List<User> getActiveUsers() {
+        requireAuthorization(Route.USERS, Action.READ);
+        return users.stream()
+                .filter(u -> u.isActive())
+                .toList();
     }
 
     public void updatePassword(String userID, String newPassword) throws DataPersistenceException {
@@ -129,7 +160,9 @@ public class AuthService {
         }
         for (User user : users) {
             if (user.getUsername().equals(username)) {
-                throw new IllegalArgumentException("Username already exists");
+                activateUser(user.getId());
+                user.setPasswordHash(hashPassword(password));
+                return;
             }
         }
         String hashedPassword = hashPassword(password);
