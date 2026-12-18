@@ -73,6 +73,21 @@ public class HomeController extends PageController {
         loadTodaySchedule();
     }
 
+    // Table & chart helpers
+    private static <T> void bindColumn(TableColumn<T, String> column, Function<T, String> getter) {
+        column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(getter.apply(cell.getValue())));
+    }
+
+    private static XYChart.Series<String, Number> buildSeries(String name, String[] labels, int... values) {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName(name);
+        for (int i = 0; i < labels.length; i++) {
+            series.getData().add(new XYChart.Data<>(labels[i], values[i]));
+        }
+        return series;
+    }
+
+    // Placeholder data (replace with services later)
     private void loadStats() {
         patientsCard.setData("128", "+12% vs yesterday");
         appointmentsCard.setData("42", "8 awaiting check-in");
@@ -105,18 +120,5 @@ public class HomeController extends PageController {
                 new ScheduleRow("11:15", "Dr. Lina", "Youssef Ali", "Dermatology", "Scheduled"),
                 new ScheduleRow("01:00", "Dr. Hany", "Nourhan Mostafa", "Orthopedics", "Scheduled")
         );
-    }
-
-    private static <T> void bindColumn(TableColumn<T, String> column, Function<T, String> getter) {
-        column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(getter.apply(cell.getValue())));
-    }
-
-    private static XYChart.Series<String, Number> buildSeries(String name, String[] labels, int... values) {
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
-        series.setName(name);
-        for (int i = 0; i < labels.length; i++) {
-            series.getData().add(new XYChart.Data<>(labels[i], values[i]));
-        }
-        return series;
     }
 }
