@@ -15,9 +15,13 @@
 
     <HBox alignment="CENTER_LEFT" spacing="10">
         <StackPane fx:id="iconBox" styleClass="stat-icon"/>
-        <Label fx:id="titleLabel" styleClass="stat-title" text="Stat Title"/>
+        <Label fx:id="titleLabel" styleClass="stat-title" text="Stat Title" wrapText="true" minWidth="0" maxWidth="Infinity" minHeight="-Infinity" HBox.hgrow="ALWAYS"/>
     </HBox>
 
-    <Label fx:id="valueLabel" styleClass="stat-value" text="0"/>
+    <HBox alignment="BASELINE_LEFT" spacing="6">
+        <Label fx:id="valueLabel" styleClass="stat-value" text="0"/>
+        <!-- Hidden until setData() provides a unit -->
+        <Label fx:id="unitLabel" styleClass="stat-unit" visible="false" managed="false"/>
+    </HBox>
     <Label fx:id="subtitleLabel" styleClass="muted-text" text="No data yet"/>
 </fx:root>

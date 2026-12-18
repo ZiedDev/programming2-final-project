@@ -8,13 +8,13 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 public enum AppIcon {
     HOME(FluentUiRegularAL.HOME_24),
-    PATIENTS(FluentUiRegularMZ.PEOPLE_24),
+    PATIENTS(FluentUiRegularMZ.PATIENT_24),
     DOCTORS(FluentUiRegularMZ.STETHOSCOPE_24),
     ADD(FluentUiRegularAL.ADD_24),
     EDIT(FluentUiRegularAL.EDIT_24),
     DELETE(FluentUiRegularAL.DELETE_24),
     LOGOUT(FluentUiRegularMZ.SIGN_OUT_24),
-    USERS(FluentUiRegularMZ.PEOPLE_24),
+    USERS(FluentUiRegularMZ.PEOPLE_TEAM_24),
     PHARMACY(FluentUiRegularAL.BRIEFCASE_24);
 
     private final Ikon ikon;

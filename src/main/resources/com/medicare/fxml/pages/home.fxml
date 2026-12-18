@@ -13,76 +13,79 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<ScrollPane fitToWidth="true"
-            styleClass="page-scroll"
-            stylesheets="@../../styles/pages/home.css"
-            xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.medicare.ui.pages.HomeController">
+<VBox styleClass="card"
+      spacing="16"
+      stylesheets="@../../styles/pages/home.css"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.pages.HomeController">
 
-    <content>
-        <VBox spacing="20" styleClass="scroll-content">
-            <HBox alignment="CENTER_LEFT" styleClass="page-header">
-                <VBox spacing="2">
-                    <Label text="Dashboard" styleClass="page-title"/>
-                    <Label text="Hospital operations" styleClass="muted-text"/>
-                </VBox>
-            </HBox>
-
-            <GridPane hgap="16">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                    <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
-                </columnConstraints>
-
-                <StatCard fx:id="patientsCard" GridPane.columnIndex="0"/>
-                <StatCard fx:id="appointmentsCard" GridPane.columnIndex="1"/>
-                <StatCard fx:id="queueCard" GridPane.columnIndex="2"/>
-                <StatCard fx:id="revenueCard" GridPane.columnIndex="3"/>
-            </GridPane>
-
-            <GridPane hgap="16">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="64" hgrow="ALWAYS"/>
-                    <ColumnConstraints percentWidth="36" hgrow="ALWAYS"/>
-                </columnConstraints>
-
-                <VBox spacing="10" styleClass="card" GridPane.columnIndex="0">
-                    <Label text="Appointments Overview" styleClass="section-title"/>
-                    <Label text="Weekly visits and completed consultations" styleClass="muted-text"/>
-                    <StackedBarChart fx:id="appointmentsChart" animated="false" legendVisible="false" prefHeight="250">
-                        <xAxis>
-                            <CategoryAxis side="BOTTOM"/>
-                        </xAxis>
-                        <yAxis>
-                            <NumberAxis side="LEFT"/>
-                        </yAxis>
-                    </StackedBarChart>
-                </VBox>
-
-                <VBox spacing="14" styleClass="card" GridPane.columnIndex="1">
-                    <Label text="Recent Activity" styleClass="section-title"/>
-                    <VBox fx:id="activityList" spacing="14"/>
-                </VBox>
-            </GridPane>
-
-            <VBox spacing="12" styleClass="card">
-                <Label text="Today's Schedule" styleClass="section-title"/>
-                <TableView fx:id="scheduleTable" prefHeight="220">
-                    <columns>
-                        <TableColumn fx:id="timeColumn" text="Time"/>
-                        <TableColumn fx:id="doctorColumn" text="Doctor"/>
-                        <TableColumn fx:id="patientColumn" text="Patient"/>
-                        <TableColumn fx:id="departmentColumn" text="Department"/>
-                        <TableColumn fx:id="statusColumn" text="Status"/>
-                    </columns>
-                    <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-                    </columnResizePolicy>
-                </TableView>
-            </VBox>
+    <HBox alignment="CENTER_LEFT" styleClass="page-header">
+        <VBox spacing="2">
+            <Label text="Dashboard" styleClass="page-title"/>
+            <Label text="Hospital operations" styleClass="muted-text"/>
         </VBox>
-    </content>
-</ScrollPane>
+    </HBox>
+
+    <!-- ScrollPane inside card keeps outer corners fixed while scrolling -->
+    <ScrollPane fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
+        <content>
+            <VBox spacing="16" styleClass="scroll-content">
+                <GridPane fx:id="statsGrid" hgap="16" vgap="16" minHeight="-Infinity">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <StatCard fx:id="patientsCard" GridPane.columnIndex="0"/>
+                    <StatCard fx:id="appointmentsCard" GridPane.columnIndex="1"/>
+                    <StatCard fx:id="queueCard" GridPane.columnIndex="2"/>
+                    <StatCard fx:id="revenueCard" GridPane.columnIndex="3"/>
+                </GridPane>
+
+                <GridPane hgap="16">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="64" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="36" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <VBox spacing="12" styleClass="card" GridPane.columnIndex="0">
+                        <Label text="Appointments Overview" styleClass="section-title"/>
+                        <Label text="Weekly visits and completed consultations" styleClass="muted-text"/>
+                        <StackedBarChart fx:id="appointmentsChart" animated="false" legendVisible="false" prefHeight="250">
+                            <xAxis>
+                                <CategoryAxis side="BOTTOM"/>
+                            </xAxis>
+                            <yAxis>
+                                <NumberAxis side="LEFT"/>
+                            </yAxis>
+                        </StackedBarChart>
+                    </VBox>
+
+                    <VBox spacing="12" styleClass="card" GridPane.columnIndex="1">
+                        <Label text="Recent Activity" styleClass="section-title"/>
+                        <VBox fx:id="activityList" spacing="12"/>
+                    </VBox>
+                </GridPane>
+
+                <VBox spacing="12" styleClass="card">
+                    <Label text="Today's Schedule" styleClass="section-title"/>
+                    <TableView fx:id="scheduleTable" prefHeight="220">
+                        <columns>
+                            <TableColumn fx:id="timeColumn" text="Time"/>
+                            <TableColumn fx:id="doctorColumn" text="Doctor"/>
+                            <TableColumn fx:id="patientColumn" text="Patient"/>
+                            <TableColumn fx:id="departmentColumn" text="Department"/>
+                            <TableColumn fx:id="statusColumn" text="Status"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </content>
+    </ScrollPane>
+</VBox>

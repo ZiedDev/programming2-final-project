@@ -6,12 +6,16 @@ import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.PageController;
 import com.medicare.ui.theme.Accent;
 import com.medicare.ui.theme.AppIcon;
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.chart.StackedBarChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -31,10 +35,15 @@ public class HomeController extends PageController {
         }
     }
 
+    private static final double STATS_FOUR_COL_MIN_WIDTH = 780;
+
+    @FXML private GridPane statsGrid;
     @FXML private StatCard patientsCard;
     @FXML private StatCard appointmentsCard;
     @FXML private StatCard queueCard;
     @FXML private StatCard revenueCard;
+
+    private Boolean isTwoByTwo;
 
     @FXML private StackedBarChart<String, Number> appointmentsChart;
     @FXML private VBox activityList;
@@ -55,7 +64,12 @@ public class HomeController extends PageController {
         patientsCard.configure("Patients Today", AppIcon.PATIENTS, Accent.BLUE, "0");
         appointmentsCard.configure("Appointments", AppIcon.DOCTORS, Accent.TEAL, "0");
         queueCard.configure("Waiting Queue", AppIcon.HOME, Accent.AMBER, "0");
-        revenueCard.configure("Revenue Today", AppIcon.EDIT, Accent.PURPLE, "$0");
+        revenueCard.configure("Revenue Today", AppIcon.EDIT, Accent.PURPLE, "0");
+
+        // Defer layout switch so it runs on a fresh pass (avoids mid-layout overlap)
+        statsGrid.widthProperty().addListener((obs, oldW, newW) ->
+                Platform.runLater(() -> updateStatsLayout(newW.doubleValue())));
+        updateStatsLayout(statsGrid.getWidth());
 
         bindColumn(timeColumn, r -> r.time);
         bindColumn(doctorColumn, r -> r.doctor);
@@ -71,6 +85,27 @@ public class HomeController extends PageController {
         loadChart();
         loadRecentActivity();
         loadTodaySchedule();
+    }
+
+    // Switch stats grid between 2x2 and 1x4 when crossing STATS_FOUR_COL_MIN_WIDTH
+    private void updateStatsLayout(double width) {
+        boolean twoByTwo = width < STATS_FOUR_COL_MIN_WIDTH;
+        if (Boolean.valueOf(twoByTwo).equals(isTwoByTwo)) return;
+        isTwoByTwo = twoByTwo;
+
+        int cols = twoByTwo ? 2 : 4;
+        statsGrid.getColumnConstraints().clear();
+        for (int i = 0; i < cols; i++) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(100.0 / cols);
+            cc.setHgrow(Priority.ALWAYS);
+            statsGrid.getColumnConstraints().add(cc);
+        }
+
+        StatCard[] cards = {patientsCard, appointmentsCard, queueCard, revenueCard};
+        for (int i = 0; i < cards.length; i++) {
+            GridPane.setConstraints(cards[i], i % cols, i / cols);
+        }
     }
 
     // Table & chart helpers
@@ -89,10 +124,10 @@ public class HomeController extends PageController {
 
     // Placeholder data (replace with services later)
     private void loadStats() {
-        patientsCard.setData("128", "+12% vs yesterday");
-        appointmentsCard.setData("42", "8 awaiting check-in");
-        queueCard.setData("14", "Average wait 18 min");
-        revenueCard.setData("$4,820", "+8.4% this week");
+        patientsCard.setData("128", "patients", "+12% vs yesterday");
+        appointmentsCard.setData("42", "visits", "8 awaiting check-in");
+        queueCard.setData("14", "waiting", "Average wait 18 min");
+        revenueCard.setData("4,820", "EGP", "+8.4% this week");
     }
 
     private void loadChart() {

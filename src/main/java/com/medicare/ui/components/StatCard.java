@@ -15,6 +15,7 @@ public class StatCard extends VBox {
     @FXML private StackPane iconBox;
     @FXML private Label titleLabel;
     @FXML private Label valueLabel;
+    @FXML private Label unitLabel;
     @FXML private Label subtitleLabel;
 
     public StatCard() {
@@ -28,8 +29,21 @@ public class StatCard extends VBox {
         valueLabel.setText(defaultValue);
     }
 
+    public void setValue(String value) {
+        valueLabel.setText(value);
+    }
+
     public void setData(String value, String subtitle) {
+        setData(value, null, subtitle);
+    }
+
+    public void setData(String value, String unit, String subtitle) {
         valueLabel.setText(value);
         subtitleLabel.setText(subtitle);
+
+        boolean hasUnit = unit != null && !unit.isBlank();
+        unitLabel.setText(hasUnit ? unit : "");
+        unitLabel.setVisible(hasUnit);
+        unitLabel.setManaged(hasUnit);
     }
 }
