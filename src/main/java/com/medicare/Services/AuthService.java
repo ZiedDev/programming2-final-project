@@ -31,10 +31,16 @@ public class AuthService {
     }
 
     private void seed() throws DataPersistenceException {
-        if (users.isEmpty()) {
-            addUser(new User(defaultAdminUsername, defaultAdminHashedPassword, RoleFactory.createAdministrator()));
+        
+        users.add(new User(defaultAdminUsername, defaultAdminHashedPassword, RoleFactory.createAdministrator()));
+        try {
+            userDataStore.save(users);
+        } catch (DataPersistenceException e) {
+            users.remove(users.size() - 1); // rollback in-memory addition
+            throw e;
         }
     }
+
     public List<User> getUsers() {
         requireAuthorization(Route.USERS, Action.READ);
         return Collections.unmodifiableList(users);
