@@ -1,11 +1,9 @@
 package com.medicare;
 
+import com.medicare.ui.core.ComponentLoader;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
-import java.io.IOException;
 
 public class Main extends Application {
     private static final String SHELL_FXML = "fxml/core/shell.fxml";
@@ -17,11 +15,9 @@ public class Main extends Application {
     private static final int MIN_HEIGHT = 600;
 
     @Override
-    public void start(Stage stage) throws IOException {
-        FXMLLoader loader = new FXMLLoader(Main.class.getResource(SHELL_FXML));
-        Scene scene = new Scene(loader.load(), WIDTH, HEIGHT);
-        String theme = Main.class.getResource(THEME_CSS).toExternalForm();
-        scene.getStylesheets().add(theme);
+    public void start(Stage stage) {
+        Scene scene = new Scene(ComponentLoader.load(SHELL_FXML).getRoot(), WIDTH, HEIGHT);
+        scene.getStylesheets().add(Main.class.getResource(THEME_CSS).toExternalForm());
 
         stage.setTitle(WINDOW_TITLE);
         stage.setMinWidth(MIN_WIDTH);

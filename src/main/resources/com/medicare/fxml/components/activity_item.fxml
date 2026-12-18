@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- ActivityItem (HBox) -->
+<fx:root type="javafx.scene.layout.HBox"
+         xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1"
+         alignment="CENTER_LEFT"
+         spacing="10">
+
+    <Region fx:id="dot" styleClass="activity-dot"/>
+
+    <VBox spacing="2">
+        <Label fx:id="titleLabel" styleClass="activity-title"/>
+        <Label fx:id="timeLabel" styleClass="muted-text"/>
+    </VBox>
+</fx:root>

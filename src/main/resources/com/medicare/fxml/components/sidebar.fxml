@@ -7,12 +7,13 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.medicare.ui.components.SidebarController"
-      stylesheets="@../../styles/components/sidebar.css"
-      styleClass="sidebar"
-      spacing="6">
+<!-- Sidebar (VBox) -->
+<fx:root type="javafx.scene.layout.VBox"
+         xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1"
+         stylesheets="@../../styles/components/sidebar.css"
+         styleClass="sidebar"
+         spacing="6">
 
     <!-- Brand Header -->
     <VBox styleClass="brand-box" spacing="2">
@@ -26,7 +27,7 @@
         </VBox.margin>
     </Region>
 
-    <!-- Navigation Buttons (populated dynamically added from Route -->
+    <!-- Navigation Buttons (populated dynamically from Route) -->
     <VBox fx:id="navContainer" spacing="4"/>
 
     <Region VBox.vgrow="ALWAYS"/>
@@ -44,4 +45,4 @@
         </VBox>
         <Button text="Sign Out" onAction="#handleSignOut" styleClass="btn-logout"/>
     </HBox>
-</VBox>
+</fx:root>

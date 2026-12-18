@@ -9,6 +9,11 @@
 
     -accent:              #0D9488;
     -accent-hover:        #0F766E;
+    -accent-blue:         #2563EB;
+    -accent-teal:         #0D9488;
+    -accent-green:        #16A34A;
+    -accent-amber:        #EA9B3E;
+    -accent-purple:       #7C6AD6;
     -danger:              #DC2626;
     -danger-soft:         rgba(220, 38, 38, 0.14);
     -danger-soft-hover:   rgba(220, 38, 38, 0.25);
@@ -25,12 +30,27 @@
     -fx-text-fill: -text-primary;
 }
 
+/* Semantic Accent Fills */
+.accent-blue   { -fx-background-color: -accent-blue; }
+.accent-teal   { -fx-background-color: -accent-teal; }
+.accent-green  { -fx-background-color: -accent-green; }
+.accent-amber  { -fx-background-color: -accent-amber; }
+.accent-purple { -fx-background-color: -accent-purple; }
+.accent-red    { -fx-background-color: -danger; }
+
+/* Layout */
 .app-canvas {
     -fx-background-color: -bg-canvas;
 }
 
 .page-container {
     -fx-padding: 24 28;
+}
+
+.page-header {
+    -fx-padding: 0 0 12 0;
+    -fx-border-color: -border-subtle;
+    -fx-border-width: 0 0 1 0;
 }
 
 .card {
@@ -42,6 +62,7 @@
     -fx-padding: 20 22;
 }
 
+/* Typography */
 .page-title {
     -fx-font-size: 22px;
     -fx-font-weight: bold;
@@ -59,6 +80,7 @@
     -fx-text-fill: -text-muted;
 }
 
+/* Buttons */
 .primary-button {
     -fx-background-color: -accent;
     -fx-text-fill: white;
@@ -70,4 +92,104 @@
 
 .primary-button:hover {
     -fx-background-color: -accent-hover;
+}
+
+/* Shared Scrollable Pages */
+.page-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.page-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-content {
+    -fx-padding: 0 12 0 0;
+}
+
+.page-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8px;
+}
+
+.page-scroll .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.page-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 999;
+}
+
+.page-scroll .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #94A3B8;
+}
+
+.page-scroll .scroll-bar .increment-button,
+.page-scroll .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+    -fx-opacity: 0;
+}
+
+/* Shared Tables */
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #F8FAFC;
+    -fx-background-radius: 8 8 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -border-subtle transparent;
+    -fx-size: 36px;
+}
+
+.table-view .column-header .label {
+    -fx-alignment: CENTER_LEFT;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+    -fx-padding: 0 8;
+}
+
+.table-view .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-border-color: transparent;
+    -fx-padding: 8 8;
+    -fx-text-fill: -text-primary;
+}
+
+.table-row-cell {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: transparent transparent -border-subtle transparent;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: -bg-surface;
+}
+
+/* Activity Items */
+.activity-dot {
+    -fx-min-width: 10px;
+    -fx-pref-width: 10px;
+    -fx-max-width: 10px;
+    -fx-min-height: 10px;
+    -fx-pref-height: 10px;
+    -fx-max-height: 10px;
+    -fx-background-radius: 999;
+}
+
+.activity-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
 }

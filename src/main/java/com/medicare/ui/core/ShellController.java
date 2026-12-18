@@ -1,63 +1,53 @@
 package com.medicare.ui.core;
 
-import com.medicare.Main;
-import com.medicare.ui.components.SidebarController;
+import com.medicare.ui.components.Sidebar;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 
-import java.io.IOException;
 import java.util.EnumMap;
 import java.util.Map;
 
 public class ShellController {
-    @FXML
-    private VBox sidebar;
-    @FXML
-    private SidebarController sidebarController;
-    @FXML
-    private StackPane contentArea;
+    @FXML private Sidebar sidebar;
+    @FXML private StackPane contentArea;
 
     private AppContext context;
     private final Map<Route, Parent> views = new EnumMap<>(Route.class);
     private final Map<Route, PageController> controllers = new EnumMap<>(Route.class);
 
     @FXML
-    public void initialize() throws IOException {
+    public void initialize() {
         this.context = new AppContext(this::navigate);
-        sidebarController.init(context);
+        sidebar.init(context);
 
-        // Register pages here as their FXML files are created
-        for (Route route : Route.values())
+        // Load all route pages once at startup so navigate() just swaps them
+        for (Route route : Route.values()) {
             registerPage(route);
+        }
 
-        // starting route
         navigate(Route.LOGIN);
     }
 
-    private void registerPage(Route route) throws IOException {
-        FXMLLoader loader = new FXMLLoader(Main.class.getResource(route.getFxmlPath()));
-        Parent view = loader.load();
+    private void registerPage(Route route) {
+        FXMLLoader loader = ComponentLoader.load(route.getFxmlPath());
         PageController controller = loader.getController();
         controller.onInit(context);
 
-        views.put(route, view);
+        views.put(route, loader.getRoot());
         controllers.put(route, controller);
     }
 
     private void navigate(Route route) {
-        // sidebar stuff
         boolean isLogin = (route == Route.LOGIN);
         sidebar.setVisible(!isLogin);
         sidebar.setManaged(!isLogin);
 
         if (!isLogin) {
-            sidebarController.setActiveRoute(route);
+            sidebar.setActiveRoute(route);
         }
 
-        // navigation
         contentArea.getChildren().setAll(views.get(route));
         controllers.get(route).onShow();
     }

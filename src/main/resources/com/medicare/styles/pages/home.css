@@ -1,0 +1,24 @@
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-vertical-grid-lines {
+    -fx-stroke: transparent;
+}
+
+.chart-horizontal-grid-lines {
+    -fx-stroke: -border-subtle;
+}
+
+.axis {
+    -fx-tick-label-fill: -text-muted;
+    -fx-border-color: transparent;
+}
+
+.axis-tick-mark,
+.axis-minor-tick-mark {
+    -fx-stroke: transparent;
+}
+
+.default-color0.chart-bar { -fx-bar-fill: #60A5FA; }
+.default-color1.chart-bar { -fx-bar-fill: -accent-blue; }

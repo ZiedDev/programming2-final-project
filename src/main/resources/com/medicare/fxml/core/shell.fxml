@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
+<?import com.medicare.ui.components.Sidebar?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -9,7 +11,7 @@
             prefWidth="1024"
             prefHeight="720">
     <left>
-        <fx:include fx:id="sidebar" source="../components/sidebar.fxml"/>
+        <Sidebar fx:id="sidebar"/>
     </left>
 
     <center>

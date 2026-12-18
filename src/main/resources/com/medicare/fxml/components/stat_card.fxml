@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- StatCard (VBox) -->
+<fx:root type="javafx.scene.layout.VBox"
+         xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1"
+         spacing="10"
+         styleClass="card"
+         stylesheets="@../../styles/components/stat_card.css">
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <StackPane fx:id="iconBox" styleClass="stat-icon"/>
+        <Label fx:id="titleLabel" styleClass="stat-title" text="Stat Title"/>
+    </HBox>
+
+    <Label fx:id="valueLabel" styleClass="stat-value" text="0"/>
+    <Label fx:id="subtitleLabel" styleClass="muted-text" text="No data yet"/>
+</fx:root>

@@ -6,10 +6,10 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="-Infinity" maxWidth="340.0" spacing="12.0" styleClass="card" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.medicare.ui.pages.LoginController">
-    <Label fx:id="title" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="page-title" text="Sign In" />
-   <TextField fx:id="usernameField" promptText="Username" />
-   <PasswordField fx:id="passwordField" promptText="Password" />
-   <Label fx:id="errorLabel" style="-fx-text-fill: -danger;" />
-   <Button fx:id="loginButton" defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="primary-button" text="Log in" />
+<VBox maxHeight="-Infinity" maxWidth="340.0" spacing="12.0" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.medicare.ui.pages.LoginController">
+    <Label alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="page-title" text="Sign In"/>
+    <TextField fx:id="usernameField" promptText="Username"/>
+    <PasswordField fx:id="passwordField" promptText="Password"/>
+    <Label fx:id="errorLabel" style="-fx-text-fill: -danger;"/>
+    <Button defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="primary-button" text="Log in"/>
 </VBox>
