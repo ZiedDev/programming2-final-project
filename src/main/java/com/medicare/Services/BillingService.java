@@ -202,6 +202,17 @@ public class BillingService extends ObservableService {
                 .sum();
     }
 
+    public double getRevenueForDate(LocalDate date) {
+        authService.requireAuthorization(Route.HOME, Action.READ);
+        if (date == null) {
+            return 0.0;
+        }
+        return payments.stream()
+                .filter(p -> date.equals(p.getPaidAt()))
+                .mapToDouble(Payment::getAmount)
+                .sum();
+    }
+
     public double getRemainingBalance(String invoiceId) {
         authService.requireAuthorization(Route.BILLING, Action.READ);
         Invoice invoice = findInvoiceById(invoiceId);

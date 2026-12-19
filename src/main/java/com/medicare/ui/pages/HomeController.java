@@ -1,7 +1,7 @@
 package com.medicare.ui.pages;
 
 import com.medicare.Models.ActivityEvent;
-import com.medicare.Services.ActivityLog;
+import com.medicare.Services.ReportService;
 import com.medicare.ui.components.ActivityItem;
 import com.medicare.ui.components.StatCard;
 import com.medicare.ui.core.AppContext;
@@ -22,25 +22,14 @@ import javafx.scene.layout.VBox;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 public class HomeController extends PageController {
-
-    private static class ScheduleRow {
-        final String time, doctor, patient, department, status;
-
-        ScheduleRow(String time, String doctor, String patient, String department, String status) {
-            this.time = time;
-            this.doctor = doctor;
-            this.patient = patient;
-            this.department = department;
-            this.status = status;
-        }
-    }
 
     private static final double STATS_FOUR_COL_MIN_WIDTH = 780;
     private static final DateTimeFormatter ACTIVITY_TIME = DateTimeFormatter.ofPattern("hh:mm a");
 
-    private final Runnable activityObserver = () -> Platform.runLater(this::loadRecentActivity);
+    private final Runnable refreshObserver = () -> Platform.runLater(this::refreshAll);
 
     @FXML private GridPane statsGrid;
     @FXML private StatCard patientsCard;
@@ -52,7 +41,7 @@ public class HomeController extends PageController {
 
     @FXML private StackedBarChart<String, Number> appointmentsChart;
     @FXML private VBox activityList;
-    @FXML private TableView<ScheduleRow> scheduleTable;
+    @FXML private TableView<ReportService.ScheduleItem> scheduleTable;
 
     @Override
     public void onInit(AppContext context) {
@@ -70,27 +59,30 @@ public class HomeController extends PageController {
         updateStatsLayout(statsGrid.getWidth());
 
         TableBuilder.create(scheduleTable)
-                .column("Time", r -> r.time).width(80)
-                .column("Doctor", r -> r.doctor).width(130)
-                .column("Patient", r -> r.patient).width(140)
-                .column("Department", r -> r.department).width(130)
-                .column("Status", r -> r.status).width(115)
+                .column("Time", ReportService.ScheduleItem::time).width(80)
+                .column("Doctor", ReportService.ScheduleItem::doctorName).width(130)
+                .column("Patient", ReportService.ScheduleItem::patientName).width(140)
+                .column("Department", ReportService.ScheduleItem::department).width(130)
+                .column("Status", ReportService.ScheduleItem::status).width(115)
                 .scrollable();
     }
 
     @Override
     public void onShow() {
-        ActivityLog.getInstance().subscribe(activityObserver);
-        // Refresh data on every visit
-        loadStats();
-        loadChart();
-        loadRecentActivity();
-        loadTodaySchedule();
+        context.getReportService().subscribe(refreshObserver);
+        refreshAll();
     }
 
     @Override
     public void onHide() {
-        ActivityLog.getInstance().unsubscribe(activityObserver);
+        context.getReportService().unsubscribe(refreshObserver);
+    }
+
+    private void refreshAll() {
+        loadStats();
+        loadChart();
+        loadRecentActivity();
+        loadTodaySchedule();
     }
 
     // Switch stats grid between 2x2 and 1x4 when crossing STATS_FOUR_COL_MIN_WIDTH
@@ -114,33 +106,32 @@ public class HomeController extends PageController {
         }
     }
 
-    private static XYChart.Series<String, Number> buildSeries(String name, String[] labels, int... values) {
+    private static XYChart.Series<String, Number> buildSeries(String name, Map<String, Integer> data) {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName(name);
-        for (int i = 0; i < labels.length; i++) {
-            series.getData().add(new XYChart.Data<>(labels[i], values[i]));
+        for (Map.Entry<String, Integer> entry : data.entrySet()) {
+            series.getData().add(new XYChart.Data<>(entry.getKey(), entry.getValue()));
         }
         return series;
     }
 
-    // Placeholder data (replace with services later)
     private void loadStats() {
-        patientsCard.setData("128", "patients", "+12% vs yesterday");
-        appointmentsCard.setData("42", "visits", "8 awaiting check-in");
-        queueCard.setData("14", "waiting", "Average wait 18 min");
-        revenueCard.setData("4,820", "EGP", "+8.4% this week");
+        ReportService.DashboardStats stats = context.getReportService().getDashboardStats();
+        patientsCard.setData(String.valueOf(stats.activePatients()), "active", "Registered patients");
+        appointmentsCard.setData(String.valueOf(stats.appointmentsToday()), "today", stats.awaitingCheckInToday() + " awaiting check-in");
+        queueCard.setData(String.valueOf(stats.waitingQueueCount()), "waiting", "Average wait " + stats.averageWaitMinutes() + " min");
+        revenueCard.setData(String.format("%,.0f", stats.revenueToday()), "EGP", String.format("Yesterday: EGP %,.0f", stats.revenueYesterday()));
     }
 
     private void loadChart() {
-        String[] days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
         appointmentsChart.getData().setAll(List.of(
-                buildSeries("Weekly visits", days, 24, 32, 28, 40, 35, 46, 42),
-                buildSeries("Completed consultations", days, 18, 22, 20, 30, 24, 34, 31)
+                buildSeries("Weekly visits", context.getReportService().getWeeklyAppointmentCounts()),
+                buildSeries("Completed consultations", context.getReportService().getWeeklyCompletedConsultationCounts())
         ));
     }
 
     private void loadRecentActivity() {
-        List<ActivityEvent> recent = ActivityLog.getInstance().getRecent(5);
+        List<ActivityEvent> recent = context.getReportService().getRecentActivity(5);
         if (recent.isEmpty()) {
             Label empty = new Label("No recent activity yet");
             empty.getStyleClass().add("text-muted");
@@ -155,11 +146,6 @@ public class HomeController extends PageController {
     }
 
     private void loadTodaySchedule() {
-        scheduleTable.getItems().setAll(
-                new ScheduleRow("09:00", "Dr. Ahmed", "Mona Hassan", "Cardiology", "Completed"),
-                new ScheduleRow("10:30", "Dr. Karim", "Omar Adel", "Pediatrics", "In Progress"),
-                new ScheduleRow("11:15", "Dr. Lina", "Youssef Ali", "Dermatology", "Scheduled"),
-                new ScheduleRow("01:00", "Dr. Hany", "Nourhan Mostafa", "Orthopedics", "Scheduled")
-        );
+        scheduleTable.getItems().setAll(context.getReportService().getTodaySchedule());
     }
 }
