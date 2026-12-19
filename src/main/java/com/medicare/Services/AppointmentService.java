@@ -15,9 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 
-// TODO: unslop style
 public class AppointmentService extends ObservableService {
     private final DataStore<Appointment> appointmentStore;
     private final List<Appointment> appointments;
@@ -123,15 +121,19 @@ public class AppointmentService extends ObservableService {
             return List.of();
         }
 
-        int minutes = durationMinutes(doctor);
+        int minutes = (int) schedule.getAppointmentDuration().toMinutes();
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime closing = date.atTime(schedule.getEndTime());
         List<LocalDateTime> slots = new ArrayList<>();
+
         for (LocalDateTime slot = date.atTime(schedule.getStartTime());
                 !slot.plusMinutes(minutes).isAfter(closing);
                 slot = slot.plusMinutes(minutes)) {
+            if (slot.isBefore(now)) {
+                continue;
+            }
             LocalDateTime slotEnd = slot.plusMinutes(minutes);
-            if (!slot.isBefore(now) && !isOverlapping(a -> doctor.getID().equals(a.getDoctorID()), slot, slotEnd, null)) {
+            if (!doctorBusy(doctor.getID(), slot, slotEnd, null)) {
                 slots.add(slot);
             }
         }
@@ -153,13 +155,24 @@ public class AppointmentService extends ObservableService {
             LocalDateTime dateTime,
             VisitType visitType) {
         authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
-        requireVisitTypeAndTime(visitType, dateTime);
+        if (visitType == null) {
+            throw new IllegalArgumentException("Visit type cannot be null");
+        }
+        if (dateTime == null || dateTime.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Appointment time cannot be in the past");
+        }
         Patient patient = requireActivePatient(patientId);
         Doctor doctor = requireActiveDoctor(doctorId);
 
-        int minutes = durationMinutes(doctor);
-        requireSlotFree(doctor, patient.getID(), dateTime, minutes, null);
-        return create(patient, doctor, dateTime, minutes, visitType, AppointmentStatus.BOOKED);
+        int minutes = (int) doctor.getWorkingSchedule().getAppointmentDuration().toMinutes();
+        validateSlot(doctor, patient.getID(), dateTime, minutes, null);
+
+        Appointment appointment = new Appointment(
+                patient.getID(), doctor.getID(), doctor.getDepartmentName(),
+                dateTime, minutes, visitType, AppointmentStatus.BOOKED);
+        appointments.add(appointment);
+        save();
+        return appointment;
     }
 
     public Appointment bookAppointmentByDepartment(
@@ -168,7 +181,12 @@ public class AppointmentService extends ObservableService {
             LocalDateTime dateTime,
             VisitType visitType) {
         authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
-        requireVisitTypeAndTime(visitType, dateTime);
+        if (visitType == null) {
+            throw new IllegalArgumentException("Visit type cannot be null");
+        }
+        if (dateTime == null || dateTime.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Appointment time cannot be in the past");
+        }
         Patient patient = requireActivePatient(patientId);
         if (doctorService.findDepartmentByName(departmentName) == null) {
             throw new IllegalArgumentException("Department not found: " + departmentName);
@@ -178,17 +196,23 @@ public class AppointmentService extends ObservableService {
             if (!doctor.isActive() || doctor.getWorkingSchedule() == null) {
                 continue;
             }
-            int minutes = durationMinutes(doctor);
+            int minutes = (int) doctor.getWorkingSchedule().getAppointmentDuration().toMinutes();
             LocalDateTime end = dateTime.plusMinutes(minutes);
             if (fitsSchedule(doctor.getWorkingSchedule(), dateTime, minutes)
-                    && !isOverlapping(a -> doctor.getID().equals(a.getDoctorID()), dateTime, end, null)
-                    && !isOverlapping(a -> patient.getID().equals(a.getPatientID()), dateTime, end, null)) {
-                return create(patient, doctor, dateTime, minutes, visitType, AppointmentStatus.BOOKED);
+                    && !doctorBusy(doctor.getID(), dateTime, end, null)
+                    && !patientBusy(patient.getID(), dateTime, end, null)) {
+                Appointment appointment = new Appointment(
+                        patient.getID(), doctor.getID(), doctor.getDepartmentName(),
+                        dateTime, minutes, visitType, AppointmentStatus.BOOKED);
+                appointments.add(appointment);
+                save();
+                return appointment;
             }
         }
         throw new IllegalStateException("No doctor available in " + departmentName + " at " + dateTime);
     }
 
+    // Walk-in used by QueueService: starts now and skips BOOKED.
     public Appointment createInstantAppointment(
             String patientId,
             String doctorId,
@@ -201,24 +225,35 @@ public class AppointmentService extends ObservableService {
         Doctor doctor = requireActiveDoctor(doctorId);
 
         LocalDateTime now = LocalDateTime.now();
-        int minutes = durationMinutes(doctor);
-        requireSlotFree(doctor, patient.getID(), now, minutes, null);
-        return create(patient, doctor, now, minutes, visitType, AppointmentStatus.CHECKED_IN);
+        int minutes = (int) doctor.getWorkingSchedule().getAppointmentDuration().toMinutes();
+        validateSlot(doctor, patient.getID(), now, minutes, null);
+
+        Appointment appointment = new Appointment(
+                patient.getID(), doctor.getID(), doctor.getDepartmentName(),
+                now, minutes, visitType, AppointmentStatus.CHECKED_IN);
+        appointments.add(appointment);
+        save();
+        return appointment;
     }
 
     public void rescheduleAppointment(String appointmentId, LocalDateTime newDateTime) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
-        requireFutureTime(newDateTime);
-        Appointment appointment = requireAppointment(appointmentId);
-        requireStatus(appointment, "reschedule", AppointmentStatus.BOOKED);
+        if (newDateTime == null || newDateTime.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Appointment time cannot be in the past");
+        }
+        Appointment appointment = findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
+        }
+        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
+            throw new IllegalStateException("Only booked appointments can be rescheduled");
+        }
 
         Doctor doctor = requireActiveDoctor(appointment.getDoctorID());
-        requireSlotFree(doctor, appointment.getPatientID(), newDateTime, appointment.getDurationMinutes(),
-                appointment.getID());
+        validateSlot(doctor, appointment.getPatientID(), newDateTime, appointment.getDurationMinutes(), appointment.getID());
 
         appointment.setDateTime(newDateTime);
-        appointmentStore.save(appointments);
-        notifyObservers();
+        save();
     }
 
     // --- Status transitions ---
@@ -229,29 +264,37 @@ public class AppointmentService extends ObservableService {
 
     public void checkIn(String appointmentId, String queueEntryId) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
-        Appointment appointment = requireAppointment(appointmentId);
-        requireStatus(appointment, "check in", AppointmentStatus.BOOKED);
+        Appointment appointment = findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
+        }
+        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
+            throw new IllegalStateException("Cannot check in appointment with status: " + appointment.getStatus());
+        }
 
         appointment.setStatus(AppointmentStatus.CHECKED_IN);
         if (queueEntryId != null && !queueEntryId.isBlank()) {
             appointment.setQueueEntryID(queueEntryId.trim());
         }
-        appointmentStore.save(appointments);
-        notifyObservers();
+        save();
     }
 
-    // For instant appointments: the queue entry only exists after the appointment is created.
+    // For instant appointments: the queue entry is created after the appointment.
     public void linkQueueEntry(String appointmentId, String queueEntryId) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
         if (queueEntryId == null || queueEntryId.isBlank()) {
             throw new IllegalArgumentException("Queue entry ID cannot be blank");
         }
-        Appointment appointment = requireAppointment(appointmentId);
-        requireStatus(appointment, "link a queue entry to", AppointmentStatus.CHECKED_IN);
+        Appointment appointment = findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
+        }
+        if (appointment.getStatus() != AppointmentStatus.CHECKED_IN) {
+            throw new IllegalStateException("Appointment must be checked in to link a queue entry");
+        }
 
         appointment.setQueueEntryID(queueEntryId.trim());
-        appointmentStore.save(appointments);
-        notifyObservers();
+        save();
     }
 
     public void markInProgress(String appointmentId, String consultationId) {
@@ -259,74 +302,68 @@ public class AppointmentService extends ObservableService {
         if (consultationId == null || consultationId.isBlank()) {
             throw new IllegalArgumentException("Consultation ID cannot be blank");
         }
-        Appointment appointment = requireAppointment(appointmentId);
-        requireStatus(appointment, "start", AppointmentStatus.CHECKED_IN);
+        Appointment appointment = findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
+        }
+        if (appointment.getStatus() != AppointmentStatus.CHECKED_IN) {
+            throw new IllegalStateException("Appointment must be checked in to start consultation");
+        }
 
         appointment.setStatus(AppointmentStatus.IN_PROGRESS);
         appointment.setConsultationID(consultationId.trim());
-        appointmentStore.save(appointments);
-        notifyObservers();
+        save();
     }
 
     public void markCompleted(String appointmentId) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
-        Appointment appointment = requireAppointment(appointmentId);
-        requireStatus(appointment, "complete", AppointmentStatus.IN_PROGRESS);
+        Appointment appointment = findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
+        }
+        if (appointment.getStatus() != AppointmentStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Only in-progress appointments can be completed");
+        }
 
         appointment.setStatus(AppointmentStatus.COMPLETED);
-        appointmentStore.save(appointments);
-        notifyObservers();
+        save();
     }
 
     public void cancelAppointment(String appointmentId) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
-        Appointment appointment = requireAppointment(appointmentId);
-        requireStatus(appointment, "cancel", AppointmentStatus.BOOKED, AppointmentStatus.CHECKED_IN);
+        Appointment appointment = findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
+        }
+        AppointmentStatus status = appointment.getStatus();
+        if (status != AppointmentStatus.BOOKED && status != AppointmentStatus.CHECKED_IN) {
+            throw new IllegalStateException("Cannot cancel appointment with status: " + status);
+        }
 
         appointment.setStatus(AppointmentStatus.CANCELLED);
-        appointmentStore.save(appointments);
-        notifyObservers();
+        save();
     }
 
     public void markNoShow(String appointmentId) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
-        Appointment appointment = requireAppointment(appointmentId);
-        requireStatus(appointment, "mark as no-show", AppointmentStatus.BOOKED, AppointmentStatus.CHECKED_IN);
+        Appointment appointment = findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
+        }
+        AppointmentStatus status = appointment.getStatus();
+        if (status != AppointmentStatus.BOOKED && status != AppointmentStatus.CHECKED_IN) {
+            throw new IllegalStateException("Cannot mark no-show for appointment with status: " + status);
+        }
 
         appointment.setStatus(AppointmentStatus.NO_SHOW);
-        appointmentStore.save(appointments);
-        notifyObservers();
+        save();
     }
 
     // --- Helpers ---
 
-    private Appointment create(
-            Patient patient,
-            Doctor doctor,
-            LocalDateTime dateTime,
-            int minutes,
-            VisitType visitType,
-            AppointmentStatus status) {
-        Appointment appointment = new Appointment(
-                patient.getID(), doctor.getID(), doctor.getDepartmentName(),
-                dateTime, minutes, visitType, status);
-        appointments.add(appointment);
+    private void save() {
         appointmentStore.save(appointments);
         notifyObservers();
-        return appointment;
-    }
-
-    private void requireVisitTypeAndTime(VisitType visitType, LocalDateTime dateTime) {
-        if (visitType == null) {
-            throw new IllegalArgumentException("Visit type cannot be null");
-        }
-        requireFutureTime(dateTime);
-    }
-
-    private void requireFutureTime(LocalDateTime dateTime) {
-        if (dateTime == null || dateTime.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Appointment time cannot be in the past");
-        }
     }
 
     private Patient requireActivePatient(String patientId) {
@@ -348,27 +385,6 @@ public class AppointmentService extends ObservableService {
         return doctor;
     }
 
-    private Appointment requireAppointment(String appointmentId) {
-        Appointment appointment = findById(appointmentId);
-        if (appointment == null) {
-            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
-        }
-        return appointment;
-    }
-
-    private void requireStatus(Appointment appointment, String action, AppointmentStatus... allowed) {
-        for (AppointmentStatus status : allowed) {
-            if (appointment.getStatus() == status) {
-                return;
-            }
-        }
-        throw new IllegalStateException("Cannot " + action + " appointment with status: " + appointment.getStatus());
-    }
-
-    private int durationMinutes(Doctor doctor) {
-        return (int) doctor.getWorkingSchedule().getAppointmentDuration().toMinutes();
-    }
-
     private boolean fitsSchedule(WorkingSchedule schedule, LocalDateTime start, int minutes) {
         LocalDateTime end = start.plusMinutes(minutes);
         return schedule.getWorkingDays().contains(start.getDayOfWeek())
@@ -376,23 +392,29 @@ public class AppointmentService extends ObservableService {
                 && !end.isAfter(start.toLocalDate().atTime(schedule.getEndTime()));
     }
 
-    private boolean isOverlapping(Predicate<Appointment> owner, LocalDateTime start, LocalDateTime end, String excludeId) {
+    private boolean doctorBusy(String doctorId, LocalDateTime start, LocalDateTime end, String excludeId) {
         return appointments.stream()
                 .filter(Appointment::isActive)
-                .filter(a -> !a.getID().equals(excludeId))
-                .filter(owner)
+                .filter(a -> !a.getID().equals(excludeId) && doctorId.equals(a.getDoctorID()))
                 .anyMatch(a -> a.getDateTime().isBefore(end) && a.getEndTime().isAfter(start));
     }
 
-    private void requireSlotFree(Doctor doctor, String patientId, LocalDateTime start, int minutes, String excludeId) {
+    private boolean patientBusy(String patientId, LocalDateTime start, LocalDateTime end, String excludeId) {
+        return appointments.stream()
+                .filter(Appointment::isActive)
+                .filter(a -> !a.getID().equals(excludeId) && patientId.equals(a.getPatientID()))
+                .anyMatch(a -> a.getDateTime().isBefore(end) && a.getEndTime().isAfter(start));
+    }
+
+    private void validateSlot(Doctor doctor, String patientId, LocalDateTime start, int minutes, String excludeId) {
         if (!fitsSchedule(doctor.getWorkingSchedule(), start, minutes)) {
             throw new IllegalArgumentException("Appointment is outside the doctor's working hours");
         }
         LocalDateTime end = start.plusMinutes(minutes);
-        if (isOverlapping(a -> doctor.getID().equals(a.getDoctorID()), start, end, excludeId)) {
+        if (doctorBusy(doctor.getID(), start, end, excludeId)) {
             throw new IllegalStateException("Doctor already has an appointment at that time");
         }
-        if (isOverlapping(a -> patientId.equals(a.getPatientID()), start, end, excludeId)) {
+        if (patientBusy(patientId, start, end, excludeId)) {
             throw new IllegalStateException("Patient already has an appointment at that time");
         }
     }
