@@ -35,48 +35,43 @@ public class DataStore<T extends Serializable> {
     }
 
     public void save(List<T> data) {
-        try {
-            handler.save(filePath, data);
-        } catch (DataPersistenceException e) {
-            reloadInto(this, data, e);
-            throw e;
+        if (data == null) {
+            throw new IllegalArgumentException("Data list cannot be null");
         }
+        saveAll(Map.of(this, data));
     }
 
     public static void saveAll(Map<? extends DataStore<?>, ? extends List<? extends Serializable>> entries) {
-        if (entries == null || entries.isEmpty()) {
+        if (entries.isEmpty()) {
             return;
         }
+
         Map<String, List<? extends Serializable>> batch = new LinkedHashMap<>();
         StorageHandler handler = null;
-        for (Map.Entry<? extends DataStore<?>, ? extends List<? extends Serializable>> entry : entries.entrySet()) {
-            DataStore<?> store = Objects.requireNonNull(entry.getKey(), "DataStore cannot be null");
-            List<? extends Serializable> data = Objects.requireNonNull(entry.getValue(), "Data list cannot be null");
-            if (handler == null) {
-                handler = store.handler;
-            }
-            batch.put(store.filePath, data);
+        for (var e : entries.entrySet()) {
+            DataStore<?> store = e.getKey();
+            handler = store.handler;
+            batch.put(store.filePath, e.getValue());
         }
+
         try {
             handler.saveAll(batch);
-        } catch (DataPersistenceException e) {
-            for (Map.Entry<? extends DataStore<?>, ? extends List<? extends Serializable>> entry : entries.entrySet()) {
-                reloadInto(entry.getKey(), entry.getValue(), e);
+        } catch (DataPersistenceException ex) {
+            for (var e : entries.entrySet()) {
+                DataStore<?> store = e.getKey();
+                store.reload(e.getValue());
             }
-            throw e;
+            throw ex;
         }
     }
 
     @SuppressWarnings("unchecked")
-    private static <T extends Serializable> void reloadInto(
-            DataStore<T> store, List<?> target, DataPersistenceException original) {
+    private void reload(List<?> target) {
         try {
-            List<T> fresh = store.handler.load(store.filePath);
             List<T> list = (List<T>) target;
             list.clear();
-            list.addAll(fresh);
-        } catch (DataPersistenceException reloadEx) {
-            original.addSuppressed(reloadEx);
+            list.addAll(load());
+        } catch (DataPersistenceException ignored) {
         }
     }
 

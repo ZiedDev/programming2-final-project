@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,68 +26,35 @@ public class BinaryFileHandler implements StorageHandler {
         if (data == null) {
             throw new IllegalArgumentException("Data list cannot be null");
         }
-
-        Path target = Path.of(filePath);
-        Path tempFile = target.resolveSibling(target.getFileName() + ".tmp");
-
-        try {
-            writeTemp(target, tempFile, data);
-            Files.move(tempFile, target, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            deleteTempQuietly(tempFile);
-            throw new DataPersistenceException("Failed to save data to " + target.getFileName(), e);
-        }
+        saveAll(Map.of(filePath, data));
     }
 
     @Override
     public void saveAll(Map<String, List<? extends Serializable>> batch) {
-        if (batch == null || batch.isEmpty()) {
-            return;
-        }
-        for (List<? extends Serializable> data : batch.values()) {
-            if (data == null) {
-                throw new IllegalArgumentException("Data list cannot be null");
-            }
-        }
-
-        List<Path> tempFiles = new ArrayList<>();
-        List<Path> targets = new ArrayList<>();
+        Map<Path, Path> staged = new LinkedHashMap<>();
         try {
-            // Stage all .tmp files before touching any .dat file
-            for (Map.Entry<String, List<? extends Serializable>> entry : batch.entrySet()) {
-                Path target = Path.of(entry.getKey());
-                Path tempFile = target.resolveSibling(target.getFileName() + ".tmp");
-                tempFiles.add(tempFile);
-                targets.add(target);
-                writeTemp(target, tempFile, entry.getValue());
+            for (var e : batch.entrySet()) {
+                Path target = Path.of(e.getKey());
+                Path temp = target.resolveSibling(target.getFileName() + ".tmp");
+                if (target.getParent() != null) {
+                    Files.createDirectories(target.getParent());
+                }
+                staged.put(temp, target);
+                try (var oos = new ObjectOutputStream(Files.newOutputStream(temp))) {
+                    oos.writeObject(new ArrayList<>(e.getValue()));
+                }
             }
-
-            for (int i = 0; i < tempFiles.size(); i++) {
-                Files.move(tempFiles.get(i), targets.get(i), StandardCopyOption.REPLACE_EXISTING);
+            for (var e : staged.entrySet()) {
+                Files.move(e.getKey(), e.getValue(), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            for (Path tempFile : tempFiles) {
-                deleteTempQuietly(tempFile);
+            for (Path temp : staged.keySet()) {
+                try {
+                    Files.deleteIfExists(temp);
+                } catch (IOException ignored) {
+                }
             }
-            throw new DataPersistenceException("Failed to save batch data", e);
-        }
-    }
-
-    private void writeTemp(Path target, Path tempFile, List<? extends Serializable> data) throws IOException {
-        Path parent = target.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-        try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(tempFile))) {
-            oos.writeObject(new ArrayList<>(data));
-        }
-    }
-
-    private void deleteTempQuietly(Path tempFile) {
-        try {
-            Files.deleteIfExists(tempFile);
-        } catch (IOException ignored) {
-            // Keep original persistence failure as primary cause
+            throw new DataPersistenceException("Failed to save data", e);
         }
     }
 
@@ -97,11 +65,9 @@ public class BinaryFileHandler implements StorageHandler {
         if (!Files.exists(target)) {
             return new ArrayList<>();
         }
-
-        try (ObjectInputStream ois = new ObjectInputStream(Files.newInputStream(target))) {
-            Object obj = ois.readObject();
-            if (obj instanceof List<?>) {
-                return (List<T>) obj;
+        try (var ois = new ObjectInputStream(Files.newInputStream(target))) {
+            if (ois.readObject() instanceof List<?> list) {
+                return (List<T>) list;
             }
             throw new DataPersistenceException("Unexpected data format in " + target.getFileName());
         } catch (IOException | ClassNotFoundException e) {
