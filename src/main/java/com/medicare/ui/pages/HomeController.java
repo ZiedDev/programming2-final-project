@@ -70,11 +70,12 @@ public class HomeController extends PageController {
         updateStatsLayout(statsGrid.getWidth());
 
         TableBuilder.create(scheduleTable)
-                .column("Time", r -> r.time)
-                .column("Doctor", r -> r.doctor)
-                .column("Patient", r -> r.patient)
-                .column("Department", r -> r.department)
-                .column("Status", r -> r.status);
+                .column("Time", r -> r.time).width(80)
+                .column("Doctor", r -> r.doctor).width(130)
+                .column("Patient", r -> r.patient).width(140)
+                .column("Department", r -> r.department).width(130)
+                .column("Status", r -> r.status).width(115)
+                .scrollable();
     }
 
     @Override

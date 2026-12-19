@@ -42,17 +42,19 @@ public class PrescriptionsTabController extends PageController {
         statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         TableBuilder.create(prescriptionTable)
-                .column("Medication", this::medicationName)
-                .column("Consultation", Prescription::getConsultationId)
-                .column("Dispensed", prescription -> prescription.getQuantityDispensed() + " / " + prescription.getQuantityPrescribed())
+                .column("Medication", this::medicationName).width(150)
+                .column("Consultation", Prescription::getConsultationId).width(125)
+                .column("Dispensed", prescription -> prescription.getQuantityDispensed() + " / " + prescription.getQuantityPrescribed()).width(95)
                 .badge("Status",
                         prescription -> prescription.getStatus().toString(),
-                        prescription -> statusAccent(prescription.getStatus()))
+                        prescription -> statusAccent(prescription.getStatus())).width(150)
                 .actions("Actions", List.of(
                         TableBuilder.button("Dispense", Accent.GREEN, this::openDispenseDialog)
                                 .showIf(this::canActOn),
                         TableBuilder.button("Reject", Accent.RED, this::openRejectDialog)
-                                .showIf(this::canActOn)));
+                                .showIf(this::canActOn)))
+                .width(170)
+                .scrollable();
     }
 
     @Override

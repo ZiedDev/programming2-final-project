@@ -104,7 +104,7 @@ public class PatientsController extends PageController {
                 .badge("Status",
                         p -> p.isActive() ? "Active" : "Inactive",
                         p -> p.isActive() ? Accent.GREEN : Accent.RED)
-                .width(85)
+                .width(100)
                 .actions("Actions", List.of(
                         TableBuilder.button("View", Accent.TEAL, this::openDetailView),
                         TableBuilder.button("Edit", Accent.BLUE, this::openEditDialog)
@@ -115,7 +115,7 @@ public class PatientsController extends PageController {
                                 .showIf(p -> !p.isActive() && hasPermission(Route.PATIENTS, Action.UPDATE)),
                         TableBuilder.button("Deactivate", Accent.RED, this::openDeactivateDialog)
                                 .showIf(p -> p.isActive() && hasPermission(Route.PATIENTS, Action.DELETE))))
-                .width(345)
+                .width(320)
                 .scrollable();
 
         // Register onTabLoaded BEFORE init() because init() eagerly loads the first tab

@@ -29,11 +29,12 @@ public class HistoryTabController extends PageController {
 
         // Show pharmacistId directly since pharmacists may lack USERS read permission
         TableBuilder.create(historyTable)
-                .column("Medication", this::medicationName)
-                .column("Prescription ID", DispenseRecord::getPrescriptionId)
-                .column("Quantity", record -> String.valueOf(record.getQuantityDispensed()))
-                .column("Pharmacist ID", DispenseRecord::getPharmacistId)
-                .column("Dispensed At", record -> record.getDispensedAt().format(DATE_TIME_FORMAT));
+                .column("Medication", this::medicationName).width(150)
+                .column("Prescription ID", DispenseRecord::getPrescriptionId).width(180)
+                .column("Quantity", record -> String.valueOf(record.getQuantityDispensed())).width(85)
+                .column("Pharmacist ID", DispenseRecord::getPharmacistId).width(180)
+                .column("Dispensed At", record -> record.getDispensedAt().format(DATE_TIME_FORMAT)).width(145)
+                .scrollable();
     }
 
     @Override

@@ -47,11 +47,11 @@ public class UsersController extends PageController {
         statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         TableBuilder.create(usersTable)
-                .column("Username", this::formatUsername)
-                .column("Role", user -> user.getRole().getName())
+                .column("Username", this::formatUsername).width(150)
+                .column("Role", user -> user.getRole().getName()).width(130)
                 .badge("Status",
                         user -> user.isActive() ? "Active" : "Inactive",
-                        user -> user.isActive() ? Accent.GREEN : Accent.RED)
+                        user -> user.isActive() ? Accent.GREEN : Accent.RED).width(95)
                 .actions("Actions", List.of(
                         TableBuilder.button("Edit", Accent.BLUE, this::openChangeRoleDialog),
                         TableBuilder.button("Password", Accent.AMBER, this::openResetPasswordDialog),
@@ -59,7 +59,9 @@ public class UsersController extends PageController {
                                 User::isActive,
                                 "Deactivate", Accent.RED,
                                 "Activate", Accent.GREEN,
-                                this::openToggleActiveDialog)));
+                                this::openToggleActiveDialog)))
+                .width(255)
+                .scrollable();
     }
 
     @Override

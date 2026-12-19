@@ -44,18 +44,20 @@ public class InventoryTabController extends PageController {
         statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         TableBuilder.create(medicineTable)
-                .column("Medication", Medication::getName)
-                .column("Category", Medication::getCategory)
-                .column("Stock", medication -> String.valueOf(medication.getStockQuantity()))
-                .column("Reorder", medication -> String.valueOf(medication.getReorderLevel()))
-                .column("Unit Price", medication -> String.format("%.2f EGP", medication.getUnitPrice()))
+                .column("Medication", Medication::getName).width(160)
+                .column("Category", Medication::getCategory).width(125)
+                .column("Stock", medication -> String.valueOf(medication.getStockQuantity())).width(75)
+                .column("Reorder", medication -> String.valueOf(medication.getReorderLevel())).width(80)
+                .column("Unit Price", medication -> String.format("%.2f EGP", medication.getUnitPrice())).width(100)
                 .badge("Status",
                         medication -> medication.getStockStatus().toString(),
-                        medication -> statusAccent(medication.getStockStatus()))
+                        medication -> statusAccent(medication.getStockStatus())).width(105)
                 .actions("Actions", List.of(
                         TableBuilder.button("Edit", Accent.BLUE, this::openEditDialog),
                         TableBuilder.button("Restock", Accent.AMBER, this::openRestockDialog),
-                        TableBuilder.button("Remove", Accent.RED, this::openRemoveDialog)));
+                        TableBuilder.button("Remove", Accent.RED, this::openRemoveDialog)))
+                .width(230)
+                .scrollable();
     }
 
     @Override
