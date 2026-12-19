@@ -96,6 +96,17 @@ public class ConsultationService extends ObservableService {
                 .toList();
     }
 
+    public Consultation getActiveConsultationByDoctor(String doctorId) {
+        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        if (doctorId == null || doctorId.isBlank()) {
+            return null;
+        }
+        return consultations.stream()
+                .filter(c -> !c.isCompleted() && doctorId.equals(c.getDoctorID()))
+                .findFirst()
+                .orElse(null);
+    }
+
     public List<Consultation> getCompletedConsultations() {
         authService.requireAuthorization(Route.PATIENTS, Action.READ);
         return consultations.stream()
@@ -139,6 +150,9 @@ public class ConsultationService extends ObservableService {
         Doctor doctor = doctorService.findById(appointment.getDoctorID());
         if (doctor == null || !doctor.isActive()) {
             throw new IllegalArgumentException("Active doctor not found: " + appointment.getDoctorID());
+        }
+        if (getActiveConsultationByDoctor(doctor.getID()) != null) {
+            throw new IllegalStateException("Doctor already has an active consultation");
         }
 
         Consultation consultation = new Consultation();

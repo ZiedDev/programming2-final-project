@@ -15,7 +15,6 @@ public class QueueEntry implements Serializable {
     private final String doctorID;
     private final LocalDateTime checkedInAt = LocalDateTime.now();
     private QueuePriority priority;
-    private LocalDateTime calledAt; // null until the doctor calls the patient
 
     public QueueEntry(String tokenNumber, String appointmentID, String patientID, String doctorID,
             QueuePriority priority) {
@@ -73,18 +72,6 @@ public class QueueEntry implements Serializable {
         this.priority = priority;
     }
 
-    public LocalDateTime getCalledAt() {
-        return calledAt;
-    }
-
-    public void setCalledAt(LocalDateTime calledAt) {
-        this.calledAt = calledAt;
-    }
-
-    public boolean isCalled() {
-        return calledAt != null;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o)
@@ -107,7 +94,6 @@ public class QueueEntry implements Serializable {
                 ", appointmentID='" + appointmentID + '\'' +
                 ", priority=" + priority +
                 ", checkedInAt=" + checkedInAt +
-                ", calledAt=" + calledAt +
                 '}';
     }
 }

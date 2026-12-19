@@ -37,8 +37,8 @@ public class AppContext {
         this.patientService = new PatientService(authService);
         this.pharmacyService = new PharmacyService(authService);
         this.appointmentService = new AppointmentService(authService, patientService, doctorService);
-        this.queueService = new QueueService(authService, appointmentService);
         this.consultationService = new ConsultationService(authService, patientService, doctorService, pharmacyService, appointmentService);
+        this.queueService = new QueueService(authService, appointmentService, consultationService);
         this.billingService = new BillingService(authService, consultationService, pharmacyService, doctorService);
         this.reportService = new ReportService(authService, patientService, doctorService,
                 appointmentService, queueService, consultationService, billingService);

@@ -1,5 +1,6 @@
 package com.medicare.Services;
 
+import com.medicare.Models.Clinical.Consultation;
 import com.medicare.Models.Clinical.VisitType;
 import com.medicare.Models.Roles.Action;
 import com.medicare.Models.Scheduling.Appointment;
@@ -9,7 +10,6 @@ import com.medicare.Models.Scheduling.QueuePriority;
 import com.medicare.Storage.DataStore;
 import com.medicare.ui.core.Route;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -19,12 +19,17 @@ public class QueueService extends ObservableService {
     private final List<QueueEntry> entries;
     private final AuthService authService;
     private final AppointmentService appointmentService;
+    private final ConsultationService consultationService;
 
-    public QueueService(AuthService authService, AppointmentService appointmentService) {
+    public QueueService(
+            AuthService authService,
+            AppointmentService appointmentService,
+            ConsultationService consultationService) {
         this.queueStore = new DataStore<>("queue");
         this.entries = queueStore.load();
         this.authService = authService;
         this.appointmentService = appointmentService;
+        this.consultationService = consultationService;
     }
 
     // --- Queries ---
@@ -60,7 +65,7 @@ public class QueueService extends ObservableService {
     public List<QueueEntry> getWaitingQueue() {
         authService.requireAuthorization(Route.PATIENTS, Action.READ);
         return entries.stream()
-                .filter(e -> !e.isCalled() && isCheckedIn(e))
+                .filter(this::isCheckedIn)
                 .sorted(Comparator.comparing(QueueEntry::getPriority, Comparator.reverseOrder())
                         .thenComparing(QueueEntry::getCheckedInAt))
                 .toList();
@@ -75,12 +80,17 @@ public class QueueService extends ObservableService {
                 .toList();
     }
 
-    public List<QueueEntry> getCalledEntries() {
+    public boolean canCall(String entryId) {
         authService.requireAuthorization(Route.PATIENTS, Action.READ);
-        return entries.stream()
-                .filter(e -> e.isCalled() && isCheckedIn(e))
-                .sorted(Comparator.comparing(QueueEntry::getCalledAt))
-                .toList();
+        QueueEntry entry = findById(entryId);
+        if (entry == null || !isCheckedIn(entry)) {
+            return false;
+        }
+        if (consultationService.getActiveConsultationByDoctor(entry.getDoctorID()) != null) {
+            return false;
+        }
+        List<QueueEntry> waiting = getWaitingByDoctor(entry.getDoctorID());
+        return !waiting.isEmpty() && waiting.get(0).getID().equals(entry.getID());
     }
 
     // --- Actions ---
@@ -117,18 +127,20 @@ public class QueueService extends ObservableService {
         return entry;
     }
 
-    public QueueEntry callNext(String doctorId) {
+    public Consultation callNext(String doctorId) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        if (consultationService.getActiveConsultationByDoctor(doctorId) != null) {
+            throw new IllegalStateException("Doctor already has an active consultation");
+        }
         List<QueueEntry> waiting = getWaitingByDoctor(doctorId);
         if (waiting.isEmpty()) {
             throw new IllegalStateException("No waiting patients for doctor: " + doctorId);
         }
 
         QueueEntry next = waiting.get(0);
-        next.setCalledAt(LocalDateTime.now());
-        save();
-        ActivityLog.getInstance().record("Called next patient (" + next.getTokenNumber() + ")");
-        return next;
+        Consultation consultation = consultationService.startConsultation(next.getAppointmentID());
+        notifyObservers();
+        return consultation;
     }
 
     public void skip(String entryId) {
