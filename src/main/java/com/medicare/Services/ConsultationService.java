@@ -3,10 +3,11 @@ package com.medicare.Services;
 import com.medicare.Models.Clinical.Consultation;
 import com.medicare.Models.Clinical.MedicalFile;
 import com.medicare.Models.Clinical.Patient;
-import com.medicare.Models.Clinical.VisitType;
 import com.medicare.Models.Clinical.VitalSigns;
 import com.medicare.Models.Pharmacy.Prescription;
 import com.medicare.Models.Roles.Action;
+import com.medicare.Models.Scheduling.Appointment;
+import com.medicare.Models.Scheduling.AppointmentStatus;
 import com.medicare.Models.Scheduling.Doctor;
 import com.medicare.Storage.DataStore;
 import com.medicare.ui.core.Route;
@@ -21,18 +22,21 @@ public class ConsultationService {
     private final PatientService patientService;
     private final DoctorService doctorService;
     private final PharmacyService pharmacyService;
+    private final AppointmentService appointmentService;
 
     public ConsultationService(
             AuthService authService,
             PatientService patientService,
             DoctorService doctorService,
-            PharmacyService pharmacyService) {
+            PharmacyService pharmacyService,
+            AppointmentService appointmentService) {
         this.consultationStore = new DataStore<>("consultations");
         this.consultations = consultationStore.load();
         this.authService = authService;
         this.patientService = patientService;
         this.doctorService = doctorService;
         this.pharmacyService = pharmacyService;
+        this.appointmentService = appointmentService;
     }
 
     // --- Queries ---
@@ -114,45 +118,40 @@ public class ConsultationService {
 
     // --- Lifecycle & Mutations ---
 
-    public Consultation startConsultation(
-            String appointmentId,
-            String patientId,
-            String doctorId,
-            VisitType visitType) {
+    public Consultation startConsultation(String appointmentId) {
         // TODO: switch to Route.CONSULTATIONS once consultations.fxml exists
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
-        if (appointmentId == null || appointmentId.isBlank()) {
-            throw new IllegalArgumentException("Appointment ID cannot be blank");
+        Appointment appointment = appointmentService.findById(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment not found: " + appointmentId);
         }
-        if (visitType == null) {
-            throw new IllegalArgumentException("Visit type cannot be null");
+        if (appointment.getStatus() != AppointmentStatus.CHECKED_IN) {
+            throw new IllegalStateException("Cannot start consultation for appointment with status: " + appointment.getStatus());
+        }
+        if (findByAppointmentId(appointment.getID()) != null) {
+            throw new IllegalStateException("Consultation already exists for appointment: " + appointment.getID());
         }
 
-        Patient patient = patientService.findById(patientId);
+        Patient patient = patientService.findById(appointment.getPatientID());
         if (patient == null || !patient.isActive()) {
-            throw new IllegalArgumentException("Active patient not found: " + patientId);
+            throw new IllegalArgumentException("Active patient not found: " + appointment.getPatientID());
         }
-        Doctor doctor = doctorService.findById(doctorId);
+        Doctor doctor = doctorService.findById(appointment.getDoctorID());
         if (doctor == null || !doctor.isActive()) {
-            throw new IllegalArgumentException("Active doctor not found: " + doctorId);
+            throw new IllegalArgumentException("Active doctor not found: " + appointment.getDoctorID());
         }
-
-        String trimmedAppointmentId = appointmentId.trim();
-        if (findByAppointmentId(trimmedAppointmentId) != null) {
-            throw new IllegalStateException("Consultation already exists for appointment: " + trimmedAppointmentId);
-        }
-        // TODO: validate appointment is CHECKED_IN and transition to IN_PROGRESS once AppointmentService is implemented
 
         Consultation consultation = new Consultation();
-        consultation.setAppointmentID(trimmedAppointmentId);
+        consultation.setAppointmentID(appointment.getID());
         consultation.setPatientID(patient.getID());
         consultation.setDoctorID(doctor.getID());
-        consultation.setVisitType(visitType);
+        consultation.setVisitType(appointment.getVisitType());
         consultation.setDateTime(LocalDateTime.now());
         consultation.setCompleted(false);
 
         consultations.add(consultation);
         consultationStore.save(consultations);
+        appointmentService.markInProgress(appointment.getID(), consultation.getID());
         return consultation;
     }
 
@@ -202,8 +201,8 @@ public class ConsultationService {
         Consultation consultation = requireOpenConsultation(consultationId);
 
         consultation.setCompleted(true);
-        // TODO: transition linked appointment to COMPLETED once AppointmentService is implemented
         consultationStore.save(consultations);
+        appointmentService.markCompleted(consultation.getAppointmentID());
     }
 
     public void linkInvoice(String consultationId, String invoiceId) {

@@ -2,13 +2,12 @@ package com.medicare.ui.core;
 
 import java.util.function.Consumer;
 
+import com.medicare.Services.AppointmentService;
 import com.medicare.Services.AuthService;
 import com.medicare.Services.ConsultationService;
 import com.medicare.Services.BillingService;
-import com.medicare.Services.ConsultationService;
 import com.medicare.Services.DoctorService;
 import com.medicare.Services.PatientService;
-import com.medicare.Services.PharmacyService;
 import com.medicare.Services.PharmacyService;
 
 public class AppContext {
@@ -18,6 +17,7 @@ public class AppContext {
     private final PatientService patientService;
     private final PharmacyService pharmacyService;
     private final BillingService billingService;
+    private final AppointmentService appointmentService;
     private final ConsultationService consultationService;
 
     public AppContext(Consumer<Route> navigator) {
@@ -26,7 +26,8 @@ public class AppContext {
         this.doctorService = new DoctorService(authService);
         this.patientService = new PatientService(authService);
         this.pharmacyService = new PharmacyService(authService);
-        this.consultationService = new ConsultationService(authService, patientService, doctorService, pharmacyService);
+        this.appointmentService = new AppointmentService(authService, patientService, doctorService);
+        this.consultationService = new ConsultationService(authService, patientService, doctorService, pharmacyService, appointmentService);
         this.billingService = new BillingService(authService, consultationService, pharmacyService, doctorService);
     }
 
@@ -44,6 +45,10 @@ public class AppContext {
 
     public PharmacyService getPharmacyService() {
         return pharmacyService;
+    }
+
+    public AppointmentService getAppointmentService() {
+        return appointmentService;
     }
 
     public ConsultationService getConsultationService() {
