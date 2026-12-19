@@ -1,6 +1,7 @@
 package com.medicare.ui.components.form;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 public final class FormValues {
@@ -34,5 +35,10 @@ public final class FormValues {
     public boolean getBoolean(String key) {
         Object val = values.get(key);
         return Boolean.TRUE.equals(val);
+    }
+    
+    public List<String> getList(String key) {
+        Object val = values.get(key);
+        return val instanceof List<?> ? (List<String>) val : List.of();
     }
 }

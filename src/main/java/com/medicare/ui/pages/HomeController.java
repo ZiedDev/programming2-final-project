@@ -131,7 +131,7 @@ public class HomeController extends PageController {
     }
 
     private void loadRecentActivity() {
-        List<ActivityEvent> recent = context.getReportService().getRecentActivity(5);
+        List<ActivityEvent> recent = context.getReportService().getRecentActivity(6);
         if (recent.isEmpty()) {
             Label empty = new Label("No recent activity yet");
             empty.getStyleClass().add("text-muted");

@@ -140,6 +140,8 @@
 
 /* Status Badges (colored by Accent) */
 .status-badge {
+    -fx-background-color: -border-subtle;
+    -fx-text-fill: -text-muted;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-background-radius: 999;
@@ -156,6 +158,7 @@
 /* Inputs & Modal Forms */
 .text-field,
 .password-field,
+.text-area,
 .combo-box {
     -fx-background-color: -bg-surface;
     -fx-border-color: -border-subtle;
@@ -164,12 +167,27 @@
     -fx-padding: 6 10;
 }
 
+.text-area {
+    -fx-padding: 0;
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane .viewport,
+.text-area .scroll-pane .content {
+    -fx-background-color: transparent;
+}
+
+.text-area .content {
+    -fx-padding: 8 10;
+}
+
 .combo-box {
     -fx-padding: 2 6;
 }
 
 .text-field:focused,
 .password-field:focused,
+.text-area:focused,
 .combo-box:focused {
     -fx-border-color: -accent;
 }
@@ -200,6 +218,31 @@
     -fx-text-fill: -danger;
 }
 
+/* Toggle pills for multiChoice & segmented FormFields */
+.form-pill {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -text-muted;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 6 12;
+    -fx-cursor: hand;
+}
+
+.form-pill:hover {
+    -fx-text-fill: -text-primary;
+    -fx-border-color: #CBD5E1;
+}
+
+.form-pill:selected {
+    -fx-background-color: rgba(13, 148, 136, 0.12);
+    -fx-text-fill: -accent-hover;
+    -fx-border-color: -accent;
+}
+
 /* Shared Scrollable Pages */
 .page-scroll {
     -fx-background-color: transparent;
@@ -215,38 +258,31 @@
     -fx-padding: 0 12 0 0;
 }
 
-.page-scroll .scroll-bar:vertical,
-.table-view .scroll-bar:vertical {
+.scroll-bar:vertical {
     -fx-background-color: transparent;
     -fx-pref-width: 8px;
 }
 
-.page-scroll .scroll-bar:horizontal,
-.table-view .scroll-bar:horizontal {
+.scroll-bar:horizontal {
     -fx-background-color: transparent;
     -fx-pref-height: 8px;
 }
 
-.page-scroll .scroll-bar .track,
-.table-view .scroll-bar .track {
+.scroll-bar .track {
     -fx-background-color: transparent;
 }
 
-.page-scroll .scroll-bar .thumb,
-.table-view .scroll-bar .thumb {
+.scroll-bar .thumb {
     -fx-background-color: #CBD5E1;
     -fx-background-radius: 999;
 }
 
-.page-scroll .scroll-bar .thumb:hover,
-.table-view .scroll-bar .thumb:hover {
+.scroll-bar .thumb:hover {
     -fx-background-color: #94A3B8;
 }
 
-.page-scroll .scroll-bar .increment-button,
-.page-scroll .scroll-bar .decrement-button,
-.table-view .scroll-bar .increment-button,
-.table-view .scroll-bar .decrement-button {
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
     -fx-padding: 0;
     -fx-pref-height: 0;
     -fx-pref-width: 0;

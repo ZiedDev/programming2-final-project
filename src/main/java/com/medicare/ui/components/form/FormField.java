@@ -10,13 +10,18 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class FormField {
-    private enum Type { TEXT, PASSWORD, CHOICE, NUMBER, DATE, CHECKBOX, TEXTAREA }
+    private enum Type { TEXT, PASSWORD, CHOICE, MULTI_CHOICE, SINGLE_CHOICE, NUMBER, DATE, CHECKBOX, TEXTAREA }
 
     private final String key;
     private final String label;
@@ -28,6 +33,7 @@ public class FormField {
     private boolean readOnly;
 
     private Control control;
+    private List<ToggleButton> pillButtons;
 
     private FormField(String key, String label, Type type) {
         this.key = key;
@@ -47,6 +53,18 @@ public class FormField {
 
     public static FormField choice(String key, String label, List<String> options) {
         FormField field = new FormField(key, label, Type.CHOICE);
+        field.options = options;
+        return field;
+    }
+
+    public static FormField multiChoice(String key, String label, List<String> options) {
+        FormField field = new FormField(key, label, Type.MULTI_CHOICE);
+        field.options = options;
+        return field;
+    }
+
+    public static FormField singleChoice(String key, String label, List<String> options) {
+        FormField field = new FormField(key, label, Type.SINGLE_CHOICE);
         field.options = options;
         return field;
     }
@@ -96,6 +114,13 @@ public class FormField {
     // Build control and validate
 
     Node buildNode() {
+        Label fieldLabel = new Label(required ? label + " *" : label);
+        fieldLabel.getStyleClass().add("form-label");
+
+        if (type == Type.MULTI_CHOICE || type == Type.SINGLE_CHOICE) {
+            return new VBox(6, fieldLabel, buildPills(type == Type.SINGLE_CHOICE));
+        }
+
         control = createControl();
         control.setMaxWidth(Double.MAX_VALUE);
 
@@ -103,9 +128,31 @@ public class FormField {
             return control;
         }
 
-        Label fieldLabel = new Label(required ? label + " *" : label);
-        fieldLabel.getStyleClass().add("form-label");
         return new VBox(6, fieldLabel, control);
+    }
+
+    private FlowPane buildPills(boolean singleSelect) {
+        FlowPane pane = new FlowPane(6, 6);
+        pillButtons = new ArrayList<>();
+        ToggleGroup group = singleSelect ? new ToggleGroup() : null;
+        Collection<?> selected = initialValue instanceof Collection<?> c ? c : List.of();
+
+        if (options != null) {
+            for (String option : options) {
+                ToggleButton pill = new ToggleButton(option);
+                pill.getStyleClass().add("form-pill");
+                pill.setDisable(readOnly);
+                if (singleSelect) {
+                    pill.setToggleGroup(group);
+                    pill.setSelected(option.equals(String.valueOf(initialValue)));
+                } else {
+                    pill.setSelected(selected.contains(option));
+                }
+                pillButtons.add(pill);
+                pane.getChildren().add(pill);
+            }
+        }
+        return pane;
     }
 
     private Control createControl() {
@@ -156,6 +203,7 @@ public class FormField {
                 cb.setDisable(readOnly);
                 yield cb;
             }
+            case MULTI_CHOICE, SINGLE_CHOICE -> throw new IllegalStateException("Pills use buildPills()");
         };
     }
 
@@ -187,10 +235,21 @@ public class FormField {
             case CHOICE -> ((ComboBox<String>) control).getValue();
             case DATE -> ((DatePicker) control).getValue();
             case CHECKBOX -> ((CheckBox) control).isSelected();
+            case MULTI_CHOICE -> pillButtons.stream()
+                    .filter(ToggleButton::isSelected)
+                    .map(ToggleButton::getText)
+                    .toList();
+            case SINGLE_CHOICE -> pillButtons.stream()
+                    .filter(ToggleButton::isSelected)
+                    .map(ToggleButton::getText)
+                    .findFirst()
+                    .orElse(null);
         };
     }
 
     private static boolean isEmpty(Object value) {
-        return value == null || (value instanceof String s && s.isBlank());
+        return value == null
+                || (value instanceof String s && s.isBlank())
+                || (value instanceof Collection<?> c && c.isEmpty());
     }
 }

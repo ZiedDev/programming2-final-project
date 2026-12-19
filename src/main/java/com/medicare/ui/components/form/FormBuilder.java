@@ -2,10 +2,12 @@ package com.medicare.ui.components.form;
 
 import com.medicare.Main;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -25,6 +27,7 @@ public final class FormBuilder {
     private final String title;
     private String message;
     private final List<FormField> fields = new ArrayList<>();
+    private final List<Node> rows = new ArrayList<>();
     private String submitText = "Save";
     private SubmitHandler submitHandler;
 
@@ -43,6 +46,25 @@ public final class FormBuilder {
 
     public FormBuilder add(FormField field) {
         fields.add(field);
+        rows.add(field.buildNode());
+        return this;
+    }
+
+    // Places any number of fields side by side at equal width
+    public FormBuilder row(FormField... rowFields) {
+        if (rowFields == null || rowFields.length == 0) return this;
+
+        HBox row = new HBox(12);
+        for (FormField field : rowFields) {
+            fields.add(field);
+
+            Node node = field.buildNode();
+            HBox.setHgrow(node, Priority.ALWAYS);
+
+            row.getChildren().add(node);
+        }
+        rows.add(row);
+
         return this;
     }
 
@@ -71,9 +93,7 @@ public final class FormBuilder {
             root.getChildren().add(messageLabel);
         }
 
-        for (FormField field : fields) {
-            root.getChildren().add(field.buildNode());
-        }
+        root.getChildren().addAll(rows);
 
         Label errorLabel = new Label();
         errorLabel.getStyleClass().add("form-error");
