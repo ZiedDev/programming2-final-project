@@ -12,8 +12,6 @@ import com.medicare.Models.Roles.RoleFactory;
 import com.medicare.ui.core.Route;
 import com.medicare.Models.Roles.Action;
 
-// Owns: DataStore<User>
-// Handles: login, user management, role checks (PDF Sec 3 & 8)
 public class AuthService extends ObservableService {
     private final DataStore<User> userDataStore;
     private final List<User> users;

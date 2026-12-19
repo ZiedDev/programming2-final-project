@@ -18,9 +18,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-// Owns: DataStore<Invoice>, DataStore<Payment>
-// Uses: ConsultationService, PharmacyService, DoctorService
-// Handles: invoice generation, discounts, full/partial payments, balances (PDF Sec 4.7)
 public class BillingService extends ObservableService {
     private final DataStore<Invoice> invoiceStore;
     private final DataStore<Payment> paymentStore;
