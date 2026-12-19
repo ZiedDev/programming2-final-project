@@ -11,5 +11,6 @@ public class DoctorRole extends Role {
         grantReadOnly(Route.HOME, Route.LOGIN, Route.PATIENTS,Route.CONSULTATIONS,Route.APPOINTMENTS, Route.DOCTORS, Route.PHARMACY);
         grant(Route.PATIENTS, Action.UPDATE);
         grant(Route.APPOINTMENTS, Action.UPDATE);
+        grant(Route.QUEUE, Action.READ, Action.UPDATE);
     }
 }

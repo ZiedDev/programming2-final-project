@@ -23,7 +23,10 @@ public enum AppIcon {
     PHARMACY(FluentUiRegularAL.BRIEFCASE_24),
     BILLING(FluentUiRegularMZ.PAYMENT_24),
     CONSULTATIONS(FluentUiRegularAL.CLIPBOARD_24),
-    INFO(FluentUiRegularAL.INFO_24);
+    INFO(FluentUiRegularAL.INFO_24),
+    QUEUE(FluentUiRegularMZ.TEXT_BULLET_LIST_24),
+    CLOCK(FluentUiRegularAL.CLOCK_24),
+    TIMER(FluentUiRegularMZ.TIMER_24);
 
     private final Ikon ikon;
 

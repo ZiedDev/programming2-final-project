@@ -7,12 +7,9 @@ import com.medicare.Models.Roles.Action;
 import com.medicare.Models.Scheduling.Appointment;
 import com.medicare.Models.Scheduling.AppointmentStatus;
 import com.medicare.Models.Scheduling.Doctor;
-import com.medicare.Models.Scheduling.QueueEntry;
 import com.medicare.ui.core.Route;
 import java.time.DayOfWeek;
-import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,7 +63,6 @@ public class ReportService {
     public DashboardStats getDashboardStats() {
         authService.requireAuthorization(Route.HOME, Action.READ);
         LocalDate today = LocalDate.now();
-        LocalDateTime now = LocalDateTime.now();
 
         int activePatients = patientService.getActivePatients().size();
         List<Appointment> todayAppointments = appointmentService.getAppointmentsByDate(today);
@@ -78,13 +74,8 @@ public class ReportService {
                 .filter(a -> a.getStatus() == AppointmentStatus.BOOKED)
                 .count();
 
-        List<QueueEntry> waiting = queueService.getWaitingQueue();
-        int waitingCount = waiting.size();
-        long avgWaitMinutes = waiting.isEmpty() ? 0 : Math.round(
-                waiting.stream()
-                        .mapToLong(e -> Math.max(0, Duration.between(e.getCheckedInAt(), now).toMinutes()))
-                        .average()
-                        .orElse(0));
+        int waitingCount = queueService.getWaitingCount();
+        long avgWaitMinutes = queueService.getAverageWaitMinutes();
 
         double revenueToday = billingService.getRevenueForDate(today);
         double revenueYesterday = billingService.getRevenueForDate(today.minusDays(1));

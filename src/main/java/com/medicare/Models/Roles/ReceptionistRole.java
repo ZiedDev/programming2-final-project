@@ -10,5 +10,6 @@ public class ReceptionistRole extends Role {
         grantReadOnly(Route.HOME, Route.LOGIN, Route.DOCTORS);
         grant(Route.PATIENTS, Action.READ, Action.WRITE, Action.UPDATE);
         grant(Route.APPOINTMENTS, Action.READ, Action.WRITE, Action.UPDATE);
+        grant(Route.QUEUE, Action.READ, Action.WRITE, Action.UPDATE);
     }
 }

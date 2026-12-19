@@ -9,7 +9,9 @@ import com.medicare.Models.Scheduling.QueueEntry;
 import com.medicare.Models.Scheduling.QueuePriority;
 import com.medicare.Storage.DataStore;
 import com.medicare.ui.core.Route;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -35,13 +37,12 @@ public class QueueService extends ObservableService {
     // --- Queries ---
 
     public List<QueueEntry> getEntries() {
-        // TODO: switch to Route.QUEUE once queue.fxml exists
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.QUEUE, Action.READ);
         return Collections.unmodifiableList(entries);
     }
 
     public QueueEntry findById(String id) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.QUEUE, Action.READ);
         if (id == null || id.isBlank()) {
             return null;
         }
@@ -52,7 +53,7 @@ public class QueueService extends ObservableService {
     }
 
     public QueueEntry findByAppointmentId(String appointmentId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.QUEUE, Action.READ);
         if (appointmentId == null || appointmentId.isBlank()) {
             return null;
         }
@@ -63,7 +64,7 @@ public class QueueService extends ObservableService {
     }
 
     public List<QueueEntry> getWaitingQueue() {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.QUEUE, Action.READ);
         return entries.stream()
                 .filter(this::isCheckedIn)
                 .sorted(Comparator.comparing(QueueEntry::getPriority, Comparator.reverseOrder())
@@ -80,8 +81,26 @@ public class QueueService extends ObservableService {
                 .toList();
     }
 
+    public int getWaitingCount() {
+        authService.requireAuthorization(Route.HOME, Action.READ);
+        return (int) entries.stream().filter(this::isCheckedIn).count();
+    }
+
+    public long getAverageWaitMinutes() {
+        authService.requireAuthorization(Route.HOME, Action.READ);
+        LocalDateTime now = LocalDateTime.now();
+        List<QueueEntry> waiting = entries.stream().filter(this::isCheckedIn).toList();
+        if (waiting.isEmpty()) {
+            return 0;
+        }
+        return Math.round(waiting.stream()
+                .mapToLong(e -> Math.max(0, Duration.between(e.getCheckedInAt(), now).toMinutes()))
+                .average()
+                .orElse(0));
+    }
+
     public boolean canCall(String entryId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.QUEUE, Action.READ);
         QueueEntry entry = findById(entryId);
         if (entry == null || !isCheckedIn(entry)) {
             return false;
@@ -96,7 +115,7 @@ public class QueueService extends ObservableService {
     // --- Actions ---
 
     public QueueEntry checkInAppointment(String appointmentId, QueuePriority priority) {
-        authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
+        authService.requireAuthorization(Route.QUEUE, Action.WRITE);
         Appointment appointment = appointmentService.findById(appointmentId);
         if (appointment == null) {
             throw new IllegalArgumentException("Appointment not found: " + appointmentId);
@@ -115,7 +134,7 @@ public class QueueService extends ObservableService {
     }
 
     public QueueEntry checkInWalkIn(String patientId, String doctorId, VisitType visitType, QueuePriority priority) {
-        authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
+        authService.requireAuthorization(Route.QUEUE, Action.WRITE);
         Appointment appointment = appointmentService.createInstantAppointment(patientId, doctorId, visitType);
 
         QueueEntry entry = new QueueEntry(nextToken(), appointment.getID(), appointment.getPatientID(),
@@ -128,7 +147,7 @@ public class QueueService extends ObservableService {
     }
 
     public Consultation callNext(String doctorId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.QUEUE, Action.UPDATE);
         if (consultationService.getActiveConsultationByDoctor(doctorId) != null) {
             throw new IllegalStateException("Doctor already has an active consultation");
         }
@@ -144,7 +163,7 @@ public class QueueService extends ObservableService {
     }
 
     public void skip(String entryId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.QUEUE, Action.UPDATE);
         QueueEntry entry = findById(entryId);
         if (entry == null) {
             throw new IllegalArgumentException("Queue entry not found: " + entryId);
@@ -155,7 +174,7 @@ public class QueueService extends ObservableService {
     }
 
     public void updatePriority(String entryId, QueuePriority priority) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.QUEUE, Action.UPDATE);
         QueueEntry entry = findById(entryId);
         if (entry == null) {
             throw new IllegalArgumentException("Queue entry not found: " + entryId);

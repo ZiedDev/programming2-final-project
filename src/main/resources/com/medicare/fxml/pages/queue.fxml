@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.medicare.ui.components.StatCard?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox styleClass="card"
+      spacing="16"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.pages.QueueController">
+
+    <HBox alignment="CENTER_LEFT" styleClass="page-header">
+        <VBox spacing="2">
+            <Label text="Patient Queue" styleClass="page-title"/>
+            <Label text="Manage waiting patients and check-ins" styleClass="muted-text"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="addWalkInButton" text="Add Walk-In" styleClass="primary-button" onAction="#handleAddWalkIn"/>
+    </HBox>
+
+    <GridPane hgap="16" minHeight="-Infinity">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <StatCard fx:id="waitingCard" GridPane.columnIndex="0"/>
+        <StatCard fx:id="inConsultationCard" GridPane.columnIndex="1"/>
+        <StatCard fx:id="avgWaitCard" GridPane.columnIndex="2"/>
+    </GridPane>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField" promptText="Search by token or patient..." HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="doctorFilter" prefWidth="170"/>
+        <ComboBox fx:id="priorityFilter" prefWidth="140"/>
+    </HBox>
+
+    <TableView fx:id="queueTable" VBox.vgrow="ALWAYS"/>
+</VBox>

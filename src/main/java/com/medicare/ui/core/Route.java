@@ -6,6 +6,7 @@ public enum Route {
     LOGIN("Sign In", "fxml/pages/login.fxml"),
     HOME("Home", "fxml/pages/home.fxml", AppIcon.HOME),
     PATIENTS("Patients", "fxml/pages/patients.fxml", AppIcon.PATIENTS),
+    QUEUE("Patient Queue", "fxml/pages/queue.fxml", AppIcon.QUEUE),
     CONSULTATIONS("Consultations", "fxml/pages/consultations.fxml", AppIcon.CONSULTATIONS),
     APPOINTMENTS("Appointments", "fxml/pages/appointments.fxml", AppIcon.APPOINTMENTS),
     DOCTORS("Doctors & Depts", "fxml/pages/doctors.fxml", AppIcon.DOCTORS),
