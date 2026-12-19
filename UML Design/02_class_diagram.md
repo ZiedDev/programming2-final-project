@@ -150,7 +150,7 @@ classDiagram
 
 ---
 
-## 5. Services, Patterns & Core UI (`class_5_services_ui.png`)
+## 5. Services & Design Patterns (`class_5_services_ui.png`)
 
 ```mermaid
 classDiagram
@@ -192,14 +192,6 @@ classDiagram
     class ReportService {
         +getDashboardStats() DashboardStats
     }
-    class PageController {
-        <<abstract>>
-        #AppContext context
-        +onInit(AppContext) void
-        +onShow() void
-        +onHide() void
-    }
-    class PatientsController
 
     UserManagement <|.. UserService
     UserManagement <|.. ProtectedUserService
@@ -212,7 +204,4 @@ classDiagram
 
     ReportService o-- PatientService : facade
     ReportService o-- BillingService : facade
-
-    PageController <|-- PatientsController
-    PatientsController ..> PatientService : uses
 ```
