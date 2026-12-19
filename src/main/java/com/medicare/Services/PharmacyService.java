@@ -215,9 +215,9 @@ public class PharmacyService extends ObservableService {
                 .toList();
     }
 
-    public void createPrescription(Prescription prescription) {
-        // TODO: switch to Route.Another when a valid another is made
-        //TODO: validate a consultation id
+    public Prescription createPrescription(Prescription prescription) {
+        // TODO: switch to Route.CONSULTATIONS once consultations.fxml exists
+        // Consultation validation and linking are handled by ConsultationService
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
         if (prescription == null) {
             throw new IllegalArgumentException("Prescription cannot be null");
@@ -233,6 +233,7 @@ public class PharmacyService extends ObservableService {
         prescriptionStore.save(prescriptions);
         notifyObservers();
         ActivityLog.getInstance().record("Prescription created for " + med.getName());
+        return prescription;
     }
 
     public void rejectPrescription(String prescriptionId, String reason) {

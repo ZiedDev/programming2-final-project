@@ -22,8 +22,6 @@ import java.util.Objects;
 // Uses: ConsultationService, PharmacyService, DoctorService
 // Handles: invoice generation, discounts, full/partial payments, balances (PDF Sec 4.7)
 public class BillingService extends ObservableService {
-    private static final double EPSILON = 1e-9;
-
     private final DataStore<Invoice> invoiceStore;
     private final DataStore<Payment> paymentStore;
     private final List<Invoice> invoices;
@@ -39,7 +37,7 @@ public class BillingService extends ObservableService {
             PharmacyService pharmacyService,
             DoctorService doctorService) throws DataPersistenceException {
         this.authService = Objects.requireNonNull(authService, "AuthService cannot be null");
-        this.consultationService = consultationService;
+        this.consultationService = Objects.requireNonNull(consultationService, "ConsultationService cannot be null");
         this.pharmacyService = Objects.requireNonNull(pharmacyService, "PharmacyService cannot be null");
         this.doctorService = Objects.requireNonNull(doctorService, "DoctorService cannot be null");
         this.invoiceStore = new DataStore<>("invoices");
@@ -108,14 +106,17 @@ public class BillingService extends ObservableService {
             throw new IllegalStateException("Invoice already exists for consultation: " + consultationId);
         }
 
-        Consultation consultation = fetchConsultation(consultationId);
+        Consultation consultation = consultationService.findById(consultationId);
         if (consultation == null) {
             throw new IllegalArgumentException("Consultation not found: " + consultationId);
         }
+        if (consultation.getInvoiceID() != null && !consultation.getInvoiceID().isBlank()) {
+            throw new IllegalStateException("Consultation already has an invoice linked: " + consultation.getInvoiceID());
+        }
 
-        String patientId = extractPatientId(consultation);
-        String doctorId = extractDoctorId(consultation);
-        List<String> prescriptionIds = extractPrescriptionIds(consultation);
+        String patientId = consultation.getPatientID();
+        String doctorId = consultation.getDoctorID();
+        List<String> prescriptionIds = consultation.getPrescriptionIDs();
 
         Doctor doctor = doctorService.findById(doctorId);
         if (doctor == null) {
@@ -127,19 +128,28 @@ public class BillingService extends ObservableService {
 
         addMedicationItems(invoice, prescriptionIds);
 
-        if (invoice.getTotalAmount() <= EPSILON) {
+        if (invoice.getTotalAmount() <= 0.0) {
             invoice.setInvoiceState(InvoiceState.PAID);
         }
 
         invoices.add(invoice);
+        boolean invoiceSaved = false;
         try {
             invoiceStore.save(invoices);
+            invoiceSaved = true;
+            consultationService.linkInvoice(consultation.getID(), invoice.getID());
             notifyObservers();
             ActivityLog.getInstance().record("Invoice generated");
-            // TODO: make consultation.invoiceID = invoice.getID() then after consultation code is done
             return invoice;
         } catch (DataPersistenceException e) {
             invoices.remove(invoices.size() - 1);
+            if (invoiceSaved) {
+                try {
+                    invoiceStore.save(invoices);
+                } catch (DataPersistenceException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+            }
             throw e;
         }
     }
@@ -202,7 +212,7 @@ public class BillingService extends ObservableService {
             throw new IllegalArgumentException("Invoice not found: " + invoiceId);
         }
         double remaining = invoice.getTotalAmount() - getPaidAmount(invoiceId);
-        return remaining <= EPSILON ? 0.0 : remaining;
+        return remaining <= 0.0 ? 0.0 : remaining;
     }
 
     public Payment recordPayment(String invoiceId, double amount, String method) throws DataPersistenceException {
@@ -261,7 +271,7 @@ public class BillingService extends ObservableService {
         }
     }
 
-    // --- Helpers & Placeholders ---
+    // --- Helpers ---
 
     private void addMedicationItems(Invoice invoice, List<String> prescriptionIds) {
         if (prescriptionIds == null || prescriptionIds.isEmpty()) {
@@ -281,33 +291,5 @@ public class BillingService extends ObservableService {
                 invoice.addItem(new InvoiceItem(medication.getName(), lineTotal));
             }
         }
-    }
-
-    private Consultation fetchConsultation(String consultationId) {
-        if (consultationService == null) {
-            throw new IllegalStateException("ConsultationService is not initialized");
-        }
-        // PLACEHOLDER: replace with consultationService.findById(consultationId) once implemented
-        throw new UnsupportedOperationException(
-                "Placeholder: ConsultationService.findById(String consultationId) is not implemented yet");
-    }
-
-    private String extractPatientId(Consultation consultation) {
-        // PLACEHOLDER: replace with consultation.getPatientID() once Consultation is implemented
-        throw new UnsupportedOperationException(
-                "Placeholder: Consultation.getPatientID() is not implemented yet");
-    }
-
-    private String extractDoctorId(Consultation consultation) {
-        // PLACEHOLDER: replace with consultation.getDoctorID() once Consultation is implemented
-        throw new UnsupportedOperationException(
-                "Placeholder: Consultation.getDoctorID() is not implemented yet");
-    }
-
-    private List<String> extractPrescriptionIds(Consultation consultation) {
-        // PLACEHOLDER: replace with consultation.getPrescriptionIds() once Consultation is implemented
-        // Alternative: pharmacyService.getPrescriptionsByConsultationId(consultationId) already exists
-        throw new UnsupportedOperationException(
-                "Placeholder: Consultation.getPrescriptionIds() is not implemented yet");
     }
 }
