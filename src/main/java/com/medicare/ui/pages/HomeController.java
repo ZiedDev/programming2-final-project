@@ -1,5 +1,7 @@
 package com.medicare.ui.pages;
 
+import com.medicare.Models.ActivityEvent;
+import com.medicare.Services.ActivityLog;
 import com.medicare.ui.components.ActivityItem;
 import com.medicare.ui.components.StatCard;
 import com.medicare.ui.core.AppContext;
@@ -11,12 +13,14 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.chart.StackedBarChart;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class HomeController extends PageController {
@@ -34,6 +38,9 @@ public class HomeController extends PageController {
     }
 
     private static final double STATS_FOUR_COL_MIN_WIDTH = 780;
+    private static final DateTimeFormatter ACTIVITY_TIME = DateTimeFormatter.ofPattern("hh:mm a");
+
+    private final Runnable activityObserver = () -> Platform.runLater(this::loadRecentActivity);
 
     @FXML private GridPane statsGrid;
     @FXML private StatCard patientsCard;
@@ -72,11 +79,17 @@ public class HomeController extends PageController {
 
     @Override
     public void onShow() {
+        ActivityLog.getInstance().subscribe(activityObserver);
         // Refresh data on every visit
         loadStats();
         loadChart();
         loadRecentActivity();
         loadTodaySchedule();
+    }
+
+    @Override
+    public void onHide() {
+        ActivityLog.getInstance().unsubscribe(activityObserver);
     }
 
     // Switch stats grid between 2x2 and 1x4 when crossing STATS_FOUR_COL_MIN_WIDTH
@@ -126,12 +139,17 @@ public class HomeController extends PageController {
     }
 
     private void loadRecentActivity() {
+        List<ActivityEvent> recent = ActivityLog.getInstance().getRecent(5);
+        if (recent.isEmpty()) {
+            Label empty = new Label("No recent activity yet");
+            empty.getStyleClass().add("text-muted");
+            activityList.getChildren().setAll(empty);
+            return;
+        }
         activityList.getChildren().setAll(
-                new ActivityItem("New patient registered", "10:42 AM", Accent.TEAL),
-                new ActivityItem("Appointment rescheduled", "10:18 AM", Accent.BLUE),
-                new ActivityItem("Prescription dispensed", "09:55 AM", Accent.GREEN),
-                new ActivityItem("Payment received", "09:31 AM", Accent.PURPLE),
-                new ActivityItem("Doctor checked in", "09:20 AM", Accent.AMBER)
+                recent.stream()
+                        .map(e -> new ActivityItem(e.getMessage(), e.getTimestamp().format(ACTIVITY_TIME), Accent.TEAL))
+                        .toList()
         );
     }
 

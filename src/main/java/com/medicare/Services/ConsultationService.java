@@ -153,6 +153,7 @@ public class ConsultationService extends ObservableService {
         consultationStore.save(consultations);
         appointmentService.markInProgress(appointment.getID(), consultation.getID());
         notifyObservers();
+        ActivityLog.getInstance().record("Consultation started for " + patient.getName());
         return consultation;
     }
 
@@ -207,6 +208,7 @@ public class ConsultationService extends ObservableService {
         consultationStore.save(consultations);
         appointmentService.markCompleted(consultation.getAppointmentID());
         notifyObservers();
+        ActivityLog.getInstance().record("Consultation completed");
     }
 
     public void linkInvoice(String consultationId, String invoiceId) {

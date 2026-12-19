@@ -91,6 +91,7 @@ public class DoctorService extends ObservableService {
         departments.add(new Department(name));
         departmentStore.save(departments);
         notifyObservers();
+        ActivityLog.getInstance().record("Department added: " + name);
     }
     public Department findDepartmentByName(String name) {
         authService.requireAuthorization(Route.DOCTORS, Action.READ);
@@ -127,6 +128,7 @@ public class DoctorService extends ObservableService {
         departments.remove(idx);
         departmentStore.save(departments);
         notifyObservers();
+        ActivityLog.getInstance().record("Department deleted: " + trimmed);
     }
 
     public void addDoctor(Doctor doctor) {
@@ -141,6 +143,7 @@ public class DoctorService extends ObservableService {
         doctors.add(doctor);
         doctorStore.save(doctors);
         notifyObservers();
+        ActivityLog.getInstance().record("Doctor added: " + doctor.getName());
     }
 
     public void updateDoctor(
@@ -175,5 +178,6 @@ public class DoctorService extends ObservableService {
         doctor.setActive(false);
         doctorStore.save(doctors);
         notifyObservers();
+        ActivityLog.getInstance().record("Doctor deactivated: " + doctor.getName());
     }
 }

@@ -75,6 +75,7 @@ public class PatientService extends ObservableService {
         patients.add(patient);
         patientStore.save(patients);
         notifyObservers();
+        ActivityLog.getInstance().record("New patient registered: " + patient.getName());
     }
 
     public void updatePatient(
@@ -110,6 +111,7 @@ public class PatientService extends ObservableService {
         patient.setEmergencyContact(emergencyContact);
         patientStore.save(patients);
         notifyObservers();
+        ActivityLog.getInstance().record("Patient updated: " + patient.getName());
     }
 
     public void updateMedicalFile(
@@ -140,6 +142,7 @@ public class PatientService extends ObservableService {
         patient.setActive(false);
         patientStore.save(patients);
         notifyObservers();
+        ActivityLog.getInstance().record("Patient deactivated: " + patient.getName());
     }
 
     private static String normalizePhone(String phone) {

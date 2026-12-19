@@ -110,6 +110,7 @@ public class PharmacyService extends ObservableService {
         medications.add(medication);
         medicationStore.save(medications);
         notifyObservers();
+        ActivityLog.getInstance().record("Medication added: " + medication.getName());
     }
 
     public void updateMedication(
@@ -154,6 +155,7 @@ public class PharmacyService extends ObservableService {
         med.setStockQuantity(med.getStockQuantity() + quantity);
         medicationStore.save(medications);
         notifyObservers();
+        ActivityLog.getInstance().record("Restocked " + med.getName() + " (+" + quantity + ")");
     }
 
     public void deleteMedication(String medicationId) {
@@ -226,6 +228,7 @@ public class PharmacyService extends ObservableService {
         prescriptions.add(prescription);
         prescriptionStore.save(prescriptions);
         notifyObservers();
+        ActivityLog.getInstance().record("Prescription created for " + med.getName());
     }
 
     public void rejectPrescription(String prescriptionId, String reason) {
@@ -246,6 +249,7 @@ public class PharmacyService extends ObservableService {
         prescription.setRejectionReason(reason);
         prescriptionStore.save(prescriptions);
         notifyObservers();
+        ActivityLog.getInstance().record("Prescription rejected");
     }
 
     // --- Dispensing ---
@@ -297,6 +301,7 @@ public class PharmacyService extends ObservableService {
                 prescriptionStore, prescriptions,
                 dispenseRecordStore, dispenseRecords));
         notifyObservers();
+        ActivityLog.getInstance().record("Prescription dispensed: " + med.getName() + " x" + quantity);
         return record;
     }
 

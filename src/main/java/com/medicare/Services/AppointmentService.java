@@ -172,6 +172,7 @@ public class AppointmentService extends ObservableService {
                 dateTime, minutes, visitType, AppointmentStatus.BOOKED);
         appointments.add(appointment);
         save();
+        ActivityLog.getInstance().record("Appointment booked: " + patient.getName() + " with " + doctor.getName());
         return appointment;
     }
 
@@ -206,6 +207,7 @@ public class AppointmentService extends ObservableService {
                         dateTime, minutes, visitType, AppointmentStatus.BOOKED);
                 appointments.add(appointment);
                 save();
+                ActivityLog.getInstance().record("Appointment booked: " + patient.getName() + " with " + doctor.getName());
                 return appointment;
             }
         }
@@ -259,6 +261,7 @@ public class AppointmentService extends ObservableService {
 
         appointment.setDateTime(newDateTime);
         save();
+        ActivityLog.getInstance().record("Appointment rescheduled");
     }
 
     // --- Status transitions ---
@@ -347,6 +350,7 @@ public class AppointmentService extends ObservableService {
 
         appointment.setStatus(AppointmentStatus.CANCELLED);
         save();
+        ActivityLog.getInstance().record("Appointment cancelled");
     }
 
     public void markNoShow(String appointmentId) {
@@ -362,6 +366,7 @@ public class AppointmentService extends ObservableService {
 
         appointment.setStatus(AppointmentStatus.NO_SHOW);
         save();
+        ActivityLog.getInstance().record("Appointment marked no-show");
     }
 
     // --- Helpers ---

@@ -100,6 +100,7 @@ public class QueueService extends ObservableService {
         appointmentService.checkIn(appointment.getID(), entry.getID());
         entries.add(entry);
         save();
+        ActivityLog.getInstance().record("Patient checked in (" + entry.getTokenNumber() + ")");
         return entry;
     }
 
@@ -112,6 +113,7 @@ public class QueueService extends ObservableService {
         appointmentService.linkQueueEntry(appointment.getID(), entry.getID());
         entries.add(entry);
         save();
+        ActivityLog.getInstance().record("Walk-in checked in (" + entry.getTokenNumber() + ")");
         return entry;
     }
 
@@ -125,6 +127,7 @@ public class QueueService extends ObservableService {
         QueueEntry next = waiting.get(0);
         next.setCalledAt(LocalDateTime.now());
         save();
+        ActivityLog.getInstance().record("Called next patient (" + next.getTokenNumber() + ")");
         return next;
     }
 

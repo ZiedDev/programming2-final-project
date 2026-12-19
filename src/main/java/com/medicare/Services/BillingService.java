@@ -135,6 +135,7 @@ public class BillingService extends ObservableService {
         try {
             invoiceStore.save(invoices);
             notifyObservers();
+            ActivityLog.getInstance().record("Invoice generated");
             // TODO: make consultation.invoiceID = invoice.getID() then after consultation code is done
             return invoice;
         } catch (DataPersistenceException e) {
@@ -244,6 +245,7 @@ public class BillingService extends ObservableService {
             paymentSaved = true;
             invoiceStore.save(invoices);
             notifyObservers();
+            ActivityLog.getInstance().record(String.format("Payment received: EGP %.2f", amount));
             return payment;
         } catch (DataPersistenceException e) {
             payments.remove(payments.size() - 1);
