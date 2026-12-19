@@ -235,7 +235,7 @@ public class PatientsController extends PageController {
                 .add(FormField.text("phone", "Phone").placeholder("e.g. 0101-234-5678").required())
                 .add(FormField.date("dob", "Date of Birth").required())
                 .add(FormField.text("address", "Address").placeholder("Street, City").required())
-                .add(FormField.text("emergencyContact", "Emergency Contact").placeholder("Name & phone").required())
+                .add(FormField.text("emergencyContact", "Emergency Phone").placeholder("e.g. 0101-234-5678").required())
                 .submitText("Register Patient")
                 .onSubmit(values -> {
                     Patient patient = new Patient(
@@ -270,8 +270,8 @@ public class PatientsController extends PageController {
                 .add(FormField.text("phone", "Phone").value(patient.getPhone()).required())
                 .add(FormField.date("dob", "Date of Birth").value(patient.getDob()).required())
                 .add(FormField.text("address", "Address").value(patient.getAddress()).required())
-                .add(FormField.text("emergencyContact", "Emergency Contact").value(patient.getEmergencyContact())
-                        .required())
+                .add(FormField.text("emergencyContact", "Emergency Phone").value(patient.getEmergencyContact())
+                        .placeholder("e.g. 0101-234-5678").required())
                 .submitText("Save Changes")
                 .onSubmit(values -> context.getPatientService().updatePatient(
                         patient.getID(),

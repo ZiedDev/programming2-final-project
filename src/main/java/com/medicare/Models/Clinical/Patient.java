@@ -46,19 +46,23 @@ public class Patient implements Serializable {
     }
 
     public void setPhone(String phone) {
-        if (phone == null || phone.isBlank()) {
-            throw new IllegalArgumentException("Phone number cannot be blank");
+        this.phone = validatePhone(phone, "Phone number");
+    }
+
+    private static String validatePhone(String value, String label) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(label + " cannot be blank");
         }
-        String trimmed = phone.trim();
+        String trimmed = value.trim();
         if (!trimmed.matches("^\\+?[0-9\\s\\-()]+$")) {
             throw new IllegalArgumentException(
-                    "Phone number may only contain digits, spaces, hyphens, parentheses, and an optional leading +");
+                    label + " may only contain digits, spaces, hyphens, parentheses, and an optional leading +");
         }
         int digits = trimmed.replaceAll("\\D", "").length();
         if (digits < 10 || digits > 15) {
-            throw new IllegalArgumentException("Phone number must contain between 10 and 15 digits");
+            throw new IllegalArgumentException(label + " must contain between 10 and 15 digits");
         }
-        this.phone = trimmed;
+        return trimmed;
     }
 
     public String getAddress() {
@@ -88,7 +92,7 @@ public class Patient implements Serializable {
     }
 
     public void setEmergencyContact(String emergencyContact) {
-        this.emergencyContact = emergencyContact == null ? "" : emergencyContact.trim();
+        this.emergencyContact = validatePhone(emergencyContact, "Emergency phone number");
     }
 
     public boolean isActive() {
