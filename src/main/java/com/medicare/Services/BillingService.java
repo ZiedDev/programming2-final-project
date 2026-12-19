@@ -21,7 +21,7 @@ import java.util.Objects;
 // Owns: DataStore<Invoice>, DataStore<Payment>
 // Uses: ConsultationService, PharmacyService, DoctorService
 // Handles: invoice generation, discounts, full/partial payments, balances (PDF Sec 4.7)
-public class BillingService {
+public class BillingService extends ObservableService {
     private static final double EPSILON = 1e-9;
 
     private final DataStore<Invoice> invoiceStore;
@@ -134,6 +134,7 @@ public class BillingService {
         invoices.add(invoice);
         try {
             invoiceStore.save(invoices);
+            notifyObservers();
             // TODO: make consultation.invoiceID = invoice.getID() then after consultation code is done
             return invoice;
         } catch (DataPersistenceException e) {
@@ -158,6 +159,7 @@ public class BillingService {
         invoice.addItem(item);
         try {
             invoiceStore.save(invoices);
+            notifyObservers();
         } catch (DataPersistenceException e) {
             invoice.removeItem(item);
             throw e;
@@ -241,6 +243,7 @@ public class BillingService {
             paymentStore.save(payments);
             paymentSaved = true;
             invoiceStore.save(invoices);
+            notifyObservers();
             return payment;
         } catch (DataPersistenceException e) {
             payments.remove(payments.size() - 1);

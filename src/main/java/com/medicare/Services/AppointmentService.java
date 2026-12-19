@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 // TODO: unslop style
-public class AppointmentService {
+public class AppointmentService extends ObservableService {
     private final DataStore<Appointment> appointmentStore;
     private final List<Appointment> appointments;
     private final AuthService authService;
@@ -218,6 +218,7 @@ public class AppointmentService {
 
         appointment.setDateTime(newDateTime);
         appointmentStore.save(appointments);
+        notifyObservers();
     }
 
     // --- Status transitions ---
@@ -236,6 +237,7 @@ public class AppointmentService {
             appointment.setQueueEntryID(queueEntryId.trim());
         }
         appointmentStore.save(appointments);
+        notifyObservers();
     }
 
     // For instant appointments: the queue entry only exists after the appointment is created.
@@ -249,6 +251,7 @@ public class AppointmentService {
 
         appointment.setQueueEntryID(queueEntryId.trim());
         appointmentStore.save(appointments);
+        notifyObservers();
     }
 
     public void markInProgress(String appointmentId, String consultationId) {
@@ -262,6 +265,7 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.IN_PROGRESS);
         appointment.setConsultationID(consultationId.trim());
         appointmentStore.save(appointments);
+        notifyObservers();
     }
 
     public void markCompleted(String appointmentId) {
@@ -271,6 +275,7 @@ public class AppointmentService {
 
         appointment.setStatus(AppointmentStatus.COMPLETED);
         appointmentStore.save(appointments);
+        notifyObservers();
     }
 
     public void cancelAppointment(String appointmentId) {
@@ -280,6 +285,7 @@ public class AppointmentService {
 
         appointment.setStatus(AppointmentStatus.CANCELLED);
         appointmentStore.save(appointments);
+        notifyObservers();
     }
 
     public void markNoShow(String appointmentId) {
@@ -289,6 +295,7 @@ public class AppointmentService {
 
         appointment.setStatus(AppointmentStatus.NO_SHOW);
         appointmentStore.save(appointments);
+        notifyObservers();
     }
 
     // --- Helpers ---
@@ -305,6 +312,7 @@ public class AppointmentService {
                 dateTime, minutes, visitType, status);
         appointments.add(appointment);
         appointmentStore.save(appointments);
+        notifyObservers();
         return appointment;
     }
 

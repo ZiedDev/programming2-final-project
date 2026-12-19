@@ -9,7 +9,7 @@ import com.medicare.ui.core.Route;
 import java.util.Collections;
 import java.util.List;
 
-public class DoctorService {
+public class DoctorService extends ObservableService {
     private final DataStore<Doctor> doctorStore;
     private final DataStore<Department> departmentStore;
     private final List<Doctor> doctors;
@@ -90,6 +90,7 @@ public class DoctorService {
         }
         departments.add(new Department(name));
         departmentStore.save(departments);
+        notifyObservers();
     }
     public Department findDepartmentByName(String name) {
         authService.requireAuthorization(Route.DOCTORS, Action.READ);
@@ -125,6 +126,7 @@ public class DoctorService {
         }
         departments.remove(idx);
         departmentStore.save(departments);
+        notifyObservers();
     }
 
     public void addDoctor(Doctor doctor) {
@@ -138,6 +140,7 @@ public class DoctorService {
         }
         doctors.add(doctor);
         doctorStore.save(doctors);
+        notifyObservers();
     }
 
     public void updateDoctor(
@@ -160,6 +163,7 @@ public class DoctorService {
         doctor.setDepartmentName(departmentName.trim());
         doctor.setActive(active);
         doctorStore.save(doctors);
+        notifyObservers();
     }
 
     public void deleteDoctor(String doctorId) {
@@ -170,5 +174,6 @@ public class DoctorService {
         }
         doctor.setActive(false);
         doctorStore.save(doctors);
+        notifyObservers();
     }
 }

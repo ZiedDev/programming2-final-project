@@ -14,7 +14,7 @@ import com.medicare.Models.Roles.Action;
 
 // Owns: DataStore<User>
 // Handles: login, user management, role checks (PDF Sec 3 & 8)
-public class AuthService {
+public class AuthService extends ObservableService {
     private final DataStore<User> userDataStore;
     private final List<User> users;
     private String defaultAdminUsername = "admin"; // this might be not it's place maybe
@@ -48,16 +48,21 @@ public class AuthService {
         requireAuthorization(Route.USERS, Action.WRITE);
         users.add(user);
         userDataStore.save(users);
+        notifyObservers();
     }
 
     public void updateRole(String userID, Role newRole) {
         requireAuthorization(Route.USERS, Action.WRITE);
+        if (currentUser != null && currentUser.getId().equals(userID)) {
+            throw new IllegalStateException("You cannot change your own role");
+        }
         User user = users.stream()
                 .filter(u -> u.getId().equals(userID))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         user.setRole(newRole);
         userDataStore.save(users);
+        notifyObservers();
     }
 
     private void setUserActivity(String userID, boolean state) {
@@ -68,6 +73,7 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         user.setActive(state);
         userDataStore.save(users);
+        notifyObservers();
     }
 
     public void deactivateUser(String userID) {
@@ -93,6 +99,7 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         user.setPasswordHash(hashPassword(newPassword));
         userDataStore.save(users);
+        notifyObservers();
     }
 
     public void updateUsername(String userID, String newUsername) {
@@ -112,6 +119,7 @@ public class AuthService {
         }
         user.setUsername(trimmed);
         userDataStore.save(users);
+        notifyObservers();
     }
 
     public void login(String username, String password) throws IllegalArgumentException, IllegalStateException {
@@ -148,8 +156,10 @@ public class AuthService {
         }
         for (User user : users) {
             if (user.getUsername().equals(username)) {
-                activateUser(user.getId());
+                user.setActive(true);
                 user.setPasswordHash(hashPassword(password));
+                userDataStore.save(users);
+                notifyObservers();
                 return;
             }
         }

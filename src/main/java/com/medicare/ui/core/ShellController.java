@@ -16,6 +16,7 @@ public class ShellController {
     @FXML private StackPane contentArea;
 
     private AppContext context;
+    private Route activeRoute;
     private final Map<Route, Parent> views = new EnumMap<>(Route.class);
     private final Map<Route, PageController> controllers = new EnumMap<>(Route.class);
 
@@ -60,6 +61,10 @@ public class ShellController {
             sidebar.setActiveRoute(route);
         }
 
+        if (activeRoute != null) {
+            controllers.get(activeRoute).onHide();
+        }
+        activeRoute = route;
         contentArea.getChildren().setAll(views.get(route));
         controllers.get(route).onShow();
     }

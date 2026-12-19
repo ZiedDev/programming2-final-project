@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
-public class PatientService {
+public class PatientService extends ObservableService {
     private final DataStore<Patient> patientStore;
     private final List<Patient> patients;
     private final AuthService authService;
@@ -73,6 +73,7 @@ public class PatientService {
         }
         patients.add(patient);
         patientStore.save(patients);
+        notifyObservers();
     }
 
     public void updatePatient(
@@ -106,6 +107,7 @@ public class PatientService {
         patient.setDob(dob);
         patient.setEmergencyContact(emergencyContact);
         patientStore.save(patients);
+        notifyObservers();
     }
 
     public void updateMedicalFile(
@@ -124,6 +126,7 @@ public class PatientService {
         file.setChronicConditions(chronicConditions);
         file.setMedicalHistory(medicalHistory);
         patientStore.save(patients);
+        notifyObservers();
     }
 
     public void deletePatient(String patientId) {
@@ -134,5 +137,6 @@ public class PatientService {
         }
         patient.setActive(false);
         patientStore.save(patients);
+        notifyObservers();
     }
 }

@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
-public class ConsultationService {
+public class ConsultationService extends ObservableService {
     private final DataStore<Consultation> consultationStore;
     private final List<Consultation> consultations;
     private final AuthService authService;
@@ -152,6 +152,7 @@ public class ConsultationService {
         consultations.add(consultation);
         consultationStore.save(consultations);
         appointmentService.markInProgress(appointment.getID(), consultation.getID());
+        notifyObservers();
         return consultation;
     }
 
@@ -172,6 +173,7 @@ public class ConsultationService {
         consultation.setMedicalTests(medicalTests);
 
         consultationStore.save(consultations);
+        notifyObservers();
     }
 
     public void addPrescription(String consultationId, String prescriptionId) {
@@ -194,6 +196,7 @@ public class ConsultationService {
 
         consultation.addPrescriptionID(prescription.getId());
         consultationStore.save(consultations);
+        notifyObservers();
     }
 
     public void completeConsultation(String consultationId) {
@@ -203,6 +206,7 @@ public class ConsultationService {
         consultation.setCompleted(true);
         consultationStore.save(consultations);
         appointmentService.markCompleted(consultation.getAppointmentID());
+        notifyObservers();
     }
 
     public void linkInvoice(String consultationId, String invoiceId) {
@@ -221,6 +225,7 @@ public class ConsultationService {
 
         consultation.setInvoiceID(invoiceId.trim());
         consultationStore.save(consultations);
+        notifyObservers();
     }
 
     private Consultation requireOpenConsultation(String consultationId) {

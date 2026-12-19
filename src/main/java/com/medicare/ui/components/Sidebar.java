@@ -36,6 +36,18 @@ public class Sidebar extends VBox {
             if (route == Route.LOGIN) continue; // LOGIN has no sidebar entry
             addNavButton(route);
         }
+
+        context.getAuthService().subscribe(this::syncCurrentUser);
+    }
+
+    private void syncCurrentUser() {
+        User user = context.getAuthService().getCurrentUser();
+        applyPermissions(user);
+        if (user != null) {
+            setUserInfo(user.getUsername(), user.getRole().getName());
+        } else {
+            setUserInfo("", "");
+        }
     }
 
     private void addNavButton(Route route) {

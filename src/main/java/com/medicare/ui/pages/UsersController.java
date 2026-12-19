@@ -30,6 +30,7 @@ public class UsersController extends PageController {
     @FXML private TableView<User> usersTable;
 
     private List<User> allUsers = List.of();
+    private final Runnable onShowObserver = this::onShow;
 
     @Override
     public void onInit(AppContext context) {
@@ -63,13 +64,20 @@ public class UsersController extends PageController {
 
     @Override
     public void onShow() {
-        // Refresh role options and users on every visit
+        context.getAuthService().subscribe(onShowObserver);
+
+        // Refresh role options and users on every visit or AuthService change
         String previousRole = roleFilter.getValue();
         roleFilter.getItems().setAll(ALL_ROLES);
         roleFilter.getItems().addAll(context.getAuthService().getRoles());
         roleFilter.setValue(roleFilter.getItems().contains(previousRole) ? previousRole : ALL_ROLES);
 
         refreshUsers();
+    }
+
+    @Override
+    public void onHide() {
+        context.getAuthService().unsubscribe(onShowObserver);
     }
 
     // Dialog actions
@@ -88,7 +96,6 @@ public class UsersController extends PageController {
                             values.getString("password"),
                             RoleFactory.createRole(values.getString("role"))
                     );
-                    refreshUsers();
                 })
                 .show(window());
     }
@@ -109,7 +116,6 @@ public class UsersController extends PageController {
                             user.getId(),
                             RoleFactory.createRole(values.getString("role"))
                     );
-                    usersTable.refresh();
                 })
                 .show(window());
     }
@@ -146,7 +152,6 @@ public class UsersController extends PageController {
                     } else {
                         context.getAuthService().activateUser(user.getId());
                     }
-                    usersTable.refresh();
                 })
                 .show(window());
     }

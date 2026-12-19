@@ -12,7 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-public class PharmacyService {
+public class PharmacyService extends ObservableService {
     private final DataStore<Medication> medicationStore;
     private final DataStore<Prescription> prescriptionStore;
     private final DataStore<DispenseRecord> dispenseRecordStore;
@@ -109,6 +109,7 @@ public class PharmacyService {
         }
         medications.add(medication);
         medicationStore.save(medications);
+        notifyObservers();
     }
 
     public void updateMedication(
@@ -138,6 +139,7 @@ public class PharmacyService {
         med.setReorderLevel(reorderLevel);
         med.setUnitPrice(unitPrice);
         medicationStore.save(medications);
+        notifyObservers();
     }
 
     public void addStock(String medicationId, int quantity) {
@@ -151,6 +153,7 @@ public class PharmacyService {
         }
         med.setStockQuantity(med.getStockQuantity() + quantity);
         medicationStore.save(medications);
+        notifyObservers();
     }
 
     public void deleteMedication(String medicationId) {
@@ -161,6 +164,7 @@ public class PharmacyService {
         }
         med.setActive(false);
         medicationStore.save(medications);
+        notifyObservers();
     }
 
     // --- Prescription Queries & Lifecycle ---
@@ -221,6 +225,7 @@ public class PharmacyService {
         }
         prescriptions.add(prescription);
         prescriptionStore.save(prescriptions);
+        notifyObservers();
     }
 
     public void rejectPrescription(String prescriptionId, String reason) {
@@ -236,10 +241,11 @@ public class PharmacyService {
         if (prevStatus != PrescriptionStatus.PENDING && prevStatus != PrescriptionStatus.PARTIALLY_FULFILLED) {
             throw new IllegalStateException("Cannot reject prescription with status: " + prevStatus);
         }
-
+        
         prescription.setStatus(PrescriptionStatus.REJECTED);
         prescription.setRejectionReason(reason);
         prescriptionStore.save(prescriptions);
+        notifyObservers();
     }
 
     // --- Dispensing ---
@@ -290,6 +296,7 @@ public class PharmacyService {
                 medicationStore, medications,
                 prescriptionStore, prescriptions,
                 dispenseRecordStore, dispenseRecords));
+        notifyObservers();
         return record;
     }
 

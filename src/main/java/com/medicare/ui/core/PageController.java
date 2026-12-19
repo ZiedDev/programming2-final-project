@@ -9,4 +9,7 @@ public abstract class PageController {
 
     public void onShow() {
     }
+
+    public void onHide() {
+    }
 }
