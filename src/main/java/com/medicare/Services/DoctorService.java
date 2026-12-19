@@ -45,6 +45,11 @@ public class DoctorService extends ObservableService {
         return Collections.unmodifiableList(departments);
     }
 
+    public List<Department> getActiveDepartments() {
+        authService.requireAuthorization(Route.DOCTORS, Action.READ);
+        return Collections.unmodifiableList(departments.stream().filter(Department::isActive).toList());
+    }
+
     public Doctor findById(String id) {
         authService.requireAuthorization(Route.DOCTORS, Action.READ);
         if (id == null || id.isBlank()) {
@@ -111,24 +116,35 @@ public class DoctorService extends ObservableService {
             throw new IllegalArgumentException("Department name cannot be blank");
         }
         String trimmed = name.trim();
-        boolean inUse = doctors.stream().anyMatch(d -> trimmed.equalsIgnoreCase(d.getDepartmentName()));
-        if (inUse) {
-            throw new IllegalStateException("Cannot delete department with assigned doctors");
-        }
-        int idx = -1;
-        for (int i = 0; i < departments.size(); i++) {
-            if (departments.get(i).getName().equalsIgnoreCase(trimmed)) {
-                idx = i;
-                break;
-            }
-        }
-        if (idx == -1) {
+        Department department = findDepartmentByName(trimmed);
+        if (department == null) {
             throw new IllegalArgumentException("Department not found: " + trimmed);
         }
-        departments.remove(idx);
+        boolean hasActiveDoctors = doctors.stream()
+                .anyMatch(d -> d.isActive() && trimmed.equalsIgnoreCase(d.getDepartmentName()));
+        if (hasActiveDoctors) {
+            throw new IllegalStateException("Cannot deactivate department with active doctors");
+        }
+        department.setActive(false);
         departmentStore.save(departments);
         notifyObservers();
-        ActivityLog.getInstance().record("Department deleted: " + trimmed);
+        ActivityLog.getInstance().record("Department deactivated: " + department.getName());
+    }
+
+    public void activateDepartment(String name) {
+        authService.requireAuthorization(Route.DOCTORS, Action.UPDATE);
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Department name cannot be blank");
+        }
+        String trimmed = name.trim();
+        Department department = findDepartmentByName(trimmed);
+        if (department == null) {
+            throw new IllegalArgumentException("Department not found: " + trimmed);
+        }
+        department.setActive(true);
+        departmentStore.save(departments);
+        notifyObservers();
+        ActivityLog.getInstance().record("Department activated: " + department.getName());
     }
 
     public void addDoctor(Doctor doctor) {
@@ -179,5 +195,22 @@ public class DoctorService extends ObservableService {
         doctorStore.save(doctors);
         notifyObservers();
         ActivityLog.getInstance().record("Doctor deactivated: " + doctor.getName());
+    }
+
+    public void activateDoctor(String doctorId) {
+        authService.requireAuthorization(Route.DOCTORS, Action.UPDATE);
+        Doctor doctor = findById(doctorId);
+        if (doctor == null) {
+            throw new IllegalArgumentException("Doctor not found: " + doctorId);
+        }
+        Department department = findDepartmentByName(doctor.getDepartmentName());
+        if (department == null || !department.isActive()) {
+            throw new IllegalStateException(
+                    "Cannot activate doctor in an inactive department: " + doctor.getDepartmentName());
+        }
+        doctor.setActive(true);
+        doctorStore.save(doctors);
+        notifyObservers();
+        ActivityLog.getInstance().record("Doctor activated: " + doctor.getName());
     }
 }
