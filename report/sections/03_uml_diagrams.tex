@@ -9,18 +9,54 @@ Per the project specification (Section~10), the system design is documented usin
 \subsection{Use Case Diagram}
 Illustrates the five primary actors (\textit{Administrator}, \textit{Receptionist}, \textit{Doctor}, \textit{Pharmacist}, \textit{Accountant}) interacting with the core hospital use cases, each including authentication and role-based authorization.
 
-\smartfigure{figures/uml/use_case.png}%
-    {Use Case Diagram showing the five actors and core hospital use cases.}%
-    {fig:uml-use-case}%
-    {Export Use Case diagram to this path.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/uml/use_case.png}
+    \caption{Use Case Diagram showing the five actors and core hospital use cases.}
+    \label{fig:uml-use-case}
+\end{figure}
 \newpage
-\subsection{Class Diagram}
-Captures representative domain models, RBAC roles, services (\texttt{ObservableService}, \texttt{ProtectedUserService} proxy, \texttt{ReportService} facade), storage abstraction (\texttt{StorageHandler}, \texttt{BinaryFileHandler}, \nolinkurl{DataStore<T>}), and \texttt{PageController}, demonstrating inheritance, interface realization, composition, aggregation, associations with multiplicities, and dependencies.
+\subsection{Class Diagrams}
+To preserve high readability in print, the Class Diagram is split into five isolated connected components covering domain models, RBAC roles, storage abstraction (\texttt{StorageHandler}, \texttt{BinaryFileHandler}, \nolinkurl{DataStore<T>}), services and design patterns (\texttt{ObservableService}, \texttt{ProtectedUserService} proxy, \texttt{ReportService} facade), and \texttt{PageController}.
 
-\smartfigure{figures/uml/class_diagram.png}%
-    {Class Diagram showing core classes, interfaces, relationships, and multiplicities.}%
-    {fig:uml-class}%
-    {Export Class Diagram to this path.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/uml/class_1_roles_users.png}
+    \caption{Class Diagram (1/5): Roles, Factory, and Users.}
+    \label{fig:uml-class-roles}
+\end{figure}
+
+\newpage
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/uml/class_2_clinical_scheduling.png}
+    \caption{Class Diagram (2/5): Clinical and Scheduling Models.}
+    \label{fig:uml-class-clinical}
+\end{figure}
+
+\newpage
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.45\linewidth,height=0.78\textheight,keepaspectratio]{figures/uml/class_3_billing.png}
+    \caption{Class Diagram (3/5): Billing Models.}
+    \label{fig:uml-class-billing}
+\end{figure}
+
+\newpage
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.45\linewidth,height=0.70\textheight,keepaspectratio]{figures/uml/class_4_storage.png}
+    \caption{Class Diagram (4/5): Storage Layer (Strategy and Generics).}
+    \label{fig:uml-class-storage}
+\end{figure}
+
+\newpage
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=0.44\textheight,keepaspectratio]{figures/uml/class_5_services_ui.png}
+    \caption{Class Diagram (5/5): Services, Design Patterns, and Core UI.}
+    \label{fig:uml-class-services}
+\end{figure}
 \newpage
 \subsection{Sequence Diagrams}
 Two critical operations are modeled: (1)~appointment booking, check-in, and consultation start; and (2)~prescription dispensing with stock validation and atomic staged file persistence/rollback.
@@ -38,10 +74,13 @@ Two critical operations are modeled: (1)~appointment booking, check-in, and cons
 \subsection{Activity Diagram}
 Models the core clinical workflow from staff login and appointment booking through queue check-in, patient response handling (\texttt{NO\_SHOW}), consultation documentation, and optional prescription creation.
 
-\smartfigure{figures/uml/activity_patient_journey.png}%
-    {Activity Diagram: Appointment booking, check-in, and consultation workflow.}%
-    {fig:uml-activity}%
-    {Export Activity Diagram to this path.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.45\linewidth,height=0.78\textheight,keepaspectratio]{figures/uml/activity_patient_journey.png}
+    \caption{Activity Diagram: Appointment booking, check-in, and consultation workflow.}
+    \label{fig:uml-class-billing}
+\end{figure}
+
 \newpage
 \subsection{State Diagram}
 Documents the enforced lifecycle state machine for appointments (\texttt{AppointmentStatus}): \texttt{BOOKED} $\rightarrow$ \texttt{CHECKED\_IN} $\rightarrow$ \texttt{IN\_PROGRESS} $\rightarrow$ \texttt{COMPLETED}, with valid transitions to \texttt{CANCELLED} or \texttt{NO\_SHOW}.

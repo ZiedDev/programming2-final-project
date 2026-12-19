@@ -1,12 +1,15 @@
-# Class Diagram — Medicare Smart Hospital Management System
+# Class Diagrams — Medicare Smart Hospital Management System
 
-Maps to: `report/figures/uml/class_diagram.png` (PDF Section 10: classes, interfaces, attributes, relevant methods, inheritance, associations, aggregation, composition, multiplicities, and dependencies).
+Split into **5 isolated connected components** so each diagram can be exported individually at high resolution and printed clearly in `report/main.pdf`.
+
+---
+
+## 1. Roles, Factory & Users (`class_1_roles_users.png`)
 
 ```mermaid
 classDiagram
     direction TB
 
-    %% --- Roles & Users (Factory + Composition) ---
     class Role {
         <<abstract>>
         -String name
@@ -16,9 +19,13 @@ classDiagram
     class AdministratorRole
     class DoctorRole
     class ReceptionistRole
+    class PharmacistRole
+    class AccountantRole
     Role <|-- AdministratorRole
     Role <|-- DoctorRole
     Role <|-- ReceptionistRole
+    Role <|-- PharmacistRole
+    Role <|-- AccountantRole
 
     class RoleFactory {
         +createRole(String)$ Role
@@ -34,8 +41,23 @@ classDiagram
         +getRole() Role
     }
     User "1" *-- "1" Role : composes
+```
 
-    %% --- Core Domain Models ---
+---
+
+## 2. Clinical & Scheduling Models (`class_2_clinical_scheduling.png`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Appointment {
+        -String ID
+        -String patientID
+        -String doctorID
+        -LocalDateTime dateTime
+        -AppointmentStatus status
+    }
     class Patient {
         -String ID
         -String name
@@ -47,8 +69,6 @@ classDiagram
         -List~String~ allergies
         -String medicalHistory
     }
-    Patient "1" *-- "1" MedicalFile : composes
-
     class Doctor {
         -String ID
         -String name
@@ -60,18 +80,26 @@ classDiagram
         -LocalTime startTime
         -LocalTime endTime
     }
-    Doctor "1" *-- "1" WorkingSchedule : composes
 
-    class Appointment {
-        -String ID
-        -String patientID
-        -String doctorID
-        -LocalDateTime dateTime
-        -AppointmentStatus status
-    }
     Appointment "*" --> "1" Patient : patientID
     Appointment "*" --> "1" Doctor : doctorID
+    Patient "1" *-- "1" MedicalFile : composes
+    Doctor "1" *-- "1" WorkingSchedule : composes
+```
 
+---
+
+## 3. Billing Models (`class_3_billing.png`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Payment {
+        -String ID
+        -String invoiceID
+        -double amount
+    }
     class Invoice {
         -String ID
         -InvoiceState invoiceState
@@ -82,15 +110,25 @@ classDiagram
         -String name
         -double price
     }
-    class Payment {
-        -String ID
-        -String invoiceID
-        -double amount
-    }
-    Invoice "1" *-- "1..*" InvoiceItem : composes
-    Payment "*" --> "1" Invoice : pays
 
-    %% --- Storage Layer (Strategy + Generics) ---
+    Payment "*" --> "1" Invoice : pays
+    Invoice "1" *-- "1..*" InvoiceItem : composes
+```
+
+---
+
+## 4. Storage Layer — Strategy & Generics (`class_4_storage.png`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class DataStore~T~ {
+        -String filePath
+        -StorageHandler handler
+        +load() List~T~
+        +saveAll(Map)$ void
+    }
     class StorageHandler {
         <<interface>>
         +save(String, List) void
@@ -101,43 +139,46 @@ classDiagram
         +saveAll(Map) void
         +load(String) List
     }
-    class DataStore~T~ {
-        -String filePath
-        -StorageHandler handler
-        +load() List~T~
-        +saveAll(Map)$ void
-    }
     class DataPersistenceException {
         <<exception>>
     }
-    StorageHandler <|.. BinaryFileHandler
-    DataStore o-- StorageHandler : strategy
-    BinaryFileHandler ..> DataPersistenceException : throws
 
-    %% --- Services & Patterns (Observer, Proxy, Facade) ---
+    DataStore o-- StorageHandler : strategy
+    StorageHandler <|.. BinaryFileHandler
+    BinaryFileHandler ..> DataPersistenceException : throws
+```
+
+---
+
+## 5. Services, Patterns & Core UI (`class_5_services_ui.png`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class UserManagement {
+        <<interface>>
+        +register(String, String, Role) void
+        +updateRole(String, Role) void
+    }
+    class ProtectedUserService {
+        -UserService realService
+        -AuthService authService
+    }
+    class UserService {
+        -DataStore~User~ userDataStore
+    }
+    class AuthService {
+        -User currentUser
+        +login(String, String) void
+        +requireAuthorization(Route, Action) void
+    }
     class ObservableService {
         <<abstract>>
         -List~Runnable~ observers
         +subscribe(Runnable) void
         +unsubscribe(Runnable) void
         #notifyObservers() void
-    }
-    class UserManagement {
-        <<interface>>
-        +register(String, String, Role) void
-        +updateRole(String, Role) void
-    }
-    class UserService {
-        -DataStore~User~ userDataStore
-    }
-    class ProtectedUserService {
-        -UserService realService
-        -AuthService authService
-    }
-    class AuthService {
-        -User currentUser
-        +login(String, String) void
-        +requireAuthorization(Route, Action) void
     }
     class PatientService {
         +registerPatient(Patient) void
@@ -151,18 +192,6 @@ classDiagram
     class ReportService {
         +getDashboardStats() DashboardStats
     }
-
-    ObservableService <|-- UserService
-    ObservableService <|-- PatientService
-    ObservableService <|-- PharmacyService
-    UserManagement <|.. UserService
-    UserManagement <|.. ProtectedUserService
-    ProtectedUserService o-- UserService : delegates
-    ProtectedUserService o-- AuthService : checks RBAC
-    ReportService o-- PatientService : facade
-    ReportService o-- BillingService : facade
-
-    %% --- Core UI ---
     class PageController {
         <<abstract>>
         #AppContext context
@@ -171,5 +200,19 @@ classDiagram
         +onHide() void
     }
     class PatientsController
+
+    UserManagement <|.. UserService
+    UserManagement <|.. ProtectedUserService
+    ProtectedUserService o-- UserService : delegates
+    ProtectedUserService o-- AuthService : checks RBAC
+
+    ObservableService <|-- UserService
+    ObservableService <|-- PatientService
+    ObservableService <|-- PharmacyService
+
+    ReportService o-- PatientService : facade
+    ReportService o-- BillingService : facade
+
     PageController <|-- PatientsController
+    PatientsController ..> PatientService : uses
 ```
