@@ -245,7 +245,7 @@ public class DoctorsTabController extends PageController {
 
     private static List<String> buildTimeOptions() {
         List<String> times = new ArrayList<>();
-        for (int hour = 6; hour <= 23; hour++) {
+        for (int hour = 0; hour < 24; hour++) {
             times.add(String.format("%02d:00", hour));
             times.add(String.format("%02d:30", hour));
         }
