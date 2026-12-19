@@ -217,6 +217,7 @@ public class PharmacyService extends ObservableService {
 
     public void createPrescription(Prescription prescription) {
         // TODO: switch to Route.Another when a valid another is made
+        //TODO: validate a consultation id
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
         if (prescription == null) {
             throw new IllegalArgumentException("Prescription cannot be null");

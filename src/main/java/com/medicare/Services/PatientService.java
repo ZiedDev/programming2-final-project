@@ -135,11 +135,20 @@ public class PatientService extends ObservableService {
 
     public void deletePatient(String patientId) {
         authService.requireAuthorization(Route.PATIENTS, Action.DELETE);
+        changePatientState(patientId, false);
+    }
+    
+    public void activatePatient(String patientId){
+        authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
+        changePatientState(patientId,true);
+    }
+
+    private void changePatientState(String patientId, boolean state){
         Patient patient = findById(patientId);
         if (patient == null) {
             throw new IllegalArgumentException("Patient not found: " + patientId);
         }
-        patient.setActive(false);
+        patient.setActive(state);
         patientStore.save(patients);
         notifyObservers();
         ActivityLog.getInstance().record("Patient deactivated: " + patient.getName());

@@ -42,22 +42,36 @@ public class PatientsController extends PageController {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMM dd, yyyy");
 
     // Directory view controls
-    @FXML private VBox directoryView;
-    @FXML private Button addPatientButton;
-    @FXML private TextField searchField;
-    @FXML private ComboBox<String> statusFilter;
-    @FXML private TableView<Patient> patientsTable;
-    @FXML private Label countLabel;
+    @FXML
+    private VBox directoryView;
+    @FXML
+    private Button addPatientButton;
+    @FXML
+    private TextField searchField;
+    @FXML
+    private ComboBox<String> statusFilter;
+    @FXML
+    private TableView<Patient> patientsTable;
+    @FXML
+    private Label countLabel;
 
     // Detail view controls
-    @FXML private VBox detailView;
-    @FXML private Label detailNameLabel;
-    @FXML private Label detailStatusBadge;
-    @FXML private Label detailMetaPrimary;
-    @FXML private Label detailMetaSecondary;
-    @FXML private Button detailEditButton;
-    @FXML private Button detailMedicalFileButton;
-    @FXML private TabView detailTabs;
+    @FXML
+    private VBox detailView;
+    @FXML
+    private Label detailNameLabel;
+    @FXML
+    private Label detailStatusBadge;
+    @FXML
+    private Label detailMetaPrimary;
+    @FXML
+    private Label detailMetaSecondary;
+    @FXML
+    private Button detailEditButton;
+    @FXML
+    private Button detailMedicalFileButton;
+    @FXML
+    private TabView detailTabs;
 
     private List<Patient> allPatients = List.of();
     private Patient selectedPatient;
@@ -89,13 +103,16 @@ public class PatientsController extends PageController {
                 .column("Last Visit", this::formatLastVisit).width(95)
                 .badge("Status",
                         p -> p.isActive() ? "Active" : "Inactive",
-                        p -> p.isActive() ? Accent.GREEN : Accent.RED).width(85)
+                        p -> p.isActive() ? Accent.GREEN : Accent.RED)
+                .width(85)
                 .actions("Actions", List.of(
                         TableBuilder.button("View", Accent.TEAL, this::openDetailView),
                         TableBuilder.button("Edit", Accent.BLUE, this::openEditDialog)
                                 .showIf(p -> hasPermission(Route.PATIENTS, Action.UPDATE)),
                         TableBuilder.button("Medical File", Accent.PURPLE, this::openMedicalFileDialog)
                                 .showIf(p -> hasPermission(Route.PATIENTS, Action.UPDATE)),
+                        TableBuilder.button("Activate", Accent.GREEN, this::openActivateDialog)
+                                .showIf(p -> !p.isActive() && hasPermission(Route.PATIENTS, Action.UPDATE)),
                         TableBuilder.button("Deactivate", Accent.RED, this::openDeactivateDialog)
                                 .showIf(p -> p.isActive() && hasPermission(Route.PATIENTS, Action.DELETE))))
                 .width(345)
@@ -175,14 +192,14 @@ public class PatientsController extends PageController {
     }
 
     private void updateDetailHeader() {
-        if (selectedPatient == null) return;
+        if (selectedPatient == null)
+            return;
 
         detailNameLabel.setText(selectedPatient.getName());
         detailStatusBadge.setText(selectedPatient.isActive() ? "Active" : "Inactive");
         detailStatusBadge.getStyleClass().setAll(
                 "status-badge",
-                selectedPatient.isActive() ? "badge-green" : "badge-red"
-        );
+                selectedPatient.isActive() ? "badge-green" : "badge-red");
 
         String dobText = selectedPatient.getDob() == null
                 ? "—"
@@ -190,14 +207,16 @@ public class PatientsController extends PageController {
         detailMetaPrimary.setText("ID: " + shortId(selectedPatient.getID()) + "   •   " + dobText);
 
         String address = selectedPatient.getAddress().isBlank() ? "No address" : selectedPatient.getAddress();
-        String emergency = selectedPatient.getEmergencyContact().isBlank() ? "None" : selectedPatient.getEmergencyContact();
+        String emergency = selectedPatient.getEmergencyContact().isBlank() ? "None"
+                : selectedPatient.getEmergencyContact();
         detailMetaSecondary.setText("Phone: " + selectedPatient.getPhone()
                 + "   •   Address: " + address
                 + "   •   Emergency: " + emergency);
     }
 
     private void updateDetailBadges() {
-        if (selectedPatient == null) return;
+        if (selectedPatient == null)
+            return;
 
         int appointmentCount = context.getAppointmentService().getAppointmentsByPatient(selectedPatient.getID()).size();
         detailTabs.setBadge(TAB_APPOINTMENTS, appointmentCount);
@@ -224,8 +243,7 @@ public class PatientsController extends PageController {
                             values.getString("phone"),
                             values.getString("address"),
                             values.getDate("dob"),
-                            values.getString("emergencyContact")
-                    );
+                            values.getString("emergencyContact"));
                     context.getPatientService().registerPatient(patient);
                 })
                 .show(window());
@@ -252,7 +270,8 @@ public class PatientsController extends PageController {
                 .add(FormField.text("phone", "Phone").value(patient.getPhone()).required())
                 .add(FormField.date("dob", "Date of Birth").value(patient.getDob()).required())
                 .add(FormField.text("address", "Address").value(patient.getAddress()).required())
-                .add(FormField.text("emergencyContact", "Emergency Contact").value(patient.getEmergencyContact()).required())
+                .add(FormField.text("emergencyContact", "Emergency Contact").value(patient.getEmergencyContact())
+                        .required())
                 .submitText("Save Changes")
                 .onSubmit(values -> context.getPatientService().updatePatient(
                         patient.getID(),
@@ -260,8 +279,7 @@ public class PatientsController extends PageController {
                         values.getString("phone"),
                         values.getString("address"),
                         values.getDate("dob"),
-                        values.getString("emergencyContact")
-                ))
+                        values.getString("emergencyContact")))
                 .show(window());
     }
 
@@ -286,22 +304,31 @@ public class PatientsController extends PageController {
                         patient.getID(),
                         parseCsv(values.getString("allergies")),
                         parseCsv(values.getString("conditions")),
-                        values.getString("history")
-                ))
+                        values.getString("history")))
                 .show(window());
     }
 
     private void openDeactivateDialog(Patient patient) {
         FormBuilder.create("Deactivate Patient")
-                .message("Deactivate \"" + patient.getName() + "\"? Their medical history and past records will be preserved.")
+                .message("Deactivate \"" + patient.getName()
+                        + "\"? Their medical history and past records will be preserved.")
                 .submitText("Deactivate")
                 .onSubmit(values -> context.getPatientService().deletePatient(patient.getID()))
                 .show(window());
     }
 
+    private void openActivateDialog(Patient patient) {
+        FormBuilder.create("Activate Patient")
+                .message("Activate \"" + patient.getName() + "\"? Their account will be restored to active status.")
+                .submitText("Activate")
+                .onSubmit(values -> context.getPatientService().activatePatient(patient.getID()))                                                                          
+                .show(window());
+    }
+
     // Data & filtering
     private void refreshPatients() {
-        if (context.getAuthService().getCurrentUser() == null) return;
+        if (context.getAuthService().getCurrentUser() == null)
+            return;
 
         allPatients = context.getPatientService().getPatients();
         applyFilters();
@@ -340,7 +367,8 @@ public class PatientsController extends PageController {
 
     // Formatting & helpers
     private String formatAge(Patient patient) {
-        if (patient.getDob() == null) return "—";
+        if (patient.getDob() == null)
+            return "—";
         return Period.between(patient.getDob(), LocalDate.now()).getYears() + " yrs";
     }
 
@@ -360,19 +388,24 @@ public class PatientsController extends PageController {
                 .max(Comparator.naturalOrder());
 
         LocalDate latest = latestConsultation.orElse(latestAppointment.orElse(null));
-        if (latest == null) return "No visits";
-        if (latest.equals(LocalDate.now())) return "Today";
-        if (latest.equals(LocalDate.now().minusDays(1))) return "Yesterday";
+        if (latest == null)
+            return "No visits";
+        if (latest.equals(LocalDate.now()))
+            return "Today";
+        if (latest.equals(LocalDate.now().minusDays(1)))
+            return "Yesterday";
         return latest.format(DATE_FORMAT);
     }
 
     private static String shortId(String uuid) {
-        if (uuid == null) return "";
+        if (uuid == null)
+            return "";
         return "P-" + uuid.substring(0, Math.min(6, uuid.length())).toUpperCase();
     }
 
     private static List<String> parseCsv(String raw) {
-        if (raw == null || raw.isBlank()) return List.of();
+        if (raw == null || raw.isBlank())
+            return List.of();
         return Arrays.stream(raw.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isBlank())
