@@ -9,6 +9,7 @@ import com.medicare.Services.BillingService;
 import com.medicare.Services.DoctorService;
 import com.medicare.Services.PatientService;
 import com.medicare.Services.PharmacyService;
+import com.medicare.Services.QueueService;
 
 public class AppContext {
     private final Consumer<Route> navigator;
@@ -18,6 +19,7 @@ public class AppContext {
     private final PharmacyService pharmacyService;
     private final BillingService billingService;
     private final AppointmentService appointmentService;
+    private final QueueService queueService;
     private final ConsultationService consultationService;
 
     public AppContext(Consumer<Route> navigator) {
@@ -27,6 +29,7 @@ public class AppContext {
         this.patientService = new PatientService(authService);
         this.pharmacyService = new PharmacyService(authService);
         this.appointmentService = new AppointmentService(authService, patientService, doctorService);
+        this.queueService = new QueueService(authService, appointmentService);
         this.consultationService = new ConsultationService(authService, patientService, doctorService, pharmacyService, appointmentService);
         this.billingService = new BillingService(authService, consultationService, pharmacyService, doctorService);
     }
@@ -49,6 +52,10 @@ public class AppContext {
 
     public AppointmentService getAppointmentService() {
         return appointmentService;
+    }
+
+    public QueueService getQueueService() {
+        return queueService;
     }
 
     public ConsultationService getConsultationService() {

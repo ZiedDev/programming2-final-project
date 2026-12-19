@@ -226,7 +226,12 @@ public class AppointmentService extends ObservableService {
 
         LocalDateTime now = LocalDateTime.now();
         int minutes = (int) doctor.getWorkingSchedule().getAppointmentDuration().toMinutes();
-        validateSlot(doctor, patient.getID(), now, minutes, null);
+        if (!fitsSchedule(doctor.getWorkingSchedule(), now, minutes)) {
+            throw new IllegalArgumentException("Appointment is outside the doctor's working hours");
+        }
+        if (patientBusy(patient.getID(), now, now.plusMinutes(minutes), null)) {
+            throw new IllegalStateException("Patient already has an appointment at that time");
+        }
 
         Appointment appointment = new Appointment(
                 patient.getID(), doctor.getID(), doctor.getDepartmentName(),
