@@ -1,6 +1,5 @@
 package com.medicare.Services;
 
-import com.medicare.Exceptions.DataPersistenceException;
 import com.medicare.Models.Roles.Action;
 import com.medicare.Models.Scheduling.Department;
 import com.medicare.Models.Scheduling.Doctor;
@@ -19,7 +18,7 @@ public class DoctorService {
     private final List<Department> departments;
     private final AuthService authService;
 
-    public DoctorService(AuthService authService) throws DataPersistenceException {
+    public DoctorService(AuthService authService) {
         this.doctorStore = new DataStore<>("doctors");
         this.departmentStore = new DataStore<>("departments");
         this.doctors = doctorStore.load();
@@ -81,7 +80,7 @@ public class DoctorService {
                 .toList();
     }
 
-    public void addDepartment(Department department) throws DataPersistenceException {
+    public void addDepartment(Department department) {
         authService.requireAuthorization(Route.DOCTORS, Action.WRITE);
         if (department == null || department.getName() == null || department.getName().isBlank()) {
             throw new IllegalArgumentException("Department name cannot be blank");
@@ -92,12 +91,7 @@ public class DoctorService {
             throw new IllegalArgumentException("Department already exists: " + name);
         }
         departments.add(new Department(name));
-        try {
-            departmentStore.save(departments);
-        } catch (DataPersistenceException e) {
-            departments.remove(departments.size() - 1);
-            throw e;
-        }
+        departmentStore.save(departments);
     }
     public Department findDepartmentByName(String name) {
         authService.requireAuthorization(Route.DOCTORS, Action.READ);
@@ -111,7 +105,7 @@ public class DoctorService {
                 .orElse(null);
     }
 
-    public void deleteDepartment(String name) throws DataPersistenceException {
+    public void deleteDepartment(String name) {
         authService.requireAuthorization(Route.DOCTORS, Action.DELETE);
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Department name cannot be blank");
@@ -131,16 +125,11 @@ public class DoctorService {
         if (idx == -1) {
             throw new IllegalArgumentException("Department not found: " + trimmed);
         }
-        Department removed = departments.remove(idx);
-        try {
-            departmentStore.save(departments);
-        } catch (DataPersistenceException e) {
-            departments.add(idx, removed);
-            throw e;
-        }
+        departments.remove(idx);
+        departmentStore.save(departments);
     }
 
-    public void addDoctor(Doctor doctor) throws DataPersistenceException {
+    public void addDoctor(Doctor doctor) {
         authService.requireAuthorization(Route.DOCTORS, Action.WRITE);
         if (doctor == null) {
             throw new IllegalArgumentException("Doctor cannot be null");
@@ -150,12 +139,7 @@ public class DoctorService {
             throw new IllegalArgumentException("Doctor must have a valid department");
         }
         doctors.add(doctor);
-        try {
-            doctorStore.save(doctors);
-        } catch (DataPersistenceException e) {
-            doctors.remove(doctors.size() - 1);
-            throw e;
-        }
+        doctorStore.save(doctors);
     }
 
     public void updateDoctor(
@@ -163,7 +147,7 @@ public class DoctorService {
             int consultationFee,
             WorkingSchedule workingSchedule,
             String departmentName,
-            boolean active) throws DataPersistenceException {
+            boolean active) {
         authService.requireAuthorization(Route.DOCTORS, Action.UPDATE);
         Doctor doctor = findById(doctorId);
         if (doctor == null) {
@@ -172,40 +156,21 @@ public class DoctorService {
         if(departmentName == null || departmentName.isBlank() || findDepartmentByName(departmentName) == null) {
             throw new IllegalArgumentException("Doctor must have a department");
         }
-        int prevFee = doctor.getConsultationFee();
-        WorkingSchedule prevSchedule = doctor.getWorkingSchedule();
-        String prevDept = doctor.getDepartmentName();
-        boolean prevActive = doctor.isActive();
 
         doctor.setConsultationFee(consultationFee);
         doctor.setWorkingSchedule(workingSchedule);
         doctor.setDepartmentName(departmentName.trim());
         doctor.setActive(active);
-
-        try {
-            doctorStore.save(doctors);
-        } catch (DataPersistenceException e) { //might do memento here 
-            doctor.setConsultationFee(prevFee);
-            doctor.setWorkingSchedule(prevSchedule);
-            doctor.setDepartmentName(prevDept);
-            doctor.setActive(prevActive);
-            throw e;
-        }
+        doctorStore.save(doctors);
     }
 
-    public void deleteDoctor(String doctorId) throws DataPersistenceException {
+    public void deleteDoctor(String doctorId) {
         authService.requireAuthorization(Route.DOCTORS, Action.DELETE);
         Doctor doctor = findById(doctorId);
         if (doctor == null) {
             throw new IllegalArgumentException("Doctor not found: " + doctorId);
         }
-        boolean prevActive = doctor.isActive();
         doctor.setActive(false);
-        try {
-            doctorStore.save(doctors);
-        } catch (DataPersistenceException e) {
-            doctor.setActive(prevActive);
-            throw e;
-        }
+        doctorStore.save(doctors);
     }
 }

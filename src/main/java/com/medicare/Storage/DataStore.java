@@ -4,7 +4,9 @@ import com.medicare.Exceptions.DataPersistenceException;
 
 import java.io.File;
 import java.io.Serializable;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class DataStore<T extends Serializable> {
@@ -28,12 +30,54 @@ public class DataStore<T extends Serializable> {
         this.filePath = DATA_DIRECTORY + File.separator + fullName;
     }
 
-    public List<T> load() throws DataPersistenceException {
+    public List<T> load() {
         return handler.load(filePath);
     }
 
-    public void save(List<T> data) throws DataPersistenceException {
-        handler.save(filePath, data);
+    public void save(List<T> data) {
+        try {
+            handler.save(filePath, data);
+        } catch (DataPersistenceException e) {
+            reloadInto(this, data, e);
+            throw e;
+        }
+    }
+
+    public static void saveAll(Map<? extends DataStore<?>, ? extends List<? extends Serializable>> entries) {
+        if (entries == null || entries.isEmpty()) {
+            return;
+        }
+        Map<String, List<? extends Serializable>> batch = new LinkedHashMap<>();
+        StorageHandler handler = null;
+        for (Map.Entry<? extends DataStore<?>, ? extends List<? extends Serializable>> entry : entries.entrySet()) {
+            DataStore<?> store = Objects.requireNonNull(entry.getKey(), "DataStore cannot be null");
+            List<? extends Serializable> data = Objects.requireNonNull(entry.getValue(), "Data list cannot be null");
+            if (handler == null) {
+                handler = store.handler;
+            }
+            batch.put(store.filePath, data);
+        }
+        try {
+            handler.saveAll(batch);
+        } catch (DataPersistenceException e) {
+            for (Map.Entry<? extends DataStore<?>, ? extends List<? extends Serializable>> entry : entries.entrySet()) {
+                reloadInto(entry.getKey(), entry.getValue(), e);
+            }
+            throw e;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Serializable> void reloadInto(
+            DataStore<T> store, List<?> target, DataPersistenceException original) {
+        try {
+            List<T> fresh = store.handler.load(store.filePath);
+            List<T> list = (List<T>) target;
+            list.clear();
+            list.addAll(fresh);
+        } catch (DataPersistenceException reloadEx) {
+            original.addSuppressed(reloadEx);
+        }
     }
 
     public String getFilePath() {

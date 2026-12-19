@@ -3,7 +3,6 @@ package com.medicare.ui.core;
 import java.util.function.Consumer;
 
 import com.medicare.Services.AuthService;
-import com.medicare.Exceptions.DataPersistenceException;
 import com.medicare.Services.DoctorService;
 import com.medicare.Services.PatientService;
 public class AppContext {
@@ -14,13 +13,9 @@ public class AppContext {
 
     public AppContext(Consumer<Route> navigator) {
         this.navigator = navigator;
-        try {
-            this.authService = new AuthService();
-            this.doctorService = new DoctorService(authService);
-            this.patientService = new PatientService(authService);
-        } catch (DataPersistenceException e) {
-            throw new RuntimeException("Failed to initialize services", e);
-        }
+        this.authService = new AuthService();
+        this.doctorService = new DoctorService(authService);
+        this.patientService = new PatientService(authService);
     }
 
     public AuthService getAuthService() {

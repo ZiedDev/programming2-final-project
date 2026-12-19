@@ -1,6 +1,5 @@
 package com.medicare.Services;
 
-import com.medicare.Exceptions.DataPersistenceException;
 import com.medicare.Models.Roles.Role;
 import com.medicare.Models.Users.User;
 import com.medicare.Storage.DataStore;
@@ -22,7 +21,7 @@ public class AuthService {
     private String defaultAdminHashedPassword = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
     private User currentUser;
 
-    public AuthService() throws DataPersistenceException {
+    public AuthService() {
         this.userDataStore = new DataStore<>("users");
         this.users = userDataStore.load();
         if (users.isEmpty()) {
@@ -30,15 +29,9 @@ public class AuthService {
         }
     }
 
-    private void seed() throws DataPersistenceException {
-
+    private void seed() {
         users.add(new User(defaultAdminUsername, defaultAdminHashedPassword, RoleFactory.createAdministrator()));
-        try {
-            userDataStore.save(users);
-        } catch (DataPersistenceException e) {
-            users.remove(users.size() - 1); // rollback in-memory addition
-            throw e;
-        }
+        userDataStore.save(users);
     }
 
     public List<User> getUsers() {
@@ -51,54 +44,37 @@ public class AuthService {
         return Collections.unmodifiableList(RoleFactory.getValidRoles());
     }
 
-    private void addUser(User user) throws DataPersistenceException {
+    private void addUser(User user) {
         requireAuthorization(Route.USERS, Action.WRITE);
         users.add(user);
-        try {
-            userDataStore.save(users);
-        } catch (DataPersistenceException e) {
-            users.remove(users.size() - 1); // rollback in-memory addition
-            throw e;
-        }
+        userDataStore.save(users);
     }
 
-    public void updateRole(String userID, Role newRole) throws DataPersistenceException {
+    public void updateRole(String userID, Role newRole) {
         requireAuthorization(Route.USERS, Action.WRITE);
         User user = users.stream()
                 .filter(u -> u.getId().equals(userID))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         user.setRole(newRole);
-        Role oldRole = user.getRole();
-        try {
-            userDataStore.save(users);
-        } catch (DataPersistenceException e) {
-            user.setRole(oldRole); // rollback in-memory change
-            throw e;
-        }
+        userDataStore.save(users);
     }
 
-    private void setUserActivity(String userID, boolean state) throws DataPersistenceException {
+    private void setUserActivity(String userID, boolean state) {
         requireAuthorization(Route.USERS, Action.UPDATE);
         User user = users.stream()
                 .filter(u -> u.getId().equals(userID))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         user.setActive(state);
-        boolean oldActiveState = user.isActive();
-        try {
-            userDataStore.save(users);
-        } catch (DataPersistenceException e) {
-            user.setActive(oldActiveState); // rollback in-memory change
-            throw e;
-        }
+        userDataStore.save(users);
     }
 
-    public void deactivateUser(String userID) throws DataPersistenceException {
+    public void deactivateUser(String userID) {
         setUserActivity(userID, false);
     }
 
-    public void activateUser(String userID) throws DataPersistenceException {
+    public void activateUser(String userID) {
         setUserActivity(userID, true);
     }
 
@@ -109,21 +85,14 @@ public class AuthService {
                 .toList();
     }
 
-    public void updatePassword(String userID, String newPassword) throws DataPersistenceException {
+    public void updatePassword(String userID, String newPassword) {
         requireAuthorization(Route.USERS, Action.WRITE);
         User user = users.stream()
                 .filter(u -> u.getId().equals(userID))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        String hashedPassword = hashPassword(newPassword);
-        String oldPasswordHash = user.getPasswordHash();
-        user.setPasswordHash(hashedPassword);
-        try {
-            userDataStore.save(users);
-        } catch (DataPersistenceException e) {
-            user.setPasswordHash(oldPasswordHash); // rollback in-memory change
-            throw e;
-        }
+        user.setPasswordHash(hashPassword(newPassword));
+        userDataStore.save(users);
     }
 
     public void login(String username, String password) throws IllegalArgumentException, IllegalStateException {
@@ -152,7 +121,7 @@ public class AuthService {
         return currentUser;
     }
 
-    public void register(String username, String password, Role role) throws DataPersistenceException {
+    public void register(String username, String password, Role role) {
         requireAuthorization(Route.USERS, Action.WRITE); // Only users with WRITE permission on USER route can register
                                                          // new users
         if (username == null || username.isBlank() || password == null || password.isBlank() || role == null) {

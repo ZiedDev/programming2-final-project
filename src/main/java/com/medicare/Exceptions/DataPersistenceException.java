@@ -1,6 +1,6 @@
 package com.medicare.Exceptions;
 
-public class DataPersistenceException extends Exception {
+public class DataPersistenceException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
     public DataPersistenceException(String message) {

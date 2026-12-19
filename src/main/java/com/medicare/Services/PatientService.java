@@ -1,13 +1,11 @@
 package com.medicare.Services;
 
-import com.medicare.Exceptions.DataPersistenceException;
 import com.medicare.Models.Clinical.MedicalFile;
 import com.medicare.Models.Clinical.Patient;
 import com.medicare.Models.Roles.Action;
 import com.medicare.Storage.DataStore;
 import com.medicare.ui.core.Route;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 // Owns: DataStore<Patient>
@@ -17,7 +15,7 @@ public class PatientService {
     private final List<Patient> patients;
     private final AuthService authService;
 
-    public PatientService(AuthService authService) throws DataPersistenceException {
+    public PatientService(AuthService authService) {
         this.patientStore = new DataStore<>("patients");
         this.patients = patientStore.load();
         this.authService = authService;
@@ -62,7 +60,7 @@ public class PatientService {
         return patient == null ? null : patient.getMedicalFile();
     }
 
-    public void registerPatient(Patient patient) throws DataPersistenceException {
+    public void registerPatient(Patient patient) {
         authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
         if (patient == null) {
             throw new IllegalArgumentException("Patient cannot be null");
@@ -75,12 +73,7 @@ public class PatientService {
                     "Patient already exists with the same name and phone: " + patient.getName() + " (" + patient.getPhone() + ")");
         }
         patients.add(patient);
-        try {
-            patientStore.save(patients);
-        } catch (DataPersistenceException e) {
-            patients.remove(patients.size() - 1);
-            throw e;
-        }
+        patientStore.save(patients);
     }
 
     public void updatePatient(
@@ -89,7 +82,7 @@ public class PatientService {
             String phone,
             String address,
             LocalDate dob,
-            String emergencyContact) throws DataPersistenceException {
+            String emergencyContact) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
         Patient patient = findById(patientId);
         if (patient == null) {
@@ -108,34 +101,19 @@ public class PatientService {
             }
         }
 
-        String prevName = patient.getName();
-        String prevPhone = patient.getPhone();
-        String prevAddress = patient.getAddress();
-        LocalDate prevDob = patient.getDob();
-        String prevEmergency = patient.getEmergencyContact();
-
-        try {
-            patient.setName(name);
-            patient.setPhone(phone);
-            patient.setAddress(address);
-            patient.setDob(dob);
-            patient.setEmergencyContact(emergencyContact);
-            patientStore.save(patients);
-        } catch (RuntimeException | DataPersistenceException e) {
-            patient.setName(prevName);
-            patient.setPhone(prevPhone);
-            patient.setAddress(prevAddress);
-            patient.setDob(prevDob);
-            patient.setEmergencyContact(prevEmergency);
-            throw e;
-        }
+        patient.setName(name);
+        patient.setPhone(phone);
+        patient.setAddress(address);
+        patient.setDob(dob);
+        patient.setEmergencyContact(emergencyContact);
+        patientStore.save(patients);
     }
 
     public void updateMedicalFile(
             String patientId,
             List<String> allergies,
             List<String> chronicConditions,
-            String medicalHistory) throws DataPersistenceException {
+            String medicalHistory) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
         Patient patient = findById(patientId);
         if (patient == null) {
@@ -143,37 +121,19 @@ public class PatientService {
         }
 
         MedicalFile file = patient.getMedicalFile();
-        List<String> prevAllergies = new ArrayList<>(file.getAllergies());
-        List<String> prevConditions = new ArrayList<>(file.getChronicConditions());
-        String prevHistory = file.getMedicalHistory();
-
         file.setAllergies(allergies);
         file.setChronicConditions(chronicConditions);
         file.setMedicalHistory(medicalHistory);
-
-        try {
-            patientStore.save(patients);
-        } catch (DataPersistenceException e) {
-            file.setAllergies(prevAllergies);
-            file.setChronicConditions(prevConditions);
-            file.setMedicalHistory(prevHistory);
-            throw e;
-        }
+        patientStore.save(patients);
     }
 
-    public void deletePatient(String patientId) throws DataPersistenceException {
+    public void deletePatient(String patientId) {
         authService.requireAuthorization(Route.PATIENTS, Action.DELETE);
         Patient patient = findById(patientId);
         if (patient == null) {
             throw new IllegalArgumentException("Patient not found: " + patientId);
         }
-        boolean prevActive = patient.isActive();
         patient.setActive(false);
-        try {
-            patientStore.save(patients);
-        } catch (DataPersistenceException e) {
-            patient.setActive(prevActive);
-            throw e;
-        }
+        patientStore.save(patients);
     }
 }

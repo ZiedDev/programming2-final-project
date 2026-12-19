@@ -1,6 +1,5 @@
 package com.medicare.Services;
 
-import com.medicare.Exceptions.DataPersistenceException;
 import com.medicare.Models.Pharmacy.DispenseRecord;
 import com.medicare.Models.Pharmacy.Medication;
 import com.medicare.Models.Pharmacy.Prescription;
@@ -11,6 +10,7 @@ import com.medicare.Storage.DataStore;
 import com.medicare.ui.core.Route;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 // Owns: DataStore<Medication>, DataStore<Prescription>, DataStore<DispenseRecord>
 // Handles: pending prescriptions, stock checks, full/partial dispensing, inventory updates (PDF Sec 4.6)
@@ -23,7 +23,7 @@ public class PharmacyService {
     private final List<DispenseRecord> dispenseRecords;
     private final AuthService authService;
 
-    public PharmacyService(AuthService authService) throws DataPersistenceException {
+    public PharmacyService(AuthService authService) {
         this.medicationStore = new DataStore<>("medications");
         this.prescriptionStore = new DataStore<>("prescriptions");
         this.dispenseRecordStore = new DataStore<>("dispenseRecords");
@@ -99,7 +99,7 @@ public class PharmacyService {
 
     // --- Medication Mutations ---
 
-    public void addMedication(Medication medication) throws DataPersistenceException {
+    public void addMedication(Medication medication) {
         authService.requireAuthorization(Route.PHARMACY, Action.WRITE);
         if (medication == null) {
             throw new IllegalArgumentException("Medication cannot be null");
@@ -110,12 +110,7 @@ public class PharmacyService {
             throw new IllegalArgumentException("Medication already exists: " + medication.getName());
         }
         medications.add(medication);
-        try {
-            medicationStore.save(medications);
-        } catch (DataPersistenceException e) {
-            medications.remove(medications.size() - 1);
-            throw e;
-        }
+        medicationStore.save(medications);
     }
 
     public void updateMedication(
@@ -123,7 +118,7 @@ public class PharmacyService {
             String name,
             String category,
             int reorderLevel,
-            double unitPrice) throws DataPersistenceException {
+            double unitPrice) {
         authService.requireAuthorization(Route.PHARMACY, Action.UPDATE);
         Medication med = findMedicationById(medicationId);
         if (med == null) {
@@ -140,27 +135,14 @@ public class PharmacyService {
             }
         }
 
-        String prevName = med.getName();
-        String prevCategory = med.getCategory();
-        int prevReorder = med.getReorderLevel();
-        double prevPrice = med.getUnitPrice();
-
-        try {
-            med.setName(name);
-            med.setCategory(category);
-            med.setReorderLevel(reorderLevel);
-            med.setUnitPrice(unitPrice);
-            medicationStore.save(medications);
-        } catch (RuntimeException | DataPersistenceException e) {
-            med.setName(prevName);
-            med.setCategory(prevCategory);
-            med.setReorderLevel(prevReorder);
-            med.setUnitPrice(prevPrice);
-            throw e;
-        }
+        med.setName(name);
+        med.setCategory(category);
+        med.setReorderLevel(reorderLevel);
+        med.setUnitPrice(unitPrice);
+        medicationStore.save(medications);
     }
 
-    public void addStock(String medicationId, int quantity) throws DataPersistenceException {
+    public void addStock(String medicationId, int quantity) {
         authService.requireAuthorization(Route.PHARMACY, Action.UPDATE);
         if (quantity <= 0) {
             throw new IllegalArgumentException("Restock quantity must be positive");
@@ -169,30 +151,18 @@ public class PharmacyService {
         if (med == null || !med.isActive()) {
             throw new IllegalArgumentException("Active medication not found: " + medicationId);
         }
-        int prevStock = med.getStockQuantity();
-        med.setStockQuantity(prevStock + quantity);
-        try {
-            medicationStore.save(medications);
-        } catch (DataPersistenceException e) {
-            med.setStockQuantity(prevStock);
-            throw e;
-        }
+        med.setStockQuantity(med.getStockQuantity() + quantity);
+        medicationStore.save(medications);
     }
 
-    public void deleteMedication(String medicationId) throws DataPersistenceException {
+    public void deleteMedication(String medicationId) {
         authService.requireAuthorization(Route.PHARMACY, Action.DELETE);
         Medication med = findMedicationById(medicationId);
         if (med == null) {
             throw new IllegalArgumentException("Medication not found: " + medicationId);
         }
-        boolean prevActive = med.isActive();
         med.setActive(false);
-        try {
-            medicationStore.save(medications);
-        } catch (DataPersistenceException e) {
-            med.setActive(prevActive);
-            throw e;
-        }
+        medicationStore.save(medications);
     }
 
     // --- Prescription Queries & Lifecycle ---
@@ -241,7 +211,7 @@ public class PharmacyService {
                 .toList();
     }
 
-    public void createPrescription(Prescription prescription) throws DataPersistenceException {
+    public void createPrescription(Prescription prescription) {
         // TODO: switch to Route.Another when a valid another is made
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
         if (prescription == null) {
@@ -252,15 +222,10 @@ public class PharmacyService {
             throw new IllegalArgumentException("Active medication not found: " + prescription.getMedicationId());
         }
         prescriptions.add(prescription);
-        try {
-            prescriptionStore.save(prescriptions);
-        } catch (DataPersistenceException e) {
-            prescriptions.remove(prescriptions.size() - 1);
-            throw e;
-        }
+        prescriptionStore.save(prescriptions);
     }
 
-    public void rejectPrescription(String prescriptionId, String reason) throws DataPersistenceException {
+    public void rejectPrescription(String prescriptionId, String reason) {
         authService.requireAuthorization(Route.PHARMACY, Action.UPDATE);
         if (reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("Rejection reason cannot be blank");
@@ -274,21 +239,14 @@ public class PharmacyService {
             throw new IllegalStateException("Cannot reject prescription with status: " + prevStatus);
         }
 
-        String prevReason = prescription.getRejectionReason();
         prescription.setStatus(PrescriptionStatus.REJECTED);
         prescription.setRejectionReason(reason);
-        try {
-            prescriptionStore.save(prescriptions);
-        } catch (DataPersistenceException e) {
-            prescription.setStatus(prevStatus);
-            prescription.setRejectionReason(prevReason);
-            throw e;
-        }
+        prescriptionStore.save(prescriptions);
     }
 
     // --- Dispensing ---
 
-    public DispenseRecord dispense(String prescriptionId, int quantity) throws DataPersistenceException {
+    public DispenseRecord dispense(String prescriptionId, int quantity) {
         authService.requireAuthorization(Route.PHARMACY, Action.WRITE);
         if (quantity <= 0) {
             throw new IllegalArgumentException("Dispense quantity must be positive");
@@ -314,16 +272,15 @@ public class PharmacyService {
         }
         if (med.getStockQuantity() < quantity) {
             throw new IllegalStateException(
-                    "Insufficient stock for " + med.getName() + ": requested " + quantity + ", available " + med.getStockQuantity());
+                    "Insufficient stock for " + med.getName() + ": requested " + quantity + ", available "
+                            + med.getStockQuantity());
         }
 
-        int prevStock = med.getStockQuantity();
-        int prevDispensed = prescription.getQuantityDispensed();
         String pharmacistId = authService.getCurrentUser().getId();
         DispenseRecord record = new DispenseRecord(prescription.getId(), med.getMedicationID(), pharmacistId, quantity);
 
-        med.setStockQuantity(prevStock - quantity);
-        int newDispensed = prevDispensed + quantity;
+        med.setStockQuantity(med.getStockQuantity() - quantity);
+        int newDispensed = prescription.getQuantityDispensed() + quantity;
         prescription.setQuantityDispensed(newDispensed);
         prescription.setStatus(
                 newDispensed == prescription.getQuantityPrescribed()
@@ -331,37 +288,11 @@ public class PharmacyService {
                         : PrescriptionStatus.PARTIALLY_FULFILLED);
         dispenseRecords.add(record);
 
-        boolean medSaved = false;
-        boolean prescriptionSaved = false;
-        try {
-            medicationStore.save(medications);
-            medSaved = true;
-            prescriptionStore.save(prescriptions);
-            prescriptionSaved = true;
-            dispenseRecordStore.save(dispenseRecords);
-            return record;
-        } catch (DataPersistenceException e) {
-            med.setStockQuantity(prevStock);
-            prescription.setQuantityDispensed(prevDispensed);
-            prescription.setStatus(prevStatus);
-            dispenseRecords.remove(dispenseRecords.size() - 1);
-
-            if (medSaved) {
-                try {
-                    medicationStore.save(medications);
-                } catch (DataPersistenceException rollbackEx) {
-                    e.addSuppressed(rollbackEx);
-                }
-            }
-            if (prescriptionSaved) {
-                try {
-                    prescriptionStore.save(prescriptions);
-                } catch (DataPersistenceException rollbackEx) {
-                    e.addSuppressed(rollbackEx);
-                }
-            }
-            throw e;
-        }
+        DataStore.saveAll(Map.of(
+                medicationStore, medications,
+                prescriptionStore, prescriptions,
+                dispenseRecordStore, dispenseRecords));
+        return record;
     }
 
     // --- Dispense Record Queries ---
