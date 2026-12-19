@@ -1,13 +1,146 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.medicare.ui.pages.BillingController"
-      styleClass="card"
-      spacing="8">
-    <Label text="Billing" styleClass="page-title"/>
-    <Label text="Billing &amp; payments view (placeholder)" styleClass="muted-text"/>
-</VBox>
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.medicare.ui.pages.BillingController">
+
+    <!-- Invoices List View -->
+    <VBox fx:id="invoicesListView" styleClass="card" spacing="16">
+        <HBox alignment="CENTER_LEFT" styleClass="page-header">
+            <VBox spacing="2">
+                <Label text="Billing &amp; Invoices" styleClass="page-title"/>
+                <Label text="View consultation invoices, record payments, and track unpaid balances" styleClass="muted-text"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <TextField fx:id="searchField"
+                       promptText="Search by invoice ID or patient..."
+                       HBox.hgrow="ALWAYS"/>
+            <ComboBox fx:id="statusFilter" promptText="All Statuses" prefWidth="160"/>
+        </HBox>
+
+        <TableView fx:id="invoicesTable" VBox.vgrow="ALWAYS"/>
+        <Label fx:id="countLabel" styleClass="muted-text"/>
+    </VBox>
+
+    <!-- Invoice Detail View -->
+    <VBox fx:id="invoiceDetailView" styleClass="card" spacing="16" visible="false" managed="false">
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-header">
+            <Button text="← Back"
+                    styleClass="secondary-button"
+                    minWidth="-Infinity"
+                    onAction="#handleBackToList"/>
+            <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="detailInvoiceIdLabel" text="Invoice #INV-0000" styleClass="page-title"/>
+                    <Label fx:id="detailStatusBadge" text="Unpaid" styleClass="status-badge"/>
+                </HBox>
+                <Label fx:id="detailMetaLabel" styleClass="muted-text" wrapText="true"/>
+            </VBox>
+            <Button fx:id="addItemButton"
+                    text="Add Item"
+                    styleClass="secondary-button"
+                    minWidth="-Infinity"
+                    onAction="#handleAddItem"/>
+        </HBox>
+
+        <ScrollPane fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
+            <HBox spacing="20" styleClass="scroll-content" alignment="TOP_LEFT">
+
+                <!-- Left: Line Items + Payment History -->
+                <VBox spacing="18" HBox.hgrow="ALWAYS" minWidth="0">
+                    <VBox spacing="8">
+                        <Label text="Line Items" styleClass="section-title"/>
+                        <TableView fx:id="lineItemsTable" prefHeight="210"/>
+                        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="invoice-summary-bar">
+                            <Label fx:id="summaryTotalsLabel" styleClass="muted-text"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="summaryRemainingLabel" styleClass="form-label"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="8">
+                        <Label text="Payment History" styleClass="section-title"/>
+                        <TableView fx:id="paymentHistoryTable" prefHeight="190"/>
+                    </VBox>
+                </VBox>
+
+                <!-- Right: Record Payment OR Settled Card -->
+                <VBox prefWidth="310" minWidth="285" maxWidth="330">
+
+                    <!-- Record Payment Card (Unpaid / Partially Paid) -->
+                    <VBox fx:id="recordPaymentCard" styleClass="card" spacing="14">
+                        <Label text="Record Payment" styleClass="section-title"/>
+
+                        <VBox spacing="6">
+                            <Label fx:id="paymentProgressLabel" text="0.00 / 0.00 EGP paid" styleClass="muted-text"/>
+                            <ProgressBar fx:id="paymentProgressBar" progress="0.0" maxWidth="Infinity" styleClass="billing-progress"/>
+                            <Label fx:id="paymentRemainingLabel" text="0.00 EGP remaining" styleClass="form-label"/>
+                        </VBox>
+
+                        <VBox spacing="6">
+                            <Label text="Amount *" styleClass="form-label"/>
+                            <HBox styleClass="unit-input" alignment="CENTER_LEFT" spacing="4">
+                                <TextField fx:id="paymentAmountField" promptText="0.00" HBox.hgrow="ALWAYS" minWidth="0"/>
+                                <Label text="EGP" styleClass="muted-text" minWidth="-Infinity"/>
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="6">
+                            <Label text="Payment Method *" styleClass="form-label"/>
+                            <HBox spacing="8">
+                                <ToggleButton fx:id="cashMethodButton" text="Cash" styleClass="form-pill" maxWidth="Infinity" HBox.hgrow="ALWAYS" selected="true"/>
+                                <ToggleButton fx:id="cardMethodButton" text="Card" styleClass="form-pill" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+                        </VBox>
+
+                        <Label fx:id="paymentErrorLabel" styleClass="form-error" wrapText="true" visible="false" managed="false"/>
+
+                        <Button fx:id="recordPaymentButton"
+                                text="Record Payment"
+                                styleClass="primary-button"
+                                maxWidth="Infinity"
+                                onAction="#handleRecordPayment"/>
+                    </VBox>
+
+                    <!-- Settled Card (Paid in Full) -->
+                    <VBox fx:id="paymentSettledCard" styleClass="settled-card" spacing="14" visible="false" managed="false">
+                        <Label text="Payment Settled" styleClass="section-title"/>
+
+                        <VBox alignment="CENTER" spacing="6" style="-fx-padding: 10 0;">
+                            <StackPane styleClass="settled-icon-circle">
+                                <Label text="✓" styleClass="settled-check-icon"/>
+                            </StackPane>
+                            <Label text="Paid in Full" styleClass="section-title"/>
+                            <Label fx:id="settledSubtitleLabel" styleClass="muted-text" wrapText="true" textAlignment="CENTER"/>
+                        </VBox>
+
+                        <VBox spacing="6">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label fx:id="settledProgressLabel" styleClass="form-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="100%" styleClass="muted-text"/>
+                            </HBox>
+                            <ProgressBar progress="1.0" maxWidth="Infinity" styleClass="billing-progress"/>
+                            <Label text="No further payments required" styleClass="muted-text"/>
+                        </VBox>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </ScrollPane>
+    </VBox>
+</StackPane>

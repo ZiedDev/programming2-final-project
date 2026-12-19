@@ -28,10 +28,10 @@
     <!-- Right Workspace Card -->
     <VBox styleClass="card" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
 
-        <!-- Empty State (no active consultation) -->
+        <!-- Empty State (no active consultation or non-doctor user) -->
         <VBox fx:id="emptyStatePane" alignment="CENTER" spacing="10" VBox.vgrow="ALWAYS">
             <StackPane fx:id="emptyIconCircle" styleClass="empty-icon-circle"/>
-            <Label text="No Active Consultation" styleClass="page-title"/>
+            <Label fx:id="emptyTitleLabel" text="No Active Consultation" styleClass="page-title"/>
             <Label fx:id="emptyHintLabel"
                    text="Call the next waiting patient to begin examining them."
                    styleClass="muted-text"
@@ -45,11 +45,6 @@
             <VBox spacing="6" styleClass="page-header">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label fx:id="patientNameLabel" text="Patient Name" styleClass="page-title" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="saveDraftButton"
-                            text="Save Draft"
-                            styleClass="secondary-button"
-                            minWidth="-Infinity"
-                            onAction="#handleSaveDraft"/>
                     <Button fx:id="completeButton"
                             text="Complete"
                             styleClass="primary-button"

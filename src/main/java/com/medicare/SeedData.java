@@ -1,5 +1,7 @@
 package com.medicare;
 
+import com.medicare.Models.Billing.Invoice;
+import com.medicare.Models.Billing.InvoiceItem;
 import com.medicare.Models.Clinical.Consultation;
 import com.medicare.Models.Clinical.Patient;
 import com.medicare.Models.Clinical.VisitType;
@@ -15,6 +17,7 @@ import com.medicare.Models.Scheduling.WorkingSchedule;
 import com.medicare.Models.Users.User;
 import com.medicare.Services.AppointmentService;
 import com.medicare.Services.AuthService;
+import com.medicare.Services.BillingService;
 import com.medicare.Services.ConsultationService;
 import com.medicare.Services.DoctorService;
 import com.medicare.Services.PatientService;
@@ -33,7 +36,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-// Run this once from Maven to reset data/ with realistic sample records
+// Run this once from IntelliJ or Maven to reset data/ with realistic sample records
 public class SeedData {
     public static void main(String[] args) throws IOException {
         clearDataDirectory();
@@ -47,6 +50,8 @@ public class SeedData {
         ConsultationService consultationService = new ConsultationService(
                 authService, patientService, doctorService, pharmacyService, appointmentService);
         QueueService queueService = new QueueService(authService, appointmentService, consultationService);
+        BillingService billingService = new BillingService(
+                authService, consultationService, pharmacyService, doctorService);
 
         // Log in as seeded admin (admin / admin123)
         authService.login("admin", "admin123");
@@ -64,15 +69,13 @@ public class SeedData {
         // Departments (Cardiology, Neurology, Pediatrics are already seeded by DoctorService)
         doctorService.addDepartment(new Department("Dermatology"));
 
-        // Doctors
+        // Doctors (use all-day schedule while seeding walk-ins so this script works at any hour)
         Set<DayOfWeek> sunToThu = EnumSet.of(
                 DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY,
                 DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY);
         Set<DayOfWeek> satToWed = EnumSet.of(
                 DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY,
                 DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY);
-
-        // Use all-day schedule while seeding walk-ins so this script works at any hour
         WorkingSchedule seedAllDay = new WorkingSchedule(
                 EnumSet.allOf(DayOfWeek.class), LocalTime.of(0, 0), LocalTime.of(23, 59), Duration.ofMinutes(30));
 
@@ -92,12 +95,14 @@ public class SeedData {
         Medication amoxicillin = new Medication("Amoxicillin 500mg", "Antibiotic", 120, 20, 65.0);
         Medication paracetamol = new Medication("Paracetamol 500mg", "Analgesic", 200, 30, 25.0);
         Medication cetirizine = new Medication("Cetirizine 10mg", "Antihistamine", 80, 15, 35.0);
+        Medication ibuprofen = new Medication("Ibuprofen 400mg", "Analgesic", 95, 20, 30.0);
         Medication atorvastatin = new Medication("Atorvastatin 20mg", "Cardiology", 8, 15, 90.0);
         Medication omeprazole = new Medication("Omeprazole 20mg", "Gastro", 0, 10, 55.0);
 
         pharmacyService.addMedication(amoxicillin);
         pharmacyService.addMedication(paracetamol);
         pharmacyService.addMedication(cetirizine);
+        pharmacyService.addMedication(ibuprofen);
         pharmacyService.addMedication(atorvastatin);
         pharmacyService.addMedication(omeprazole);
 
@@ -106,11 +111,13 @@ public class SeedData {
         Patient youssef = new Patient("Youssef Nabil", "01123456789", "45 Maadi Rd, Cairo", LocalDate.of(1987, 9, 2), "01187654321");
         Patient hana = new Patient("Hana Mostafa", "01234567890", "8 Heliopolis Ave, Cairo", LocalDate.of(2005, 1, 22), "01276543210");
         Patient tarek = new Patient("Tarek Salem", "01545678901", "21 Dokki St, Giza", LocalDate.of(1975, 11, 30), "01565432109");
+        Patient salma = new Patient("Salma Fawzy", "01099887766", "3 New Cairo Blvd", LocalDate.of(1993, 7, 19), "01011223344");
 
         patientService.registerPatient(mariam);
         patientService.registerPatient(youssef);
         patientService.registerPatient(hana);
         patientService.registerPatient(tarek);
+        patientService.registerPatient(salma);
 
         patientService.updateMedicalFile(
                 mariam.getID(),
@@ -124,26 +131,71 @@ public class SeedData {
                 List.of("Hypertension"),
                 "Managed on daily medication since 2021."
         );
+        patientService.updateMedicalFile(
+                tarek.getID(),
+                List.of("Aspirin", "Shellfish"),
+                List.of("Type 2 Diabetes"),
+                "Routine cardiac checkups every 6 months."
+        );
 
-        // Past completed consultation for Mariam (shows up in Past Visits)
-        Appointment pastAppt = appointmentService.createInstantAppointment(
-                mariam.getID(), drKarim.getID(), VisitType.CONSULTATION);
-        Consultation pastConsult = consultationService.startConsultation(pastAppt.getID());
-        consultationService.updateConsultation(
-                pastConsult.getID(),
+        // 1. Completed consultation for Mariam -> PAID invoice (2 payments) + dispensed prescription
+        Consultation mariamVisit = startSeededConsultation(
+                appointmentService, consultationService, mariam, drKarim,
                 new VitalSigns("118/76", 74, 36.8, 99),
                 "Dry cough and mild fatigue",
                 "Acute Bronchitis",
                 "Rest and hydration advised.",
                 List.of("Chest X-Ray")
         );
-        consultationService.addPrescription(new Prescription(
-                pastConsult.getID(), cetirizine.getMedicationID(), "10mg", "Once daily", "10 days", "After dinner", 10));
-        consultationService.completeConsultation(pastConsult.getID());
+        Prescription mariamPrescription = new Prescription(
+                mariamVisit.getID(), cetirizine.getMedicationID(), "10mg", "Once daily", "10 days", "After dinner", 10);
+        consultationService.addPrescription(mariamPrescription);
+        consultationService.completeConsultation(mariamVisit.getID());
+        pharmacyService.dispense(mariamPrescription.getId(), 10);
+        Invoice mariamInvoice = billingService.generateInvoiceForCompletedConsultation(mariamVisit.getID());
+        billingService.recordPayment(mariamInvoice.getID(), 500.0, "Cash");
+        billingService.recordPayment(mariamInvoice.getID(), billingService.getRemainingBalance(mariamInvoice.getID()), "Card");
+
+        // 2. Completed consultation for Youssef -> PARTIALLY PAID invoice + extra line item + pending/rejected prescriptions
+        Consultation youssefVisit = startSeededConsultation(
+                appointmentService, consultationService, youssef, drKarim,
+                new VitalSigns("138/88", 82, 37.1, 98),
+                "Mild headache and elevated BP readings",
+                "Hypertension Follow-up",
+                "Monitor BP morning and evening for 2 weeks.",
+                List.of("CBC Blood Test")
+        );
+        Prescription youssefPrescription1 = new Prescription(
+                youssefVisit.getID(), paracetamol.getMedicationID(), "500mg", "As needed", "5 days", "Max 3/day", 10);
+        Prescription youssefPrescription2 = new Prescription(
+                youssefVisit.getID(), ibuprofen.getMedicationID(), "400mg", "Twice daily", "5 days", "With food", 10);
+        consultationService.addPrescription(youssefPrescription1);
+        consultationService.addPrescription(youssefPrescription2);
+        consultationService.completeConsultation(youssefVisit.getID());
+        pharmacyService.rejectPrescription(youssefPrescription2.getId(), "Avoid NSAIDs due to elevated BP");
+        Invoice youssefInvoice = billingService.generateInvoiceForCompletedConsultation(youssefVisit.getID());
+        billingService.addInvoiceItem(youssefInvoice.getID(), new InvoiceItem("CBC Blood Test", 120.0));
+        billingService.recordPayment(youssefInvoice.getID(), 300.0, "Cash");
+
+        // 3. Completed consultation for Salma -> UNPAID invoice + pending prescription
+        Consultation salmaVisit = startSeededConsultation(
+                appointmentService, consultationService, salma, drNadia,
+                new VitalSigns("115/75", 70, 36.7, 99),
+                "Occasional migraine with aura",
+                "Migraine",
+                "Limit screen time and track headache triggers.",
+                List.of()
+        );
+        Prescription salmaPrescription = new Prescription(
+                salmaVisit.getID(), amoxicillin.getMedicationID(), "500mg", "Twice daily", "7 days", "Finish full course", 14);
+        consultationService.addPrescription(salmaPrescription);
+        consultationService.completeConsultation(salmaVisit.getID());
+        billingService.generateInvoiceForCompletedConsultation(salmaVisit.getID());
 
         // Active waiting queue for Dr. Karim & Dr. Nadia
         queueService.checkInWalkIn(mariam.getID(), drKarim.getID(), VisitType.FOLLOW_UP, QueuePriority.URGENT);
         queueService.checkInWalkIn(youssef.getID(), drKarim.getID(), VisitType.CONSULTATION, QueuePriority.HIGH);
+        queueService.checkInWalkIn(tarek.getID(), drKarim.getID(), VisitType.CHECK_UP, QueuePriority.NORMAL);
         queueService.checkInWalkIn(hana.getID(), drNadia.getID(), VisitType.CONSULTATION, QueuePriority.NORMAL);
 
         // Restore realistic working hours for display
@@ -164,6 +216,23 @@ public class SeedData {
         System.out.println("  pharmacist / pharm123  (Pharmacist)");
         System.out.println("  reception  / rec123    (Receptionist)");
         System.out.println("  accountant / acc123    (Accountant)");
+    }
+
+    private static Consultation startSeededConsultation(
+            AppointmentService appointmentService,
+            ConsultationService consultationService,
+            Patient patient,
+            Doctor doctor,
+            VitalSigns vitals,
+            String symptoms,
+            String diagnosis,
+            String notes,
+            List<String> tests) {
+        Appointment appointment = appointmentService.createInstantAppointment(
+                patient.getID(), doctor.getID(), VisitType.CONSULTATION);
+        Consultation consultation = consultationService.startConsultation(appointment.getID());
+        consultationService.updateConsultation(consultation.getID(), vitals, symptoms, diagnosis, notes, tests);
+        return consultation;
     }
 
     private static User findUser(UserService userService, String username) {

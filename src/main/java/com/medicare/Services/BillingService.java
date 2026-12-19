@@ -96,10 +96,20 @@ public class BillingService extends ObservableService {
 
     public Invoice generateInvoice(String consultationId) throws DataPersistenceException {
         authService.requireAuthorization(Route.BILLING, Action.WRITE);
+        return createInvoice(consultationId);
+    }
+
+    // Allows completing a consultation to auto-generate an invoice without granting Billing page access
+    public Invoice generateInvoiceForCompletedConsultation(String consultationId) throws DataPersistenceException {
+        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        return createInvoice(consultationId);
+    }
+
+    private Invoice createInvoice(String consultationId) throws DataPersistenceException {
         if (consultationId == null || consultationId.isBlank()) {
             throw new IllegalArgumentException("Consultation ID cannot be blank");
         }
-        if (findInvoiceByConsultationId(consultationId) != null) {
+        if (invoices.stream().anyMatch(inv -> consultationId.equals(inv.getConsultationID()))) {
             throw new IllegalStateException("Invoice already exists for consultation: " + consultationId);
         }
 

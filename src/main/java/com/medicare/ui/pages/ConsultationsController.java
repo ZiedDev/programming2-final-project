@@ -50,6 +50,7 @@ public class ConsultationsController extends PageController {
 
     @FXML private VBox emptyStatePane;
     @FXML private StackPane emptyIconCircle;
+    @FXML private Label emptyTitleLabel;
     @FXML private Label emptyHintLabel;
     @FXML private VBox workspacePane;
 
@@ -69,6 +70,7 @@ public class ConsultationsController extends PageController {
     @FXML private TableView<Prescription> prescriptionsTable;
 
     private Consultation activeConsultation;
+    private String loadedConsultationId;
     private QueueEntry nextWaitingEntry;
     private final Runnable refreshObserver = this::refreshPage;
 
@@ -134,27 +136,24 @@ public class ConsultationsController extends PageController {
 
     // Consultation actions
     @FXML
-    private void handleSaveDraft() {
-        if (activeConsultation == null) return;
-
-        try {
-            saveDraft();
-        } catch (Exception e) {
-            showError("Could not save draft", e.getMessage());
-        }
-    }
-
-    @FXML
     private void handleComplete() {
         if (activeConsultation == null) return;
 
+        if (diagnosisField.getText() == null || diagnosisField.getText().isBlank()) {
+            showError("Cannot complete consultation", "Please enter a diagnosis before completing the consultation.");
+            return;
+        }
+
         FormBuilder.create("Complete Consultation")
-                .message("Save all notes and mark this consultation as completed?")
+                .message("Save all notes, complete this consultation, and generate the invoice?")
                 .submitText("Complete")
                 .onSubmit(values -> {
-                    saveDraft();
-                    context.getConsultationService().completeConsultation(activeConsultation.getID());
+                    String consultationId = activeConsultation.getID();
+                    saveConsultationFields();
+                    context.getConsultationService().completeConsultation(consultationId);
+                    context.getBillingService().generateInvoiceForCompletedConsultation(consultationId);
                     activeConsultation = null;
+                    loadedConsultationId = null;
                     refreshPage();
                 })
                 .show(window());
@@ -163,6 +162,14 @@ public class ConsultationsController extends PageController {
     @FXML
     private void handleAddPrescription() {
         if (activeConsultation == null) return;
+
+        // Auto-save form fields before opening the modal so refreshing doesn't wipe input
+        try {
+            saveConsultationFields();
+        } catch (Exception e) {
+            showError("Could not save fields", e.getMessage());
+            return;
+        }
 
         List<Medication> medications = context.getPharmacyService().getActiveMedications();
         List<String> medicationNames = medications.stream().map(Medication::getName).toList();
@@ -203,8 +210,7 @@ public class ConsultationsController extends PageController {
                 .show(window());
     }
 
-    private void saveDraft() {
-        // Keep Save Draft non-blocking if user leaves vitals empty
+    private void saveConsultationFields() {
         VitalSigns vitals = parseVitals();
         context.getConsultationService().updateConsultation(
                 activeConsultation.getID(),
@@ -220,22 +226,38 @@ public class ConsultationsController extends PageController {
     private void refreshPage() {
         if (context.getAuthService().getCurrentUser() == null) return;
 
-        // Resolve active doctor (null for admins, who fall back to all queues)
         Doctor doctor = currentDoctor();
-        refreshQueueCard(doctor);
+        if (doctor == null) {
+            showUnlinkedDoctorState();
+            return;
+        }
+
         activeConsultation = resolveActiveConsultation(doctor);
+        refreshQueueCard(doctor);
 
         if (activeConsultation == null) {
+            loadedConsultationId = null;
             showEmptyState();
         } else {
             showWorkspace(activeConsultation);
         }
     }
 
+    private void showUnlinkedDoctorState() {
+        activeConsultation = null;
+        loadedConsultationId = null;
+        nextWaitingEntry = null;
+        nextPatientCard.showEmptyState();
+        patientContextPanel.showEmptyState();
+
+        setShown(emptyStatePane, true);
+        setShown(workspacePane, false);
+        emptyTitleLabel.setText("Doctor Account Required");
+        emptyHintLabel.setText("Only linked doctor accounts can manage consultations.");
+    }
+
     private void refreshQueueCard(Doctor doctor) {
-        List<QueueEntry> waiting = doctor != null
-                ? context.getQueueService().getWaitingByDoctor(doctor.getID())
-                : context.getQueueService().getWaitingQueue();
+        List<QueueEntry> waiting = context.getQueueService().getWaitingByDoctor(doctor.getID());
 
         if (waiting.isEmpty()) {
             nextWaitingEntry = null;
@@ -265,6 +287,7 @@ public class ConsultationsController extends PageController {
         setShown(emptyStatePane, true);
         setShown(workspacePane, false);
         patientContextPanel.showEmptyState();
+        emptyTitleLabel.setText("No Active Consultation");
 
         if (nextWaitingEntry == null) {
             emptyHintLabel.setText("No patients are waiting in the queue right now.");
@@ -288,7 +311,11 @@ public class ConsultationsController extends PageController {
         fillHeaderAllergies(medicalFile);
         patientMetaLabel.setText(buildPatientMeta(patient, consultation, queueEntry));
 
-        fillForm(consultation);
+        // Only overwrite inputs when opening a different consultation
+        if (!consultation.getID().equals(loadedConsultationId)) {
+            fillForm(consultation);
+            loadedConsultationId = consultation.getID();
+        }
         refreshContext(consultation, medicalFile);
         refreshPrescriptions();
     }
@@ -353,12 +380,7 @@ public class ConsultationsController extends PageController {
             Consultation reloaded = context.getConsultationService().findById(activeConsultation.getID());
             if (reloaded != null && !reloaded.isCompleted()) return reloaded;
         }
-        // Linked doctors see their own active consultation; admins fall back to the first open one
-        if (doctor != null) {
-            return context.getConsultationService().getActiveConsultationByDoctor(doctor.getID());
-        }
-        List<Consultation> active = context.getConsultationService().getActiveConsultations();
-        return active.isEmpty() ? null : active.get(0);
+        return context.getConsultationService().getActiveConsultationByDoctor(doctor.getID());
     }
 
     private VitalSigns parseVitals() {
