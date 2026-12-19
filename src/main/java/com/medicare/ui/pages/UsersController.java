@@ -66,12 +66,12 @@ public class UsersController extends PageController {
 
     @Override
     public void onShow() {
-        context.getAuthService().subscribe(onShowObserver);
+        context.getUserService().subscribe(onShowObserver);
 
-        // Refresh role options and users on every visit or AuthService change
+        // Refresh role options and users on every visit or user change
         String previousRole = roleFilter.getValue();
         roleFilter.getItems().setAll(ALL_ROLES);
-        roleFilter.getItems().addAll(context.getAuthService().getRoles());
+        roleFilter.getItems().addAll(context.getUserService().getRoles());
         roleFilter.setValue(roleFilter.getItems().contains(previousRole) ? previousRole : ALL_ROLES);
 
         refreshUsers();
@@ -79,13 +79,13 @@ public class UsersController extends PageController {
 
     @Override
     public void onHide() {
-        context.getAuthService().unsubscribe(onShowObserver);
+        context.getUserService().unsubscribe(onShowObserver);
     }
 
     // Dialog actions
     @FXML
     private void handleAddUser() {
-        List<String> roles = context.getAuthService().getRoles();
+        List<String> roles = context.getUserService().getRoles();
 
         FormBuilder.create("Add User")
                 .add(FormField.text("username", "Username").placeholder("Enter username").required())
@@ -93,7 +93,7 @@ public class UsersController extends PageController {
                 .add(FormField.choice("role", "Role", roles).value(roles.isEmpty() ? null : roles.get(0)).required())
                 .submitText("Create User")
                 .onSubmit(values -> {
-                    context.getAuthService().register(
+                    context.getUserService().register(
                             values.getString("username"),
                             values.getString("password"),
                             RoleFactory.createRole(values.getString("role"))
@@ -103,18 +103,18 @@ public class UsersController extends PageController {
     }
 
     private void openChangeRoleDialog(User user) {
-        List<String> roles = context.getAuthService().getRoles();
+        List<String> roles = context.getUserService().getRoles();
 
         FormBuilder.create("Edit User")
                 .add(FormField.text("username", "Username").value(user.getUsername()).placeholder("Enter username").required())
                 .add(FormField.choice("role", "Role", roles).value(user.getRole().getName().toUpperCase()).required())
                 .submitText("Update User")
                 .onSubmit(values -> {
-                    context.getAuthService().updateUsername(
+                    context.getUserService().updateUsername(
                             user.getId(),
                             values.getString("username")
                     );
-                    context.getAuthService().updateRole(
+                    context.getUserService().updateRole(
                             user.getId(),
                             RoleFactory.createRole(values.getString("role"))
                     );
@@ -128,7 +128,7 @@ public class UsersController extends PageController {
                 .add(FormField.password("password", "New Password").placeholder("Enter new password").required())
                 .submitText("Update Password")
                 .onSubmit(values -> {
-                    context.getAuthService().updatePassword(user.getId(), values.getString("password"));
+                    context.getUserService().updatePassword(user.getId(), values.getString("password"));
                 })
                 .show(window());
     }
@@ -150,9 +150,9 @@ public class UsersController extends PageController {
                         throw new IllegalStateException("You cannot deactivate your own account.");
                     }
                     if (deactivating) {
-                        context.getAuthService().deactivateUser(user.getId());
+                        context.getUserService().deactivateUser(user.getId());
                     } else {
-                        context.getAuthService().activateUser(user.getId());
+                        context.getUserService().activateUser(user.getId());
                     }
                 })
                 .show(window());
@@ -160,7 +160,7 @@ public class UsersController extends PageController {
 
     // Data & filters
     private void refreshUsers() {
-        allUsers = context.getAuthService().getUsers();
+        allUsers = context.getUserService().getUsers();
         applyFilters();
     }
 

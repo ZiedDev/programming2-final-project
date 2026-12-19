@@ -38,6 +38,7 @@ public class Sidebar extends VBox {
         }
 
         context.getAuthService().subscribe(this::syncCurrentUser);
+        context.getUserService().subscribe(this::syncCurrentUser);
     }
 
     private void syncCurrentUser() {
