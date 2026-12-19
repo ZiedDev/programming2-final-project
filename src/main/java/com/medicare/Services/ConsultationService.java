@@ -177,24 +177,17 @@ public class ConsultationService extends ObservableService {
         notifyObservers();
     }
 
-    public void addPrescription(String consultationId, String prescriptionId) {
+    public void addPrescription(Prescription prescription) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
-        Consultation consultation = requireOpenConsultation(consultationId);
-        if (prescriptionId == null || prescriptionId.isBlank()) {
-            throw new IllegalArgumentException("Prescription ID cannot be blank");
-        }
-
-        Prescription prescription = pharmacyService.findPrescriptionById(prescriptionId.trim());
         if (prescription == null) {
-            throw new IllegalArgumentException("Prescription not found: " + prescriptionId);
+            throw new IllegalArgumentException("Prescription cannot be null");
         }
-        if (!consultation.getID().equals(prescription.getConsultationId())) {
-            throw new IllegalArgumentException("Prescription does not belong to consultation: " + consultationId);
-        }
+        Consultation consultation = requireOpenConsultation(prescription.getConsultationId());
         if (consultation.getPrescriptionIDs().contains(prescription.getId())) {
             return;
         }
 
+        pharmacyService.createPrescription(prescription);
         consultation.addPrescriptionID(prescription.getId());
         consultationStore.save(consultations);
         notifyObservers();

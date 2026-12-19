@@ -103,7 +103,7 @@ public class PharmacyController extends PageController {
                             values.getString("instructions"),
                             values.getInt("quantity")
                     );
-                    context.getPharmacyService().createPrescription(prescription);
+                    context.getConsultationService().addPrescription(prescription);
                     refreshPendingBadge();
                     tabs.refreshActive();
                 })

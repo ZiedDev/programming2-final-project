@@ -222,6 +222,9 @@ public class PharmacyService extends ObservableService {
         if (prescription == null) {
             throw new IllegalArgumentException("Prescription cannot be null");
         }
+        if (findPrescriptionById(prescription.getId()) != null) {
+            throw new IllegalArgumentException("Prescription already exists: " + prescription.getId());
+        }
         Medication med = findMedicationById(prescription.getMedicationId());
         if (med == null || !med.isActive()) {
             throw new IllegalArgumentException("Active medication not found: " + prescription.getMedicationId());
