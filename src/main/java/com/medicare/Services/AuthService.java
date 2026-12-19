@@ -95,6 +95,25 @@ public class AuthService {
         userDataStore.save(users);
     }
 
+    public void updateUsername(String userID, String newUsername) {
+        requireAuthorization(Route.USERS, Action.UPDATE);
+        if (newUsername == null || newUsername.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be blank");
+        }
+        String trimmed = newUsername.trim();
+        User user = users.stream()
+                .filter(u -> u.getId().equals(userID))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        boolean duplicate = users.stream()
+                .anyMatch(u -> !u.getId().equals(userID) && u.getUsername().equalsIgnoreCase(trimmed));
+        if (duplicate) {
+            throw new IllegalArgumentException("Username already exists: " + trimmed);
+        }
+        user.setUsername(trimmed);
+        userDataStore.save(users);
+    }
+
     public void login(String username, String password) throws IllegalArgumentException, IllegalStateException {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
             throw new IllegalArgumentException("Username and password cannot be blank");
