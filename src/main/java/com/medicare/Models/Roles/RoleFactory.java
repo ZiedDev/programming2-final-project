@@ -1,6 +1,5 @@
 package com.medicare.Models.Roles;
 
-import java.util.Locale;
 import java.util.List;
 public final class RoleFactory {
     private static final List<String> validRoles = List.of("ADMINISTRATOR", "RECEPTIONIST", "DOCTOR", "PHARMACIST", "ACCOUNTANT");

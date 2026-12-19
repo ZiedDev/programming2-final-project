@@ -133,6 +133,7 @@ public class TabView extends VBox {
     }
 
     private static class TabEntry {
+        @SuppressWarnings("unused")
         final String tabId;
         final String fxmlPath;
         final Button button;

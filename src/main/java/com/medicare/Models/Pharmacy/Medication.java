@@ -2,7 +2,6 @@ package com.medicare.Models.Pharmacy;
 
 import java.io.Serializable;
 import java.util.UUID;
-import com.medicare.Models.Pharmacy.StockStatus;
 
 public class Medication implements Serializable {
     private static final long serialVersionUID = 1L;
