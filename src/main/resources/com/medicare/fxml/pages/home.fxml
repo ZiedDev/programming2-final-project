@@ -6,7 +6,6 @@
 <?import javafx.scene.chart.StackedBarChart?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -72,18 +71,7 @@
 
                 <VBox spacing="12" styleClass="card">
                     <Label text="Today's Schedule" styleClass="section-title"/>
-                    <TableView fx:id="scheduleTable" prefHeight="220">
-                        <columns>
-                            <TableColumn fx:id="timeColumn" text="Time"/>
-                            <TableColumn fx:id="doctorColumn" text="Doctor"/>
-                            <TableColumn fx:id="patientColumn" text="Patient"/>
-                            <TableColumn fx:id="departmentColumn" text="Department"/>
-                            <TableColumn fx:id="statusColumn" text="Status"/>
-                        </columns>
-                        <columnResizePolicy>
-                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-                        </columnResizePolicy>
-                    </TableView>
+                    <TableView fx:id="scheduleTable" prefHeight="220"/>
                 </VBox>
             </VBox>
         </content>

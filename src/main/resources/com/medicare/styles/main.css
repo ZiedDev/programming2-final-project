@@ -94,6 +94,112 @@
     -fx-background-color: -accent-hover;
 }
 
+.secondary-button {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -text-primary;
+    -fx-font-weight: bold;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 9 16;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -bg-canvas;
+}
+
+.table-action-btn {
+    -fx-background-color: -bg-canvas;
+    -fx-text-fill: -text-primary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 12;
+    -fx-cursor: hand;
+}
+
+.table-action-btn:hover {
+    -fx-background-color: -border-subtle;
+}
+
+.table-action-blue   { -fx-background-color: rgba(37, 99, 235, 0.10); -fx-text-fill: #1D4ED8; -fx-border-color: rgba(37, 99, 235, 0.22); }
+.table-action-blue:hover   { -fx-background-color: rgba(37, 99, 235, 0.18); }
+.table-action-teal   { -fx-background-color: rgba(13, 148, 136, 0.10); -fx-text-fill: #0F766E; -fx-border-color: rgba(13, 148, 136, 0.22); }
+.table-action-teal:hover   { -fx-background-color: rgba(13, 148, 136, 0.18); }
+.table-action-green  { -fx-background-color: rgba(22, 163, 74, 0.10); -fx-text-fill: #15803D; -fx-border-color: rgba(22, 163, 74, 0.22); }
+.table-action-green:hover  { -fx-background-color: rgba(22, 163, 74, 0.18); }
+.table-action-amber  { -fx-background-color: rgba(234, 155, 62, 0.14); -fx-text-fill: #B45309; -fx-border-color: rgba(234, 155, 62, 0.30); }
+.table-action-amber:hover  { -fx-background-color: rgba(234, 155, 62, 0.24); }
+.table-action-purple { -fx-background-color: rgba(124, 106, 214, 0.12); -fx-text-fill: #5B4BB7; -fx-border-color: rgba(124, 106, 214, 0.25); }
+.table-action-purple:hover { -fx-background-color: rgba(124, 106, 214, 0.20); }
+.table-action-red    { -fx-background-color: -danger-soft; -fx-text-fill: -danger; -fx-border-color: rgba(220, 38, 38, 0.25); }
+.table-action-red:hover    { -fx-background-color: -danger-soft-hover; }
+
+/* Status Badges (colored by Accent) */
+.status-badge {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-padding: 3 10;
+}
+
+.badge-blue   { -fx-background-color: rgba(37, 99, 235, 0.12); -fx-text-fill: #1D4ED8; }
+.badge-teal   { -fx-background-color: rgba(13, 148, 136, 0.12); -fx-text-fill: #0F766E; }
+.badge-green  { -fx-background-color: rgba(22, 163, 74, 0.14); -fx-text-fill: #15803D; }
+.badge-amber  { -fx-background-color: rgba(234, 155, 62, 0.16); -fx-text-fill: #B45309; }
+.badge-purple { -fx-background-color: rgba(124, 106, 214, 0.14); -fx-text-fill: #5B4BB7; }
+.badge-red    { -fx-background-color: -danger-soft; -fx-text-fill: -danger; }
+
+/* Inputs & Modal Forms */
+.text-field,
+.password-field,
+.combo-box {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10;
+}
+
+.combo-box {
+    -fx-padding: 2 6;
+}
+
+.text-field:focused,
+.password-field:focused,
+.combo-box:focused {
+    -fx-border-color: -accent;
+}
+
+.text-field:disabled,
+.password-field:disabled,
+.text-area:disabled,
+.combo-box:disabled {
+    -fx-opacity: 0.75;
+    -fx-background-color: -bg-canvas;
+}
+
+.form-dialog {
+    -fx-background-color: -bg-surface;
+    -fx-padding: 22 24;
+    -fx-min-width: 360px;
+    -fx-max-width: 420px;
+}
+
+.form-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.form-error {
+    -fx-font-size: 12px;
+    -fx-text-fill: -danger;
+}
+
 /* Shared Scrollable Pages */
 .page-scroll {
     -fx-background-color: transparent;
@@ -109,37 +215,51 @@
     -fx-padding: 0 12 0 0;
 }
 
-.page-scroll .scroll-bar:vertical {
+.page-scroll .scroll-bar:vertical,
+.table-view .scroll-bar:vertical {
     -fx-background-color: transparent;
     -fx-pref-width: 8px;
 }
 
-.page-scroll .scroll-bar:vertical .track {
+.page-scroll .scroll-bar:horizontal,
+.table-view .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-pref-height: 8px;
+}
+
+.page-scroll .scroll-bar .track,
+.table-view .scroll-bar .track {
     -fx-background-color: transparent;
 }
 
-.page-scroll .scroll-bar:vertical .thumb {
+.page-scroll .scroll-bar .thumb,
+.table-view .scroll-bar .thumb {
     -fx-background-color: #CBD5E1;
     -fx-background-radius: 999;
 }
 
-.page-scroll .scroll-bar:vertical .thumb:hover {
+.page-scroll .scroll-bar .thumb:hover,
+.table-view .scroll-bar .thumb:hover {
     -fx-background-color: #94A3B8;
 }
 
 .page-scroll .scroll-bar .increment-button,
-.page-scroll .scroll-bar .decrement-button {
+.page-scroll .scroll-bar .decrement-button,
+.table-view .scroll-bar .increment-button,
+.table-view .scroll-bar .decrement-button {
     -fx-padding: 0;
     -fx-pref-height: 0;
+    -fx-pref-width: 0;
     -fx-opacity: 0;
 }
 
 /* Shared Tables */
 .table-view {
-    -fx-background-color: transparent;
+    -fx-background-color: -bg-surface;
     -fx-border-color: -border-subtle;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
+    -fx-padding: 0;
 }
 
 .table-view .column-header-background {
@@ -151,30 +271,49 @@
 .table-view .filler {
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent -border-subtle transparent;
-    -fx-size: 36px;
+    -fx-size: 40px;
 }
 
 .table-view .column-header .label {
     -fx-alignment: CENTER_LEFT;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: -text-primary;
-    -fx-padding: 0 8;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 0 12;
 }
 
 .table-view .table-cell {
     -fx-alignment: CENTER_LEFT;
     -fx-border-color: transparent;
-    -fx-padding: 8 8;
+    -fx-padding: 0 12;
     -fx-text-fill: -text-primary;
 }
 
 .table-row-cell {
+    -fx-cell-size: 44px;
     -fx-background-color: -bg-surface;
     -fx-border-color: transparent transparent -border-subtle transparent;
 }
 
 .table-row-cell:odd {
     -fx-background-color: -bg-surface;
+}
+
+.table-row-cell:filled:hover {
+    -fx-background-color: #F8FAFC;
+}
+
+.table-row-cell:filled:selected {
+    -fx-background-color: rgba(13, 148, 136, 0.08);
+}
+
+.table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: -text-primary;
+}
+
+.table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
 }
 
 /* Activity Items */

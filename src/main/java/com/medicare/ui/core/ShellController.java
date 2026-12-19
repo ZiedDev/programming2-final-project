@@ -1,5 +1,7 @@
 package com.medicare.ui.core;
 
+import com.medicare.Models.Roles.Action;
+import com.medicare.Models.Users.User;
 import com.medicare.ui.components.Sidebar;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -45,6 +47,16 @@ public class ShellController {
         sidebar.setManaged(!isLogin);
 
         if (!isLogin) {
+            User user = context.getAuthService().getCurrentUser();
+            sidebar.applyPermissions(user);
+            if (user != null) {
+                sidebar.setUserInfo(user.getUsername(), user.getRole().getName());
+            }
+
+            // Guard against navigating directly to a route the user cannot read
+            if (user != null && !user.getRole().hasPermission(route, Action.READ)) {
+                route = Route.HOME;
+            }
             sidebar.setActiveRoute(route);
         }
 

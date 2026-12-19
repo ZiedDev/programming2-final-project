@@ -1,0 +1,128 @@
+package com.medicare.ui.components;
+
+import com.medicare.ui.theme.Accent;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.HBox;
+
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+public final class TableBuilder<T> {
+
+    // Entry point
+    private final TableView<T> table;
+
+    private TableBuilder(TableView<T> table) {
+        this.table = table;
+        this.table.getColumns().clear();
+        this.table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+    }
+
+    public static <T> TableBuilder<T> create(TableView<T> table) {
+        return new TableBuilder<>(table);
+    }
+
+    // Column builders
+    public TableBuilder<T> column(String header, Function<T, String> getText) {
+        TableColumn<T, String> column = new TableColumn<>(header);
+        column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(getText.apply(cell.getValue())));
+        table.getColumns().add(column);
+        return this;
+    }
+
+    // Pill-style badge column
+    public TableBuilder<T> badge(String header, Function<T, String> getText, Function<T, Accent> getAccent) {
+        return custom(header, row -> {
+            Label badge = new Label(getText.apply(row));
+            badge.getStyleClass().add("status-badge");
+
+            Accent accent = getAccent.apply(row);
+            if (accent != null) {
+                badge.getStyleClass().add("badge-" + accent.name().toLowerCase());
+            }
+            return badge;
+        });
+    }
+
+    public TableBuilder<T> actions(String header, List<ActionButton<T>> buttons) {
+        return custom(header, row -> {
+            HBox buttonRow = new HBox(6);
+            buttonRow.setAlignment(Pos.CENTER_LEFT);
+            for (ActionButton<T> actionButton : buttons) {
+                buttonRow.getChildren().add(buildButton(actionButton, row));
+            }
+            return buttonRow;
+        });
+    }
+
+    // For any column that needs a custom JavaFX Node per row
+    public TableBuilder<T> custom(String header, Function<T, Node> buildNode) {
+        TableColumn<T, Void> column = new TableColumn<>(header);
+        column.setCellFactory(ignored -> new TableCell<>() {
+            @Override
+            protected void updateItem(Void ignoredItem, boolean empty) {
+                super.updateItem(ignoredItem, empty);
+                T row = getTableRow() == null ? null : getTableRow().getItem();
+                setGraphic(empty || row == null ? null : buildNode.apply(row));
+            }
+        });
+        table.getColumns().add(column);
+        return this;
+    }
+
+    // Action buttons
+    public static final class ActionButton<T> {
+        final Function<T, String> getText;
+        final Function<T, Accent> getAccent;
+        final Consumer<T> onClick;
+
+        ActionButton(Function<T, String> getText, Function<T, Accent> getAccent, Consumer<T> onClick) {
+            this.getText = getText;
+            this.getAccent = getAccent;
+            this.onClick = onClick;
+        }
+    }
+
+    public static <T> ActionButton<T> button(String text, Consumer<T> onClick) {
+        return new ActionButton<>(row -> text, row -> null, onClick);
+    }
+
+    public static <T> ActionButton<T> button(String text, Accent accent, Consumer<T> onClick) {
+        return new ActionButton<>(row -> text, row -> accent, onClick);
+    }
+
+    // Button whose text and color flip based on a boolean check (e.g. active vs inactive)
+    public static <T> ActionButton<T> toggleButton(
+            Function<T, Boolean> condition,
+            String trueText, Accent trueAccent,
+            String falseText, Accent falseAccent,
+            Consumer<T> onClick
+    ) {
+        return new ActionButton<>(
+                row -> Boolean.TRUE.equals(condition.apply(row)) ? trueText : falseText,
+                row -> Boolean.TRUE.equals(condition.apply(row)) ? trueAccent : falseAccent,
+                onClick
+        );
+    }
+
+    private Button buildButton(ActionButton<T> actionButton, T row) {
+        Button button = new Button(actionButton.getText.apply(row));
+        button.getStyleClass().add("table-action-btn");
+
+        Accent accent = actionButton.getAccent.apply(row);
+        if (accent != null) {
+            button.getStyleClass().add("table-action-" + accent.name().toLowerCase());
+        }
+
+        button.setOnAction(event -> actionButton.onClick.accept(row));
+        return button;
+    }
+}

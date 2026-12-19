@@ -4,14 +4,13 @@ import com.medicare.ui.components.ActivityItem;
 import com.medicare.ui.components.StatCard;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.PageController;
+import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.theme.Accent;
 import com.medicare.ui.theme.AppIcon;
 import javafx.application.Platform;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.chart.StackedBarChart;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -19,7 +18,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
-import java.util.function.Function;
 
 public class HomeController extends PageController {
 
@@ -47,20 +45,13 @@ public class HomeController extends PageController {
 
     @FXML private StackedBarChart<String, Number> appointmentsChart;
     @FXML private VBox activityList;
-
     @FXML private TableView<ScheduleRow> scheduleTable;
-    @FXML private TableColumn<ScheduleRow, String> timeColumn;
-    @FXML private TableColumn<ScheduleRow, String> doctorColumn;
-    @FXML private TableColumn<ScheduleRow, String> patientColumn;
-    @FXML private TableColumn<ScheduleRow, String> departmentColumn;
-    @FXML private TableColumn<ScheduleRow, String> statusColumn;
 
     @Override
     public void onInit(AppContext context) {
         super.onInit(context);
 
-        // One-time setup: card structure and table column bindings
-
+        // One-time setup: card structure and table columns
         patientsCard.configure("Patients Today", AppIcon.PATIENTS, Accent.BLUE, "0");
         appointmentsCard.configure("Appointments", AppIcon.DOCTORS, Accent.TEAL, "0");
         queueCard.configure("Waiting Queue", AppIcon.HOME, Accent.AMBER, "0");
@@ -71,11 +62,12 @@ public class HomeController extends PageController {
                 Platform.runLater(() -> updateStatsLayout(newW.doubleValue())));
         updateStatsLayout(statsGrid.getWidth());
 
-        bindColumn(timeColumn, r -> r.time);
-        bindColumn(doctorColumn, r -> r.doctor);
-        bindColumn(patientColumn, r -> r.patient);
-        bindColumn(departmentColumn, r -> r.department);
-        bindColumn(statusColumn, r -> r.status);
+        TableBuilder.create(scheduleTable)
+                .column("Time", r -> r.time)
+                .column("Doctor", r -> r.doctor)
+                .column("Patient", r -> r.patient)
+                .column("Department", r -> r.department)
+                .column("Status", r -> r.status);
     }
 
     @Override
@@ -106,11 +98,6 @@ public class HomeController extends PageController {
         for (int i = 0; i < cards.length; i++) {
             GridPane.setConstraints(cards[i], i % cols, i / cols);
         }
-    }
-
-    // Table & chart helpers
-    private static <T> void bindColumn(TableColumn<T, String> column, Function<T, String> getter) {
-        column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(getter.apply(cell.getValue())));
     }
 
     private static XYChart.Series<String, Number> buildSeries(String name, String[] labels, int... values) {

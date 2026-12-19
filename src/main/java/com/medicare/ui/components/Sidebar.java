@@ -1,5 +1,7 @@
 package com.medicare.ui.components;
 
+import com.medicare.Models.Roles.Action;
+import com.medicare.Models.Users.User;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.ComponentLoader;
 import com.medicare.ui.core.Route;
@@ -59,6 +61,15 @@ public class Sidebar extends VBox {
         }
     }
 
+    // Shows only routes the current user has READ permission for
+    public void applyPermissions(User user) {
+        for (Map.Entry<Route, Button> entry : navButtons.entrySet()) {
+            boolean allowed = user != null && user.getRole().hasPermission(entry.getKey(), Action.READ);
+            entry.getValue().setVisible(allowed);
+            entry.getValue().setManaged(allowed);
+        }
+    }
+
     public void setUserInfo(String username, String roleLabel) {
         userNameLabel.setText(username);
         userRoleLabel.setText(roleLabel);
@@ -66,6 +77,7 @@ public class Sidebar extends VBox {
 
     @FXML
     private void handleSignOut() {
+        context.getAuthService().logout();
         context.navigate(Route.LOGIN);
     }
 }
