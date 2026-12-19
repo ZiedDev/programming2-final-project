@@ -1,15 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import com.medicare.ui.components.TabView?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.medicare.ui.pages.PatientsController"
-      styleClass="card"
-      spacing="8">
-    <Label text="Patients" styleClass="page-title"/>
-</VBox>
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.medicare.ui.pages.PatientsController">
+
+    <!-- View 1: Patient Directory -->
+    <VBox fx:id="directoryView" styleClass="card" spacing="16">
+        <HBox alignment="CENTER_LEFT" styleClass="page-header">
+            <VBox spacing="2">
+                <Label text="Patients" styleClass="page-title"/>
+                <Label text="Patient directory, medical files, and visit history" styleClass="muted-text"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="addPatientButton"
+                    text="Add Patient"
+                    styleClass="primary-button"
+                    onAction="#handleAddPatient"/>
+        </HBox>
+
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <TextField fx:id="searchField"
+                       promptText="Search by name, ID, or phone..."
+                       HBox.hgrow="ALWAYS"/>
+            <ComboBox fx:id="statusFilter" prefWidth="140"/>
+        </HBox>
+
+        <TableView fx:id="patientsTable" VBox.vgrow="ALWAYS"/>
+
+        <HBox alignment="CENTER_LEFT">
+            <Label fx:id="countLabel" styleClass="muted-text"/>
+        </HBox>
+    </VBox>
+
+    <!-- View 2: Patient Detail (shown when clicking View on a patient) -->
+    <VBox fx:id="detailView" styleClass="card" spacing="16" visible="false" managed="false">
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-header">
+            <Button text="← Back"
+                    styleClass="secondary-button"
+                    onAction="#handleBackToDirectory"/>
+            <VBox spacing="4">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="detailNameLabel" styleClass="page-title"/>
+                    <Label fx:id="detailStatusBadge" styleClass="status-badge"/>
+                </HBox>
+                <Label fx:id="detailMetaPrimary" styleClass="muted-text"/>
+                <Label fx:id="detailMetaSecondary" styleClass="muted-text" wrapText="true"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox spacing="8" alignment="CENTER_RIGHT">
+                <Button fx:id="detailEditButton"
+                        text="Edit"
+                        styleClass="secondary-button"
+                        onAction="#handleDetailEdit"/>
+                <Button fx:id="detailMedicalFileButton"
+                        text="Medical File"
+                        styleClass="primary-button"
+                        onAction="#handleDetailMedicalFile"/>
+            </HBox>
+        </HBox>
+
+        <TabView fx:id="detailTabs" VBox.vgrow="ALWAYS"/>
+    </VBox>
+</StackPane>

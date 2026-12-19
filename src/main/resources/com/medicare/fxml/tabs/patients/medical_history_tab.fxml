@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="14"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.tabs.patients.MedicalHistoryTabController">
+
+    <!-- Medical file summary -->
+    <VBox styleClass="card" spacing="8">
+        <VBox spacing="2">
+            <Label text="Allergies" styleClass="form-label"/>
+            <Label fx:id="allergiesLabel" wrapText="true" styleClass="muted-text"/>
+        </VBox>
+        <VBox spacing="2">
+            <Label text="Chronic Conditions" styleClass="form-label"/>
+            <Label fx:id="conditionsLabel" wrapText="true" styleClass="muted-text"/>
+        </VBox>
+        <VBox spacing="2">
+            <Label text="Medical History" styleClass="form-label"/>
+            <Label fx:id="historyLabel" wrapText="true" styleClass="muted-text"/>
+        </VBox>
+    </VBox>
+
+    <Label text="Past Consultations" styleClass="section-title"/>
+
+    <TableView fx:id="consultationsTable" VBox.vgrow="ALWAYS"/>
+</VBox>

@@ -1,6 +1,7 @@
 package com.medicare.ui.components;
 
 import com.medicare.ui.theme.Accent;
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -11,7 +12,9 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -19,6 +22,8 @@ public final class TableBuilder<T> {
 
     // Entry point
     private final TableView<T> table;
+    private TableColumn<T, ?> lastColumn;
+    private final Map<TableColumn<T, ?>, Double> columnMinWidths = new LinkedHashMap<>();
 
     private TableBuilder(TableView<T> table) {
         this.table = table;
@@ -35,6 +40,8 @@ public final class TableBuilder<T> {
         TableColumn<T, String> column = new TableColumn<>(header);
         column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(getText.apply(cell.getValue())));
         table.getColumns().add(column);
+        lastColumn = column;
+        columnMinWidths.put(column, 100.0);
         return this;
     }
 
@@ -77,6 +84,41 @@ public final class TableBuilder<T> {
             }
         });
         table.getColumns().add(column);
+        lastColumn = column;
+        columnMinWidths.put(column, 100.0);
+        return this;
+    }
+
+    // Sets min & preferred width on the most recently added column
+    public TableBuilder<T> width(double minWidth) {
+        if (lastColumn != null) {
+            lastColumn.setMinWidth(minWidth);
+            lastColumn.setPrefWidth(minWidth);
+            columnMinWidths.put(lastColumn, minWidth);
+        }
+        return this;
+    }
+
+    // Enables horizontal scrolling when the table is narrower than its columns' combined minWidth
+    public TableBuilder<T> scrollable() {
+        double totalMinWidth = columnMinWidths.values().stream().mapToDouble(Double::doubleValue).sum() + 4;
+        Runnable updatePolicy = () -> {
+            double width = table.getWidth();
+            if (width <= 0) {
+                return;
+            }
+            if (width < totalMinWidth) {
+                if (table.getColumnResizePolicy() != TableView.UNCONSTRAINED_RESIZE_POLICY) {
+                    table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+                    columnMinWidths.forEach(TableColumn::setPrefWidth);
+                }
+            } else if (table.getColumnResizePolicy() != TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN) {
+                table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+            }
+        };
+
+        table.widthProperty().addListener((obs, oldWidth, newWidth) -> Platform.runLater(updatePolicy));
+        Platform.runLater(updatePolicy);
         return this;
     }
 

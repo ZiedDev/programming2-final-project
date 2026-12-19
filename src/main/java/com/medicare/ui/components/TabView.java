@@ -27,6 +27,7 @@ public class TabView extends VBox {
     private AppContext context;
     private TabEntry activeTab;
     private Consumer<String> onTabChanged;
+    private Consumer<PageController> onTabLoaded;
 
     public TabView() {
         ComponentLoader.loadRoot(this, FXML_PATH);
@@ -59,6 +60,11 @@ public class TabView extends VBox {
 
     public TabView onTabChanged(Consumer<String> listener) {
         this.onTabChanged = listener;
+        return this;
+    }
+
+    public TabView onTabLoaded(Consumer<PageController> listener) {
+        this.onTabLoaded = listener;
         return this;
     }
 
@@ -107,6 +113,9 @@ public class TabView extends VBox {
                 nextTab.controller = pageController;
                 if (context != null) {
                     nextTab.controller.onInit(context);
+                }
+                if (onTabLoaded != null) {
+                    onTabLoaded.accept(nextTab.controller);
                 }
             }
         }

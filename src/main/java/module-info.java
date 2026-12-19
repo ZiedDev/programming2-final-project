@@ -10,5 +10,6 @@ module com.medicare {
     opens com.medicare.ui.components to javafx.fxml;
     opens com.medicare.ui.pages to javafx.fxml;
     opens com.medicare.ui.tabs.pharmacy to javafx.fxml;
+    opens com.medicare.ui.tabs.patients to javafx.fxml;
     exports com.medicare;
 }

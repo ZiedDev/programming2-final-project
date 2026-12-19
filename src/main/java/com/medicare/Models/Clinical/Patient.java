@@ -49,7 +49,16 @@ public class Patient implements Serializable {
         if (phone == null || phone.isBlank()) {
             throw new IllegalArgumentException("Phone number cannot be blank");
         }
-        this.phone = phone.trim();
+        String trimmed = phone.trim();
+        if (!trimmed.matches("^\\+?[0-9\\s\\-()]+$")) {
+            throw new IllegalArgumentException(
+                    "Phone number may only contain digits, spaces, hyphens, parentheses, and an optional leading +");
+        }
+        int digits = trimmed.replaceAll("\\D", "").length();
+        if (digits < 10 || digits > 15) {
+            throw new IllegalArgumentException("Phone number must contain between 10 and 15 digits");
+        }
+        this.phone = trimmed;
     }
 
     public String getAddress() {

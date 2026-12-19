@@ -64,9 +64,10 @@ public class PatientService extends ObservableService {
         if (patient == null) {
             throw new IllegalArgumentException("Patient cannot be null");
         }
+        String normalizedPhone = normalizePhone(patient.getPhone());
         boolean exists = patients.stream()
                 .anyMatch(p -> p.getName().equalsIgnoreCase(patient.getName())
-                        && p.getPhone().equalsIgnoreCase(patient.getPhone()));
+                        && normalizePhone(p.getPhone()).equals(normalizedPhone));
         if (exists) {
             throw new IllegalArgumentException(
                     "Patient already exists with the same name and phone: " + patient.getName() + " (" + patient.getPhone() + ")");
@@ -91,10 +92,11 @@ public class PatientService extends ObservableService {
         if (name != null && !name.isBlank() && phone != null && !phone.isBlank()) {
             String trimmedName = name.trim();
             String trimmedPhone = phone.trim();
+            String normalizedPhone = normalizePhone(trimmedPhone);
             boolean duplicate = patients.stream()
                     .anyMatch(p -> !p.getID().equals(patient.getID())
                             && p.getName().equalsIgnoreCase(trimmedName)
-                            && p.getPhone().equalsIgnoreCase(trimmedPhone));
+                            && normalizePhone(p.getPhone()).equals(normalizedPhone));
             if (duplicate) {
                 throw new IllegalArgumentException(
                         "Patient already exists with the same name and phone: " + trimmedName + " (" + trimmedPhone + ")");
@@ -138,5 +140,9 @@ public class PatientService extends ObservableService {
         patient.setActive(false);
         patientStore.save(patients);
         notifyObservers();
+    }
+
+    private static String normalizePhone(String phone) {
+        return phone == null ? "" : phone.replaceAll("\\D", "");
     }
 }
