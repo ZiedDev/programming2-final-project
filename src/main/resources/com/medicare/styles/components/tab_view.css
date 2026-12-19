@@ -1,0 +1,40 @@
+.tab-bar {
+    -fx-border-color: transparent transparent -border-subtle transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-spacing: 6;
+}
+
+.tab-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-muted;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 14;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2.5 0;
+    -fx-cursor: hand;
+}
+
+.tab-btn:hover {
+    -fx-text-fill: -text-primary;
+}
+
+.tab-btn-active {
+    -fx-text-fill: -accent;
+    -fx-border-color: transparent transparent -accent transparent;
+}
+
+/* Count pill inside tab button */
+.tab-badge {
+    -fx-background-color: -border-subtle;
+    -fx-text-fill: -text-primary;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-padding: 1 7;
+}
+
+.tab-btn-active .tab-badge {
+    -fx-background-color: -accent;
+    -fx-text-fill: white;
+}

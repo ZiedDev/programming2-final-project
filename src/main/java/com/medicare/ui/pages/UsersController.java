@@ -52,7 +52,7 @@ public class UsersController extends PageController {
                         user -> user.isActive() ? "Active" : "Inactive",
                         user -> user.isActive() ? Accent.GREEN : Accent.RED)
                 .actions("Actions", List.of(
-                        TableBuilder.button("Role", Accent.BLUE, this::openChangeRoleDialog),
+                        TableBuilder.button("Edit", Accent.BLUE, this::openChangeRoleDialog),
                         TableBuilder.button("Password", Accent.AMBER, this::openResetPasswordDialog),
                         TableBuilder.toggleButton(
                                 User::isActive,
@@ -96,11 +96,15 @@ public class UsersController extends PageController {
     private void openChangeRoleDialog(User user) {
         List<String> roles = context.getAuthService().getRoles();
 
-        FormBuilder.create("Change Role")
-                .add(FormField.text("username", "Username").value(user.getUsername()).readOnly())
+        FormBuilder.create("Edit User")
+                .add(FormField.text("username", "Username").value(user.getUsername()).placeholder("Enter username").required())
                 .add(FormField.choice("role", "Role", roles).value(user.getRole().getName().toUpperCase()).required())
-                .submitText("Update Role")
+                .submitText("Update User")
                 .onSubmit(values -> {
+                    context.getAuthService().updateUsername(
+                            user.getId(),
+                            values.getString("username")
+                    );
                     context.getAuthService().updateRole(
                             user.getId(),
                             RoleFactory.createRole(values.getString("role"))

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="14"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.tabs.pharmacy.InventoryTabController">
+
+    <!-- Search & filters -->
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField"
+                   promptText="Search by name, category, or ID..."
+                   HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="categoryFilter" promptText="All Categories" prefWidth="170"/>
+        <ComboBox fx:id="statusFilter" promptText="All Status" prefWidth="140"/>
+    </HBox>
+
+    <!-- Medications table -->
+    <TableView fx:id="medicineTable" VBox.vgrow="ALWAYS"/>
+</VBox>

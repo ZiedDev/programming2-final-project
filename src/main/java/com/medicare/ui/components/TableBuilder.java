@@ -57,7 +57,9 @@ public final class TableBuilder<T> {
             HBox buttonRow = new HBox(6);
             buttonRow.setAlignment(Pos.CENTER_LEFT);
             for (ActionButton<T> actionButton : buttons) {
-                buttonRow.getChildren().add(buildButton(actionButton, row));
+                if (Boolean.TRUE.equals(actionButton.isVisible.apply(row))) {
+                    buttonRow.getChildren().add(buildButton(actionButton, row));
+                }
             }
             return buttonRow;
         });
@@ -83,11 +85,18 @@ public final class TableBuilder<T> {
         final Function<T, String> getText;
         final Function<T, Accent> getAccent;
         final Consumer<T> onClick;
+        Function<T, Boolean> isVisible = row -> true;
 
         ActionButton(Function<T, String> getText, Function<T, Accent> getAccent, Consumer<T> onClick) {
             this.getText = getText;
             this.getAccent = getAccent;
             this.onClick = onClick;
+        }
+
+        // Hides this button for rows that don't match
+        public ActionButton<T> showIf(Function<T, Boolean> condition) {
+            this.isVisible = condition;
+            return this;
         }
     }
 

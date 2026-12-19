@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="14"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.tabs.pharmacy.HistoryTabController">
+
+    <!-- Search bar -->
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField"
+                   promptText="Search by record ID, prescription ID, or medication..."
+                   HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <Label text="Dispense Records" styleClass="section-title"/>
+
+    <!-- Dispense history table -->
+    <TableView fx:id="historyTable" VBox.vgrow="ALWAYS"/>
+</VBox>

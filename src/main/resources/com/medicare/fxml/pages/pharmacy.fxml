@@ -1,15 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import com.medicare.ui.components.TabView?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.medicare.ui.pages.PatientsController"
-      styleClass="card"
-      spacing="8">
-    <Label text="Pharmacy" styleClass="page-title"/>
+<VBox styleClass="card"
+      spacing="16"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.pages.PharmacyController">
+
+    <HBox alignment="CENTER_LEFT" styleClass="page-header">
+        <VBox spacing="2">
+            <Label text="Pharmacy" styleClass="page-title"/>
+            <Label text="Manage medications, prescriptions, and dispense history" styleClass="muted-text"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="addMedicineButton"
+                text="Add Medicine"
+                styleClass="primary-button"
+                onAction="#handleAddMedicine"/>
+        <!-- TEMPORARY: Remove once prescriptions are created from Consultations -->
+        <Button fx:id="addPrescriptionButton"
+                text="Add Prescription"
+                styleClass="primary-button"
+                onAction="#handleAddPrescription"
+                visible="false"
+                managed="false"/>
+    </HBox>
+
+    <TabView fx:id="tabs" VBox.vgrow="ALWAYS"/>
 </VBox>
