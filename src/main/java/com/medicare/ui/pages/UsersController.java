@@ -1,6 +1,7 @@
 package com.medicare.ui.pages;
 
 import com.medicare.Models.Roles.RoleFactory;
+import com.medicare.Models.Scheduling.Doctor;
 import com.medicare.Models.Users.User;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.PageController;
@@ -17,6 +18,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 import javafx.stage.Window;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class UsersController extends PageController {
@@ -86,38 +88,80 @@ public class UsersController extends PageController {
     @FXML
     private void handleAddUser() {
         List<String> roles = context.getUserService().getRoles();
+        List<Doctor> unlinkedDoctors = getUnlinkedDoctors();
+
+        String defaultRole = roles.isEmpty() ? null : roles.get(0);
+        FormField doctorField = FormField.choice("doctor", "Link Doctor", buildDoctorOptions(unlinkedDoctors))
+                .value("None");
+        doctorField.setVisible("DOCTOR".equalsIgnoreCase(defaultRole));
+
+        FormField roleField = FormField.choice("role", "Role", roles)
+                .value(defaultRole)
+                .required()
+                .onChange(selectedRole -> doctorField.setVisible("DOCTOR".equalsIgnoreCase(selectedRole)));
 
         FormBuilder.create("Add User")
                 .add(FormField.text("username", "Username").placeholder("Enter username").required())
                 .add(FormField.password("password", "Password").placeholder("Enter password").required())
-                .add(FormField.choice("role", "Role", roles).value(roles.isEmpty() ? null : roles.get(0)).required())
+                .add(roleField)
+                .add(doctorField)
                 .submitText("Create User")
                 .onSubmit(values -> {
+                    String username = values.getString("username");
+                    String roleName = values.getString("role");
+                    String selectedDoctorName = values.getString("doctor");
+
                     context.getUserService().register(
-                            values.getString("username"),
+                            username,
                             values.getString("password"),
-                            RoleFactory.createRole(values.getString("role"))
+                            RoleFactory.createRole(roleName)
                     );
+
+                    User createdUser = context.getUserService().getUsers().stream()
+                            .filter(u -> u.getUsername().equalsIgnoreCase(username))
+                            .findFirst()
+                            .orElse(null);
+                    if (createdUser != null) {
+                        linkDoctorIfSelected(roleName, selectedDoctorName, unlinkedDoctors, createdUser.getId());
+                    }
                 })
                 .show(window());
     }
 
     private void openChangeRoleDialog(User user) {
         List<String> roles = context.getUserService().getRoles();
+        String currentRole = user.getRole().getName().toUpperCase();
+        Doctor linkedDoctor = context.getDoctorService().findByUserId(user.getId());
+
+        List<Doctor> unlinkedDoctors = getUnlinkedDoctors();
+        FormField doctorField = FormField.choice("doctor", "Link Doctor", buildDoctorOptions(unlinkedDoctors))
+                .value("None");
+        doctorField.setVisible(linkedDoctor == null && "DOCTOR".equalsIgnoreCase(currentRole));
+
+        FormField roleField = FormField.choice("role", "Role", roles)
+                .value(currentRole)
+                .required()
+                .onChange(selectedRole ->
+                        doctorField.setVisible(linkedDoctor == null && "DOCTOR".equalsIgnoreCase(selectedRole)));
 
         FormBuilder.create("Edit User")
                 .add(FormField.text("username", "Username").value(user.getUsername()).placeholder("Enter username").required())
-                .add(FormField.choice("role", "Role", roles).value(user.getRole().getName().toUpperCase()).required())
+                .add(roleField)
+                .add(doctorField)
                 .submitText("Update User")
                 .onSubmit(values -> {
+                    String roleName = values.getString("role");
                     context.getUserService().updateUsername(
                             user.getId(),
                             values.getString("username")
                     );
                     context.getUserService().updateRole(
                             user.getId(),
-                            RoleFactory.createRole(values.getString("role"))
+                            RoleFactory.createRole(roleName)
                     );
+                    if (linkedDoctor == null) {
+                        linkDoctorIfSelected(roleName, values.getString("doctor"), unlinkedDoctors, user.getId());
+                    }
                 })
                 .show(window());
     }
@@ -184,6 +228,30 @@ public class UsersController extends PageController {
         User current = context.getAuthService().getCurrentUser();
         boolean isSelf = current != null && user.getId().equals(current.getId());
         return isSelf ? user.getUsername() + " (You)" : user.getUsername();
+    }
+
+    private List<Doctor> getUnlinkedDoctors() {
+        return context.getDoctorService().getActiveDoctors().stream()
+                .filter(doctor -> doctor.getUserID() == null || doctor.getUserID().isBlank())
+                .toList();
+    }
+
+    private List<String> buildDoctorOptions(List<Doctor> unlinkedDoctors) {
+        List<String> options = new ArrayList<>();
+        options.add("None");
+        for (Doctor doctor : unlinkedDoctors) {
+            options.add(doctor.getName());
+        }
+        return options;
+    }
+
+    private void linkDoctorIfSelected(String roleName, String selectedDoctorName, List<Doctor> unlinkedDoctors, String userId) {
+        if (!"DOCTOR".equalsIgnoreCase(roleName) || "None".equals(selectedDoctorName)) return;
+
+        unlinkedDoctors.stream()
+                .filter(d -> d.getName().equals(selectedDoctorName))
+                .findFirst()
+                .ifPresent(doctor -> context.getDoctorService().linkUser(doctor.getID(), userId));
     }
 
     private Window window() {

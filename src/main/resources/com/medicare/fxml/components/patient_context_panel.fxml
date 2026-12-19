@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- PatientContextPanel (VBox) -->
+<fx:root type="javafx.scene.layout.VBox"
+         spacing="12"
+         xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1">
+
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <StackPane fx:id="headerIconBox"/>
+        <Label text="Patient Context" styleClass="section-title"/>
+    </HBox>
+
+    <!-- Shown when no consultation is active -->
+    <VBox fx:id="emptyStateBox" styleClass="context-empty-box" alignment="CENTER" spacing="8">
+        <StackPane fx:id="emptyIconBox"/>
+        <Label text="No active patient. Call the next patient to view their medical file and past visits."
+               styleClass="muted-text"
+               textAlignment="CENTER"
+               wrapText="true"/>
+    </VBox>
+
+    <!-- Shown when a consultation is active -->
+    <VBox fx:id="patientDetailsBox" spacing="12" visible="false" managed="false" VBox.vgrow="ALWAYS">
+        <VBox spacing="6">
+            <Label text="Allergies" styleClass="form-label"/>
+            <FlowPane fx:id="allergyBadgesPane" hgap="6" vgap="6"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Chronic Conditions" styleClass="form-label"/>
+            <FlowPane fx:id="chronicConditionBadgesPane" hgap="6" vgap="6"/>
+        </VBox>
+
+        <VBox spacing="4">
+            <Label text="Medical History" styleClass="form-label"/>
+            <Label fx:id="medicalHistoryLabel" styleClass="muted-text" wrapText="true"/>
+        </VBox>
+
+        <VBox spacing="6" VBox.vgrow="ALWAYS">
+            <Label text="Past Visits" styleClass="form-label"/>
+            <ScrollPane fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
+                <VBox fx:id="pastVisitsBox" spacing="8"/>
+            </ScrollPane>
+        </VBox>
+    </VBox>
+</fx:root>

@@ -7,7 +7,8 @@ public class DoctorRole extends Role {
 
     public DoctorRole() {
         super("Doctor");
-        grantReadOnly(Route.HOME, Route.LOGIN, Route.PATIENTS, Route.DOCTORS, Route.PHARMACY);
+        grantReadOnly(Route.HOME, Route.LOGIN, Route.PATIENTS, Route.CONSULTATIONS, Route.DOCTORS, Route.PHARMACY);
         grant(Route.PATIENTS, Action.UPDATE);
+        grant(Route.CONSULTATIONS, Action.UPDATE);
     }
 }

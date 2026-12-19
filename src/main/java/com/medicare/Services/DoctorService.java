@@ -185,6 +185,23 @@ public class DoctorService extends ObservableService {
         notifyObservers();
     }
 
+    public void linkUser(String doctorId, String userId) {
+        authService.requireAuthorization(Route.DOCTORS, Action.UPDATE);
+        Doctor doctor = findById(doctorId);
+        if (doctor == null) {
+            throw new IllegalArgumentException("Doctor not found: " + doctorId);
+        }
+        if (userId != null && !userId.isBlank()) {
+            Doctor existing = findByUserId(userId);
+            if (existing != null && !existing.getID().equals(doctor.getID())) {
+                throw new IllegalStateException("This user is already linked to " + existing.getName());
+            }
+        }
+        doctor.setUserID(userId == null || userId.isBlank() ? null : userId.trim());
+        doctorStore.save(doctors);
+        notifyObservers();
+    }
+
     public void deleteDoctor(String doctorId) {
         authService.requireAuthorization(Route.DOCTORS, Action.DELETE);
         Doctor doctor = findById(doctorId);

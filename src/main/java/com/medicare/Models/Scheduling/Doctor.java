@@ -117,6 +117,10 @@ public class Doctor implements Serializable {
     public String getUserID() {
         return userID;
     }
+
+    public void setUserID(String userID) {
+        this.userID = userID;
+    }
     // ID
     // name
     // User [ref -> ID, 0..1]

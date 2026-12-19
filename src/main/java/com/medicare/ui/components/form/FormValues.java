@@ -36,7 +36,7 @@ public final class FormValues {
         Object val = values.get(key);
         return Boolean.TRUE.equals(val);
     }
-    
+
     public List<String> getList(String key) {
         Object val = values.get(key);
         return val instanceof List<?> ? (List<String>) val : List.of();

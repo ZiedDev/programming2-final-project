@@ -368,3 +368,105 @@
     -fx-font-weight: bold;
     -fx-text-fill: -text-primary;
 }
+
+/* Consultations & Context Components */
+.context-eyebrow {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+}
+
+.token-pill {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: -text-primary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 4 10;
+}
+
+.next-patient-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.skip-btn {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -danger;
+    -fx-border-color: rgba(220, 38, 38, 0.3);
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-weight: bold;
+    -fx-padding: 9 14;
+    -fx-cursor: hand;
+}
+
+.skip-btn:hover {
+    -fx-background-color: -danger-soft;
+}
+
+.skip-btn:disabled {
+    -fx-opacity: 0.45;
+}
+
+.context-empty-box {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+    -fx-border-style: segments(4, 4);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 20 16;
+}
+
+.visit-card {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12;
+}
+
+.visit-card-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.empty-icon-circle {
+    -fx-background-color: rgba(13, 148, 136, 0.10);
+    -fx-background-radius: 999;
+    -fx-min-width: 68px;
+    -fx-min-height: 68px;
+    -fx-max-width: 68px;
+    -fx-max-height: 68px;
+}
+
+.unit-input {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 0 10 0 0;
+}
+
+.unit-input .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 6 4 6 10;
+}
+
+.soft-teal-button {
+    -fx-background-color: rgba(13, 148, 136, 0.12);
+    -fx-text-fill: -accent-hover;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 7 14;
+    -fx-cursor: hand;
+}
+
+.soft-teal-button:hover {
+    -fx-background-color: rgba(13, 148, 136, 0.22);
+}

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- NextPatientCard (VBox) -->
+<fx:root type="javafx.scene.layout.VBox"
+         spacing="10"
+         xmlns="http://javafx.com/javafx/21"
+         xmlns:fx="http://javafx.com/fxml/1">
+
+    <HBox alignment="CENTER_LEFT">
+        <Label text="NEXT PATIENT" styleClass="context-eyebrow"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="waitingCountLabel" text="0 waiting" styleClass="muted-text"/>
+    </HBox>
+
+    <VBox styleClass="card" spacing="12">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label fx:id="queueTokenLabel" text="—" styleClass="token-pill"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <VBox alignment="CENTER_RIGHT" spacing="4">
+                <Label text="Priority" styleClass="muted-text"/>
+                <Label fx:id="priorityBadge" text="—" styleClass="status-badge"/>
+            </VBox>
+        </HBox>
+
+        <VBox spacing="2">
+            <Label fx:id="patientNameLabel" text="No patients waiting" styleClass="next-patient-name"/>
+            <Label fx:id="visitInfoLabel" text="The queue is currently empty." styleClass="muted-text" wrapText="true"/>
+        </VBox>
+
+        <HBox spacing="10">
+            <Button fx:id="skipButton" text="Skip" styleClass="skip-btn" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="callButton" text="Call" styleClass="primary-button" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </VBox>
+</fx:root>

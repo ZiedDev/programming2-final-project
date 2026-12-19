@@ -16,7 +16,9 @@ public enum AppIcon {
     LOGOUT(FluentUiRegularMZ.SIGN_OUT_24),
     USERS(FluentUiRegularMZ.PEOPLE_TEAM_24),
     PHARMACY(FluentUiRegularAL.BRIEFCASE_24),
-    BILLING(FluentUiRegularMZ.PAYMENT_24);
+    BILLING(FluentUiRegularMZ.PAYMENT_24),
+    CONSULTATIONS(FluentUiRegularAL.CLIPBOARD_24),
+    INFO(FluentUiRegularAL.INFO_24);
 
     private final Ikon ikon;
 

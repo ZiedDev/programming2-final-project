@@ -55,7 +55,7 @@ public class DepartmentsTabController extends PageController {
                                 .showIf(department -> department.isActive()
                                         ? hasPermission(Route.DOCTORS, Action.DELETE) && activeDoctors(department) == 0
                                         : hasPermission(Route.DOCTORS, Action.UPDATE))))
-                .width(195)
+                .width(210)
                 .scrollable();
     }
 

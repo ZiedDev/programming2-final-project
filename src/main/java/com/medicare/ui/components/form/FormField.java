@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class FormField {
     private enum Type { TEXT, PASSWORD, CHOICE, MULTI_CHOICE, SINGLE_CHOICE, NUMBER, DATE, CHECKBOX, TEXTAREA }
@@ -34,6 +35,9 @@ public class FormField {
 
     private Control control;
     private List<ToggleButton> pillButtons;
+    private Node node;
+    private Consumer<String> onChange;
+    private boolean visible = true;
 
     private FormField(String key, String label, Type type) {
         this.key = key;
@@ -107,6 +111,22 @@ public class FormField {
         return this;
     }
 
+    public FormField onChange(Consumer<String> onChange) {
+        this.onChange = onChange;
+        return this;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+        if (node != null) {
+            node.setVisible(visible);
+            node.setManaged(visible);
+            if (node.getScene() != null && node.getScene().getWindow() != null) {
+                node.getScene().getWindow().sizeToScene();
+            }
+        }
+    }
+
     String getKey() {
         return key;
     }
@@ -118,17 +138,16 @@ public class FormField {
         fieldLabel.getStyleClass().add("form-label");
 
         if (type == Type.MULTI_CHOICE || type == Type.SINGLE_CHOICE) {
-            return new VBox(6, fieldLabel, buildPills(type == Type.SINGLE_CHOICE));
+            node = new VBox(6, fieldLabel, buildPills(type == Type.SINGLE_CHOICE));
+        } else {
+            control = createControl();
+            control.setMaxWidth(Double.MAX_VALUE);
+            node = type == Type.CHECKBOX ? control : new VBox(6, fieldLabel, control);
         }
 
-        control = createControl();
-        control.setMaxWidth(Double.MAX_VALUE);
-
-        if (type == Type.CHECKBOX) {
-            return control;
-        }
-
-        return new VBox(6, fieldLabel, control);
+        node.setVisible(visible);
+        node.setManaged(visible);
+        return node;
     }
 
     private FlowPane buildPills(boolean singleSelect) {
@@ -188,6 +207,9 @@ public class FormField {
                 if (initialValue != null) cb.setValue(initialValue.toString());
                 if (placeholder != null) cb.setPromptText(placeholder);
                 cb.setDisable(readOnly);
+                if (onChange != null) {
+                    cb.valueProperty().addListener((obs, oldVal, newVal) -> onChange.accept(newVal));
+                }
                 yield cb;
             }
             case DATE -> {
