@@ -4,15 +4,20 @@ import java.util.function.Consumer;
 
 import com.medicare.Services.AuthService;
 import com.medicare.Services.ConsultationService;
+import com.medicare.Services.BillingService;
+import com.medicare.Services.ConsultationService;
 import com.medicare.Services.DoctorService;
 import com.medicare.Services.PatientService;
 import com.medicare.Services.PharmacyService;
+import com.medicare.Services.PharmacyService;
+
 public class AppContext {
     private final Consumer<Route> navigator;
     private final AuthService authService;
     private final DoctorService doctorService;
     private final PatientService patientService;
     private final PharmacyService pharmacyService;
+    private final BillingService billingService;
     private final ConsultationService consultationService;
 
     public AppContext(Consumer<Route> navigator) {
@@ -22,6 +27,7 @@ public class AppContext {
         this.patientService = new PatientService(authService);
         this.pharmacyService = new PharmacyService(authService);
         this.consultationService = new ConsultationService(authService, patientService, doctorService, pharmacyService);
+        this.billingService = new BillingService(authService, consultationService, pharmacyService, doctorService);
     }
 
     public AuthService getAuthService() {
@@ -42,6 +48,10 @@ public class AppContext {
 
     public ConsultationService getConsultationService() {
         return consultationService;
+    }
+
+    public BillingService getBillingService() {
+        return billingService;
     }
 
     public void navigate(Route route) {

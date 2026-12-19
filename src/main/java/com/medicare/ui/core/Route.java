@@ -8,7 +8,8 @@ public enum Route {
     PATIENTS("Patients", "fxml/pages/patients.fxml", AppIcon.PATIENTS),
     DOCTORS("Doctors & Depts", "fxml/pages/doctors.fxml", AppIcon.DOCTORS),
     USERS("Users", "fxml/pages/users.fxml", AppIcon.USERS),
-    PHARMACY("Pharmacy", "fxml/pages/pharmacy.fxml", AppIcon.PHARMACY);
+    PHARMACY("Pharmacy", "fxml/pages/pharmacy.fxml", AppIcon.PHARMACY),
+    BILLING("Billing", "fxml/pages/billing.fxml", AppIcon.BILLING);
 
     private final String title;
     private final String fxmlPath;

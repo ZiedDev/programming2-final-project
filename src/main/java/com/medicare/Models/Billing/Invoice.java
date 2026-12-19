@@ -80,8 +80,8 @@ public class Invoice implements Serializable {
         return this.invoiceItems.remove(item);
     }
 
-    public int getTotalAmount() {
-        int total = 0;
+    public double getTotalAmount() {
+        double total = 0.0;
         for (InvoiceItem item : invoiceItems) {
             if (item != null) {
                 total += item.getPrice();

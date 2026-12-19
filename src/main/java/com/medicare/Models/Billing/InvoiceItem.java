@@ -7,9 +7,9 @@ public class InvoiceItem implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String name;
-    private int price;
+    private double price;
 
-    public InvoiceItem(String name, int price) {
+    public InvoiceItem(String name, double price) {
         setName(name);
         setPrice(price);
     }
@@ -22,13 +22,13 @@ public class InvoiceItem implements Serializable {
         this.name = name;
     }
 
-    public int getPrice() {
+    public double getPrice() {
         return price;
     }
 
-    public void setPrice(int price) {
+    public void setPrice(double price) {
         if (price < 0) {
-            throw new IllegalArgumentException("InvoiceItem price cannot be negative");
+            throw new IllegalArgumentException("InvoiceItem price cannot be negative or invalid");
         }
         this.price = price;
     }
@@ -40,7 +40,7 @@ public class InvoiceItem implements Serializable {
         if (!(o instanceof InvoiceItem))
             return false;
         InvoiceItem that = (InvoiceItem) o;
-        return price == that.price && Objects.equals(name, that.name);
+        return Double.compare(price, that.price) == 0 && Objects.equals(name, that.name);
     }
 
     @Override

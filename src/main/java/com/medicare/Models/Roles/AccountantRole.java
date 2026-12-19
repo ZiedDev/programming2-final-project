@@ -7,6 +7,8 @@ public class AccountantRole extends Role {
 
     public AccountantRole() {
         super("Accountant");
-        grantReadOnly(Route.HOME, Route.LOGIN, Route.PATIENTS);
+        grantReadOnly(Route.HOME, Route.LOGIN, Route.PATIENTS, Route.DOCTORS, Route.PHARMACY);
+        // TODO: grant READ on Route.CONSULTATIONS once added to Route
+        grant(Route.BILLING, Action.values());
     }
 }

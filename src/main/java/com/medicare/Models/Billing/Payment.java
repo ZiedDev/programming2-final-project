@@ -10,12 +10,12 @@ public class Payment implements Serializable {
 
     private final String ID = UUID.randomUUID().toString();
     private String invoiceID;
-    private int amount;
+    private double amount;
     private String method;
     private LocalDate paidAt;
     private String recordedBy; // Optional User ID
 
-    public Payment(String invoiceID, int amount, String method, LocalDate paidAt, String recordedBy) {
+    public Payment(String invoiceID, double amount, String method, LocalDate paidAt, String recordedBy) {
         setInvoiceID(invoiceID);
         setAmount(amount);
         setMethod(method);
@@ -35,13 +35,13 @@ public class Payment implements Serializable {
         this.invoiceID = invoiceID;
     }
 
-    public int getAmount() {
+    public double getAmount() {
         return amount;
     }
 
-    public void setAmount(int amount) {
+    public void setAmount(double amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Payment amount cannot be negative");
+            throw new IllegalArgumentException("Payment amount cannot be negative or invalid");
         }
         this.amount = amount;
     }
