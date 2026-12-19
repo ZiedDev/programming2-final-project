@@ -9,8 +9,6 @@ import com.medicare.ui.core.Route;
 import java.util.Collections;
 import java.util.List;
 
-// Owns: DataStore<Doctor>, DataStore<Department>
-// Handles: doctor & department management, working schedules, consultation fees (PDF Sec 4.2)
 public class DoctorService {
     private final DataStore<Doctor> doctorStore;
     private final DataStore<Department> departmentStore;

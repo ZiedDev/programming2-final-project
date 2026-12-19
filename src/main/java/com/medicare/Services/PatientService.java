@@ -8,8 +8,7 @@ import com.medicare.ui.core.Route;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
-// Owns: DataStore<Patient>
-// Handles: patient registration, updates, search, medical file lookup (PDF Sec 4.1)
+
 public class PatientService {
     private final DataStore<Patient> patientStore;
     private final List<Patient> patients;
