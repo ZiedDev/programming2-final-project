@@ -10,9 +10,9 @@ public class QueueEntry implements Serializable {
 
     private final String ID = UUID.randomUUID().toString();
     private final String tokenNumber;
-    private final String appointmentID; // ref -> Appointment ID
-    private final String patientID; // ref -> Patient ID
-    private final String doctorID; // ref -> Doctor ID
+    private final String appointmentID;
+    private final String patientID;
+    private final String doctorID;
     private final LocalDateTime checkedInAt = LocalDateTime.now();
     private QueuePriority priority;
     private LocalDateTime calledAt; // null until the doctor calls the patient

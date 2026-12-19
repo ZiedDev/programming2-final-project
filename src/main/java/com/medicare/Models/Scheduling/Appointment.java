@@ -10,9 +10,9 @@ public class Appointment implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final String ID = UUID.randomUUID().toString();
-    private String patientID; // ref -> Patient ID
-    private String doctorID; // ref -> Doctor ID
-    private String departmentName; // ref -> Department name
+    private String patientID;
+    private String doctorID;
+    private String departmentName;
     private LocalDateTime dateTime;
     private int durationMinutes;
     private VisitType visitType;

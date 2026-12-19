@@ -14,7 +14,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-// A queue entry exists only while a patient is waiting. The appointment holds the real status.
 public class QueueService extends ObservableService {
     private final DataStore<QueueEntry> queueStore;
     private final List<QueueEntry> entries;
@@ -58,7 +57,6 @@ public class QueueService extends ObservableService {
                 .orElse(null);
     }
 
-    // Highest priority first, then whoever arrived first.
     public List<QueueEntry> getWaitingQueue() {
         authService.requireAuthorization(Route.PATIENTS, Action.READ);
         return entries.stream()
@@ -130,7 +128,6 @@ public class QueueService extends ObservableService {
         return next;
     }
 
-    // The patient did not respond when called.
     public void skip(String entryId) {
         authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
         QueueEntry entry = findById(entryId);
