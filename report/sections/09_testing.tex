@@ -1,0 +1,44 @@
+% ==============================================================================
+% 09_testing.tex -- Testing Strategy, Cases, and Results (PDF Section 11)
+% ==============================================================================
+
+\section{Testing Strategy, Cases, and Results}
+
+\subsection{Testing Strategy}
+The project uses \textbf{JUnit 5} (version 5.12.1 configured in \texttt{pom.xml}) for automated unit and service-level verification alongside structured manual GUI walkthroughs. Because \texttt{DataStore<T>} accepts any \texttt{StorageHandler} strategy, tests can exercise normal operations, invalid inputs, and boundary conditions without modifying production files in \texttt{data/}.
+
+\subsection{Test Cases}
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \begin{tabularx}{\linewidth}{L{0.9cm} L{1.7cm} Y L{4.0cm} L{1.6cm}}
+        \toprule
+        \textbf{ID} & \textbf{Category} & \textbf{Test Description} & \textbf{Expected Outcome} & \textbf{Status} \\
+        \midrule
+        T-01 & Normal & Login with seeded admin (\texttt{admin}/\texttt{admin123}) & Navigates to Home; sidebar shows all routes & Pass \\
+        T-02 & Normal & Register new patient with valid phone \& DOB & Saved to \texttt{patients.dat}; appears in table & Pass \\
+        T-03 & Normal & Edit patient medical file while viewing detail tabs & Header/tab refreshes live via Observer & Pass \\
+        T-04 & Normal & Add medication, create prescription, dispense partial qty & Stock decrements; status becomes \texttt{PARTIALLY\_FULFILLED} & \tagPending \\
+        T-05 & Normal & Generate invoice \& record partial then full payment & State moves \texttt{UNPAID} $\rightarrow$ \texttt{PARTIALLY\_PAID} $\rightarrow$ \texttt{PAID} & \tagPending \\
+        T-06 & Invalid & Register patient with duplicate name + formatted phone & Rejected (\texttt{0101-234-5678} matches \texttt{01012345678}) & Pass \\
+        T-07 & Invalid & Login as inactive user account & Rejected with \texttt{IllegalStateException} & \tagPending \\
+        T-08 & Invalid & Dispense quantity greater than available stock & Rejected; stock unchanged & \tagPending \\
+        T-09 & Invalid & Cancel an already \texttt{COMPLETED} appointment & Rejected with \texttt{IllegalStateException} & \tagPending \\
+        T-10 & Invalid & Doctor/Receptionist opens patient Invoices tab & Table hidden; permission-denied notice shown (no crash) & Pass \\
+        T-11 & Boundary & Phone number with 9 digits / 16 digits / letters & Rejected with clear message inside modal & Pass \\
+        T-12 & Boundary & Date of birth set to tomorrow (future date) & Rejected by \texttt{Patient.setDob()} & Pass \\
+        T-13 & Boundary & Payment equal to exact remaining balance & Invoice transitions cleanly to \texttt{PAID} (\texttt{EPSILON = 1e-9}) & \tagPending \\
+        T-14 & Boundary & Resize window below 950px on Patients directory & Horizontal scrollbar appears; 4 action buttons uncropped & Pass \\
+        T-15 & Failure & Simulated \texttt{IOException} during batch \texttt{saveAll} & Temp files deleted; in-memory lists rolled back & \tagPending \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Representative test cases covering normal, invalid, boundary, and failure scenarios.}
+    \label{tab:test-cases}
+\end{table}
+
+\pending[Team]{Add automated JUnit 5 test classes under \texttt{src/test/java/com/medicare/}, execute \texttt{.\textbackslash mvnw.cmd test}, update every \textbf{Pending} row in Table~\ref{tab:test-cases}, and attach final test run results below.}
+
+\smartfigure{figures/screenshots/junit_results.png}%
+    {JUnit 5 automated test execution summary.}%
+    {fig:junit-results}%
+    {Drop a screenshot or table export of the final Maven/JUnit test run here.}

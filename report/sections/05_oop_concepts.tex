@@ -1,0 +1,65 @@
+% ==============================================================================
+% 05_oop_concepts.tex -- OOP Concepts Demonstrated in Code
+% ==============================================================================
+\newpage
+\section{Object-Oriented Programming (OOP) Concepts Demonstrated}
+
+Medicare demonstrates all core OOP concepts directly in production code rather than in isolated toy examples.
+
+\subsection{Encapsulation and Data Invariants}
+Domain models hide internal fields behind \texttt{private} visibility and enforce invariants inside setters and constructors. In addition, services and entities return defensive views via \texttt{Collections.unmodifiableList(...)} so external callers cannot mutate internal collections without going through validation and persistence.
+
+\begin{lstlisting}[caption={Invariant enforcement inside \texttt{Patient.setPhone()} (\texttt{Models/Clinical/Patient.java}).}]
+public void setPhone(String phone) {
+    if (phone == null || phone.isBlank()) {
+        throw new IllegalArgumentException("Phone number cannot be blank");
+    }
+    String trimmed = phone.trim();
+    if (!trimmed.matches("^\\+?[0-9\\s\\-()]+$")) {
+        throw new IllegalArgumentException(
+            "Phone number may only contain digits, spaces, hyphens, parentheses, and an optional leading +");
+    }
+    int digits = trimmed.replaceAll("\\D", "").length();
+    if (digits < 10 || digits > 15) {
+        throw new IllegalArgumentException("Phone number must contain between 10 and 15 digits");
+    }
+    this.phone = trimmed;
+}
+\end{lstlisting}
+
+\subsection{Inheritance}
+\begin{itemize}
+    \item \textbf{Role Hierarchy:} \texttt{Role} (\nolinkurl{Models/Roles/Role.java}) defines the permission map and lookup logic; \texttt{AdministratorRole}, \texttt{ReceptionistRole}, \texttt{DoctorRole}, \texttt{PharmacistRole}, and \texttt{AccountantRole} extend it to configure role-specific permissions.
+    \item \textbf{Service Hierarchy:} All active domain services (\texttt{AuthService}, \texttt{PatientService}, \texttt{DoctorService}, \texttt{AppointmentService}, \texttt{ConsultationService}, \texttt{PharmacyService}, \texttt{BillingService}) extend \texttt{ObservableService} (\nolinkurl{Services/ObservableService.java}) to inherit subscriber management and notification behavior.
+    \item \textbf{Controller Hierarchy:} Every screen and tab controller extends the abstract \texttt{PageController} (\nolinkurl{ui/core/PageController.java}), inheriting \texttt{AppContext} access and lifecycle hooks (\texttt{onInit}, \texttt{onShow}, \texttt{onHide}).
+    \item \textbf{Custom JavaFX Controls:} \texttt{Sidebar}, \texttt{TabView}, \texttt{StatCard}, and \texttt{ActivityItem} (\nolinkurl{ui/components/}) extend layout containers (e.g., \texttt{VBox}) using \texttt{<fx:root>}.
+\end{itemize}
+
+\subsection{Polymorphism}
+\begin{itemize}
+    \item \nolinkurl{RoleFactory.createRole(String)} (\nolinkurl{Models/Roles/RoleFactory.java}) returns the base type \texttt{Role}, and both \texttt{AuthService} (\nolinkurl{Services/AuthService.java}) and \texttt{Sidebar} (\nolinkurl{ui/components/Sidebar.java}) check permissions polymorphically via \texttt{role.hasPermission(route, action)} without switching on concrete role classes.
+    \item \texttt{ShellController} (\nolinkurl{ui/core/ShellController.java}) stores all views in \nolinkurl{Map<Route, PageController>} and invokes \texttt{onInit}, \texttt{onShow}, and \texttt{onHide} uniformly regardless of the concrete page.
+    \item \texttt{TabView} (\nolinkurl{ui/components/TabView.java}) invokes \texttt{onTabLoaded} callbacks on any \texttt{PageController}; \texttt{PatientsController} (\nolinkurl{ui/pages/PatientsController.java}) safely binds patient data to any tab implementing \texttt{PatientAwareTab} (\nolinkurl{ui/tabs/patients/PatientAwareTab.java}).
+\end{itemize}
+
+\subsection{Abstraction}
+\begin{itemize}
+    \item \texttt{StorageHandler} (\nolinkurl{Storage/StorageHandler.java}) interface abstracts file serialization details away from \nolinkurl{DataStore<T>}.
+    \item \texttt{ObservableService} (\nolinkurl{Services/ObservableService.java}) abstract class exposes \nolinkurl{subscribe}/\nolinkurl{unsubscribe}/\nolinkurl{notifyObservers}.
+    \item \texttt{PageController} (\nolinkurl{ui/core/PageController.java}) abstract class defines a clean contract for all UI views.
+    \item \texttt{PatientAwareTab} (\nolinkurl{ui/tabs/patients/PatientAwareTab.java}) interface abstracts how patient detail tabs receive the currently selected patient.
+\end{itemize}
+
+\subsection{Composition vs.\ Aggregation}
+\begin{itemize}
+    \item \textbf{Composition (strong ownership):} Each \texttt{Patient} creates and exclusively owns its \texttt{MedicalFile} (1--1, \nolinkurl{Models/Clinical/}); each \texttt{User} composes its dedicated \texttt{Role} instance (1--1, \nolinkurl{Models/Users/User.java}, created per user via \texttt{RoleFactory} and serialized exclusively with that \texttt{User}); each \texttt{Invoice} owns its list of \texttt{InvoiceItem} objects (1--*, \nolinkurl{Models/Billing/}); each \texttt{Consultation} owns its \texttt{VitalSigns} (\nolinkurl{Models/Clinical/}).
+    \item \textbf{Aggregation / ID-referenced association (independent lifecycles):} Services aggregate shared service references created in \texttt{AppContext} (e.g., \texttt{AppointmentService} holds references to \texttt{AuthService}, \texttt{PatientService}, and \texttt{DoctorService}, \nolinkurl{Services/AppointmentService.java}); cross-aggregate domain references between \texttt{Doctor}, \texttt{Department}, \texttt{Appointment} (\nolinkurl{Models/Scheduling/Appointment.java}), \texttt{Consultation}, \texttt{Patient}, \texttt{Prescription}, and \texttt{Invoice} store string IDs rather than direct serialized object graphs.
+\end{itemize}
+
+\subsection{Generics}
+Generics eliminate unsafe casts and duplicate utility code across the project:
+\begin{itemize}
+    \item \texttt{DataStore<T extends Serializable>} (\nolinkurl{Storage/DataStore.java}) provides type-safe loading and saving for every entity type using a single class.
+    \item \texttt{StorageHandler} (\nolinkurl{Storage/StorageHandler.java}) defines generic methods \texttt{<T extends Serializable> void save(...)} and \texttt{List<T> load(...)}.
+    \item \texttt{TableBuilder<T>} (\nolinkurl{ui/components/TableBuilder.java}) builds strongly typed JavaFX \texttt{TableView<T>} columns, badges, and row actions using functional lambdas (\texttt{Function<T, String>}, \texttt{Consumer<T>}).
+\end{itemize}

@@ -1,0 +1,128 @@
+% ==============================================================================
+% 06_design_patterns.tex -- Design Patterns Implementation & Justification
+% Required by PDF Sec 7: min 1 Creational, 2 Structural, 2 Behavioral (5 total).
+% Note: Singleton is NOT counted toward the minimum requirement.
+% ==============================================================================
+
+\section{Design Patterns Implementation and Justification}
+
+Medicare implements \textbf{six meaningful Gang of Four (GoF) design patterns} covering all three categories required by Section~7 of the specification (2~Creational, 2~Structural, 2~Behavioral; total $6 \geq 5$).
+
+\begin{table}[!htbp]
+    \centering
+    \begin{tabularx}{\linewidth}{L{2.8cm} L{2.4cm} L{4.2cm} Y}
+        \toprule
+        \textbf{Pattern} & \textbf{Category} & \textbf{Primary Classes} & \textbf{Problem Solved} \\
+        \midrule
+        Factory Method / Simple Factory & Creational & \texttt{RoleFactory}, \texttt{Role} subclasses & Centralizes validated role instantiation \\
+        Builder & Creational & \texttt{FormBuilder}, \texttt{FormField}, \nolinkurl{TableBuilder<T>} & Fluent construction of modal dialogs \& tables \\
+        Facade & Structural & \texttt{ReportService} & Unifies 7 domain services + \texttt{ActivityLog} for dashboard/reports \\
+        Protection Proxy & Structural & \texttt{UserManagement}, \texttt{UserService}, \texttt{ProtectedUserService}, \texttt{AuthService} & Separates RBAC authorization checks from core user management \\
+        Observer & Behavioral & \texttt{ObservableService}, \texttt{Sidebar}, \texttt{UsersController}, \texttt{PatientsController} & Decouples live UI refresh from service mutations \\
+        Strategy & Behavioral & \texttt{StorageHandler}, \texttt{BinaryFileHandler}, \nolinkurl{DataStore<T>} & Swappable file persistence algorithm \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Summary of GoF design patterns implemented in Medicare.}
+    \label{tab:patterns-summary}
+\end{table}
+
+\subsection{Factory Pattern (Creational)}
+\textbf{Design Problem:} Creating user roles from strings (e.g., dropdown selections in \texttt{UsersController}) requires validating role names and instantiating the matching \texttt{Role} subclass without scattering \texttt{switch}/\texttt{if-else} chains across UI controllers or services.
+
+\textbf{Implementation:} \nolinkurl{Models/Roles/RoleFactory.java} exposes \nolinkurl{createRole(String)} and \nolinkurl{getValidRoles()}, encapsulating validation and returning the appropriate concrete subclass (\texttt{AdministratorRole}, \texttt{ReceptionistRole}, \texttt{DoctorRole}, \texttt{PharmacistRole}, or \texttt{AccountantRole}) typed as \texttt{Role}.
+
+\textbf{Justification \& Tradeoffs:} Centralizes role creation in one class, making role strings case-insensitive and validated consistently. \textit{Tradeoff:} Adding a new role requires adding one branch inside \texttt{RoleFactory}.
+
+\subsection{Builder Pattern (Creational)}
+\textbf{Design Problem:} JavaFX modal forms and \texttt{TableView} configurations typically require dozens of lines of repetitive node setup, validation, styling, and cell-factory boilerplate per screen.
+
+\textbf{Implementation:} \texttt{FormBuilder} (\nolinkurl{ui/components/form/FormBuilder.java}, with \texttt{FormField} and \texttt{FormValues}) constructs validated modal dialogs fluently, while \nolinkurl{TableBuilder<T>} (\nolinkurl{ui/components/TableBuilder.java}) constructs styled tables with text columns, status badges, conditional row action buttons (\texttt{showIf}), explicit widths, and responsive horizontal scrolling (\nolinkurl{scrollable()}).
+
+\begin{lstlisting}[caption={Fluent Builder usage in \texttt{PatientsController.handleAddPatient()} (\texttt{ui/pages/PatientsController.java}).}]
+FormBuilder.create("Add Patient")
+    .add(FormField.text("name", "Full Name").required())
+    .add(FormField.text("phone", "Phone").required())
+    .add(FormField.date("dob", "Date of Birth").required())
+    .add(FormField.text("address", "Address"))
+    .add(FormField.text("emergencyContact", "Emergency Contact"))
+    .submitText("Register Patient")
+    .onSubmit(values -> context.getPatientService().registerPatient(
+        new Patient(
+            values.getString("name"),
+            values.getString("phone"),
+            values.getString("address"),
+            values.getDate("dob"),
+            values.getString("emergencyContact"))))
+    .show(window());
+\end{lstlisting}
+
+\textbf{Justification \& Tradeoffs:} Dramatically improves readability, guarantees consistent CSS styling and exception display across all dialogs, and avoids telescoping constructors. \textit{Tradeoff:} Very custom multi-column layouts (e.g., complex consultation sheets) still benefit from dedicated FXML files rather than forcing everything through \texttt{FormBuilder}.
+
+\subsection{Facade Pattern (Structural)}
+\textbf{Design Problem:} Rendering dashboard metrics, weekly charts, today's schedule, and recent activity in \texttt{HomeController} (\nolinkurl{ui/pages/HomeController.java}) would otherwise require coordinating seven separate services (\texttt{AuthService}, \texttt{PatientService}, \texttt{DoctorService}, \texttt{AppointmentService}, \texttt{QueueService}, \texttt{ConsultationService}, \texttt{BillingService}).
+
+\textbf{Implementation:} \nolinkurl{Services/ReportService.java} wraps all seven domain services and \texttt{ActivityLog} behind a single simplified API returning immutable records (\texttt{DashboardStats} and \texttt{ScheduleItem}) via \nolinkurl{getDashboardStats()}, \nolinkurl{getWeeklyAppointmentCounts()}, \nolinkurl{getWeeklyCompletedConsultationCounts()}, \nolinkurl{getTodaySchedule()}, \nolinkurl{getRecentActivity(int)}.
+
+\textbf{Justification \& Tradeoffs:} Keeps \texttt{HomeController} thin by grouping and simplifying calls from multiple separated sources with minimal logic. \textit{Tradeoff:} \texttt{ReportService} holds references to many subsystem services which can make it slightly more complicated than desired (mitigated by keeping it strictly read-only aggregation with no mutation logic).
+
+\subsection{Protection Proxy Pattern (Structural)}
+\textbf{Design Problem:} Mixing authentication and role based checks directly into user class (\texttt{UserService}) couples security policy with CRUD storage logic, and makes it harder for internal components like \nolinkurl{AuthService.login(...)} (which runs \textit{before} any user is logged in) to look up user records without bypassing or duplicating access control. That introduces the need to separate security and authentication processes from general purpose user properties, hence the proxy.
+
+\textbf{Implementation:} \nolinkurl{Services/UserManagement.java} defines the subject interface implemented by both \nolinkurl{Services/UserService.java} (RealSubject handling user CRUD, SHA-256 hashing, and persistence) and \nolinkurl{Services/ProtectedUserService.java} (Protection Proxy). \texttt{ProtectedUserService} intercepts every call, delegates role based authentication enforcement to \texttt{AuthService} (\nolinkurl{Services/AuthService.java} via \nolinkurl{requireAuthorization(Route.USERS, Action.*)}, and forwards to \texttt{UserService} only if authorized.
+
+\begin{lstlisting}[caption={Protection Proxy intercepting calls before forwarding (\texttt{Services/ProtectedUserService.java}).}]
+@Override
+public void register(String username, String password, Role role) {
+    authService.requireAuthorization(Route.USERS, Action.WRITE);
+    realService.register(username, password, role);
+}
+
+@Override
+public void updateRole(String userID, Role newRole) {
+    authService.requireAuthorization(Route.USERS, Action.WRITE);
+    User current = authService.getCurrentUser();
+    if (current != null && current.getId().equals(userID)) {
+        throw new IllegalStateException("You cannot change your own role");
+    }
+    realService.updateRole(userID, newRole);
+}
+\end{lstlisting}
+
+\textbf{Justification \& Tradeoffs:} Cleanly separates authentication and authorization from user storage (SRP), enforces access control transparently behind the \texttt{UserManagement} interface, and allows \texttt{AuthService} to authenticate unauthenticated sessions cleanly. \textit{Tradeoff:} Introduces an extra wrapper class and interface which adds an extra layer which might seem more complex in the bigger picture.
+
+\subsection{Observer Pattern (Behavioral)}
+\textbf{Design Problem:} When data changes (e.g., a user is added, a patient is edited, or an appointment is booked), multiple UI views (\texttt{Sidebar}, \texttt{UsersController}, \texttt{PatientsController}) must stay synchronized without the frontend JavaFX classes handling the refreshing of the displayed data.
+
+\textbf{Implementation:} \nolinkurl{Services/ObservableService.java} maintains a list of subscribers. Services call \nolinkurl{notifyObservers()} after every successful persistence write; views call \nolinkurl{subscribe(observer)} in \nolinkurl{onShow()} and \nolinkurl{unsubscribe(observer)} in \nolinkurl{onHide()}. This functions due to the frontend passing down the function that's responsible for refreshing to the service layer instead of handling it itself.
+\newpage
+\begin{lstlisting}[caption={Base publisher in \texttt{Services/ObservableService.java}.}]
+public abstract class ObservableService {
+    private final List<Runnable> observers = new CopyOnWriteArrayList<>();
+
+    public void subscribe(Runnable observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void unsubscribe(Runnable observer) {
+        observers.remove(observer);
+    }
+
+    protected void notifyObservers() {
+        for (Runnable observer : observers) {
+            observer.run();
+        }
+    }
+}
+\end{lstlisting}
+
+\textbf{Justification \& Tradeoffs:} Keeps \texttt{Services} 100\% independent of JavaFX and prevents stale UI state. \textit{Tradeoff:} Subscribers must store the exact \texttt{Runnable} instance and unsubscribe in \texttt{onHide()} to avoid memory leaks or redundant background refreshes.
+
+\subsection{Strategy Pattern (Behavioral)}
+\textbf{Design Problem:} \texttt{StorageHandler} is a strategy (storing the data) which can be implemented in multiple ways which we might need to test or interchange, so in order to do this modularly we resort to the strategy pattern.
+
+\textbf{Implementation:} \nolinkurl{Storage/StorageHandler.java} defines the strategy interface (\texttt{save}, \texttt{load}, \texttt{saveAll}, \texttt{getFileExtension}). \nolinkurl{DataStore<T>} (\nolinkurl{Storage/DataStore.java}) accepts any \texttt{StorageHandler} via constructor overriding which implements the specified strategy and defaults to \texttt{BinaryFileHandler} (\nolinkurl{Storage/BinaryFileHandler.java}).
+
+\textbf{Justification \& Tradeoffs:} Enables replacing binary serialization with JSON, CSV, or an in-memory test fake without editing a single service class. \textit{Tradeoff:} Slightly more abstraction than directly calling \texttt{ObjectOutputStream}.
+

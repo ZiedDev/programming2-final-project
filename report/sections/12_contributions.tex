@@ -1,0 +1,42 @@
+% ==============================================================================
+% 12_contributions.tex -- Team-Member Contribution Summary
+% Names/IDs are pulled automatically from report/config/team.tex.
+% ==============================================================================
+\newpage
+\section{Team-Member Contribution Summary}
+
+Table~\ref{tab:contributions} summarizes each team member's contributions based on the repository commit history to date. Every team member has reviewed the overall architecture to understand the complete system beyond their assigned modules.
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \begin{tabularx}{\linewidth}{L{3.4cm} L{1.4cm} Y}
+        \toprule
+        \textbf{Team Member} & \textbf{ID} & \textbf{Main Contributions (To Date)} \\
+        \midrule
+        \memberOne & \memberOneID &
+        \textbullet\ \textbf{Project Setup:} Maven/JavaFX setup, JPMS (\nolinkurl{module-info.java}), and \nolinkurl{com.medicare} package migration.\newline
+        \textbullet\ \textbf{Core Shell \& Theme:} \texttt{ShellController}, \texttt{AppContext}, \texttt{Route}, \texttt{ComponentLoader}, \nolinkurl{main.css}, \texttt{Accent}, and Ikonli \texttt{AppIcon}.\newline
+        \textbullet\ \textbf{Reusable UI Kit:} \texttt{<fx:root>} widgets (\texttt{Sidebar}, \texttt{TabView}, \texttt{StatCard}, \texttt{ActivityItem}), \texttt{TableBuilder} (including min-widths \& horizontal scrolling on Home, Users, and Pharmacy), and \texttt{FormBuilder}/\texttt{FormField} (\nolinkurl{row(...)}, \nolinkurl{multiChoice()}, \nolinkurl{singleChoice()} pill controls).\newline
+        \textbullet\ \textbf{Frontend Pages:} Home Dashboard layout, Users page, Pharmacy 3-tab module, and Doctors \& Departments page (\texttt{TabView} + live \texttt{DoctorService} subscription). \\
+        \midrule
+        \memberTwo & \memberTwoID &
+        \textbullet\ \textbf{Auth, RBAC \& Observer:} \texttt{Role} hierarchy (5 concrete role subclasses), \texttt{RoleFactory}, \texttt{Action} permissions, \texttt{AuthService} (hashing, seeding, RBAC), \texttt{ObservableService} pattern \& UI subscriptions, and Login page.\newline
+        \textbullet\ \textbf{Domain Models:} \texttt{Patient}, \texttt{MedicalFile}, \texttt{VitalSigns}, \texttt{Doctor}, \texttt{Department} (soft deletion), \texttt{WorkingSchedule}, \texttt{Medication}, \texttt{Prescription}, \texttt{DispenseRecord}, \texttt{Invoice}, \texttt{InvoiceItem}, and \texttt{Payment}.\newline
+        \textbullet\ \textbf{Backend Services:} \texttt{PatientService} (including activate/deactivate + UI toggle), \texttt{DoctorService} (seeding \& soft deletion), \texttt{PharmacyService}, \texttt{BillingService}, and cross-wiring Billing/Pharmacy with \texttt{ConsultationService}. \\
+        \midrule
+        \memberThree & \memberThreeID &
+        \textbullet\ \textbf{Patients UI Module:} \nolinkurl{patients.fxml} (Directory + Detail views), \texttt{PatientsController}, \texttt{PatientAwareTab}, and 3 detail tabs (\texttt{MedicalHistoryTabController}, \texttt{AppointmentsTabController}, and \texttt{InvoicesTabController} with \nolinkurl{Route.BILLING} permission guard).\newline
+        \textbullet\ \textbf{Shared UI Enhancements:} Generic \nolinkurl{TabView.onTabLoaded} hook and \texttt{TableBuilder} responsive \nolinkurl{.width(...)} / \nolinkurl{.scrollable()} horizontal scrolling.\newline
+        \textbullet\ \textbf{Patient Validation:} 10--15 digit phone format validation in \nolinkurl{Patient.setPhone()} and digit-normalized duplicate checks in \texttt{PatientService}.\newline
+        \textbullet\ \textbf{Documentation:} Modular LaTeX technical report (\nolinkurl{report/}). \\
+        \midrule
+        \memberFour & \memberFourID &
+        \textbullet\ \textbf{Architecture \& Storage:} Initial domain model structure/enums (\nolinkurl{Models.*}), \texttt{StorageHandler} Strategy, \texttt{BinaryFileHandler}, generic \nolinkurl{DataStore<T>}, unchecked \texttt{DataPersistenceException}, and atomic \texttt{.tmp} staging \& rollback.\newline
+        \textbullet\ \textbf{Scheduling \& Clinical Services:} \texttt{Appointment} \& \texttt{AppointmentService}, \texttt{ConsultationService} (with prescription linkage), and \texttt{QueueEntry} \& \texttt{QueueService} (unifying \nolinkurl{callNext} with \nolinkurl{ConsultationService.startConsultation}).\newline
+        \textbullet\ \textbf{Dashboard \& Design Patterns:} \texttt{ActivityLog} singleton + \texttt{ActivityEvent} wired across services into \texttt{HomeController}, Protection Proxy split (\texttt{UserManagement}, \texttt{UserService}, \texttt{ProtectedUserService}), and \texttt{ReportService} Facade wired into the live \texttt{HomeController} dashboard. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Team-member contributions summary.}
+    \label{tab:contributions}
+\end{table}

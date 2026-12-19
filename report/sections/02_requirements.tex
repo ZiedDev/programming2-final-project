@@ -1,0 +1,57 @@
+% ==============================================================================
+% 02_requirements.tex -- System Requirements, Actors, and Functionalities
+% ==============================================================================
+
+\section{System Requirements, Actors, and Functionalities}
+
+\subsection{System Actors and Role-Based Permissions}
+Every authenticated account owns a \texttt{Role} object storing an \texttt{EnumMap<Route, Set<Action>>} where \texttt{Action} defines \texttt{READ}, \texttt{WRITE}, \texttt{UPDATE}, and \texttt{DELETE}. Authorization is enforced in two places: (1)~inside the \textbf{sidebar and UI buttons} to hide unavailable controls, and (2)~inside \textbf{every service method} via \texttt{AuthService.requireAuthorization(Route, Action)} so unauthorized calls are always rejected even if triggered programmatically.
+
+\begin{table}[!htbp]
+    \centering
+    \begin{tabularx}{\linewidth}{L{2.6cm} Y}
+        \toprule
+        \textbf{Role} & \textbf{Key Responsibilities} \\
+        \midrule
+        Administrator & Manage users, roles, doctors, departments, configuration, and reports. \\
+        Receptionist & Register/update patients, manage appointments, check-in, and queue. \\
+        Doctor & View schedules/medical files, conduct consultations, prescribe medication. \\
+        Pharmacist & Review prescriptions, check stock, dispense medication, manage inventory. \\
+        Accountant & Generate invoices, record payments, track unpaid balances, billing reports. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{System actors, responsibilities, and currently implemented RBAC route permissions.}
+    \label{tab:roles-matrix}
+\end{table}
+
+
+\subsection{Functional Requirements}
+\begin{enumerate}
+    \item \textbf{Patient Management:} Register patients with unique generated UUIDs; store name, phone, address, date of birth, and emergency contact; search and filter by ID, name, phone, or active status; inspect medical history, appointments, and invoices; validate inputs and prevent duplicate (same name + normalized phone) records.
+    \item \textbf{Doctor and Department Management:} Add, edit, and deactivate doctors; dynamically add/remove departments without changing existing logic; define working schedules, appointment durations, and consultation fees; prevent bookings outside working hours.
+    \item \textbf{Appointment Management:} Book appointments by doctor or department; list available and occupied time slots; reschedule, check in, complete, cancel, or mark \texttt{NO\_SHOW}; strictly enforce valid status transitions (\texttt{BOOKED}, \texttt{CHECKED\_IN}, \texttt{IN\_PROGRESS}, \texttt{COMPLETED}, \texttt{CANCELLED}, \texttt{NO\_SHOW}).
+    \item \textbf{Patient Check-In and Queue Management:} Issue queue tokens upon arrival; maintain priority ordering (\texttt{URGENT}, \texttt{HIGH}, \texttt{NORMAL}); call next patient; mark unresponsive patients as \texttt{SKIPPED}; reflect live queue changes on the UI.
+    \item \textbf{Medical Consultation:} Open patient medical files; record symptoms, vital signs (\texttt{VitalSigns}), diagnosis, clinical notes, and lab/medical test requests; attach prescriptions; complete consultations linked to appointments and invoices.
+    \item \textbf{Prescription and Pharmacy:} Create prescriptions with dosage, frequency, duration, quantity, and instructions; track pending and partially fulfilled prescriptions; dispense full or partial quantities; prevent dispensing beyond available stock; update inventory and maintain \texttt{DispenseRecord} history; flag \texttt{LOW\_STOCK} and \texttt{OUT\_OF\_STOCK} items.
+    \item \textbf{Billing and Payments:} Generate invoices from consultations and additional services (\texttt{InvoiceItem}); calculate totals, paid amounts, and remaining balances; record full or partial payments; track invoice state (\texttt{UNPAID}, \texttt{PARTIALLY\_PAID}, \texttt{PAID}); reject invalid or over-balance payments.
+    \item \textbf{Dashboard, Reports, and Patient Directory:} Display real-time KPIs (patients today, appointments, waiting queue, revenue), weekly trends chart, recent activity feed, today's schedule, low-stock alerts, and searchable/filterable reports.
+\end{enumerate}
+\newpage
+\subsection{Non-Functional and Technical Constraints}
+\begin{table}[!htbp]
+    \centering
+    \begin{tabularx}{\linewidth}{L{3.8cm} Y}
+        \toprule
+        \textbf{Constraint} & \textbf{Specification in Medicare} \\
+        \midrule
+        Language \& Runtime & Java 21 LTS (compiled with \texttt{maven.compiler.release = 21}) \\
+        GUI Framework       & JavaFX 21.0.6 (\texttt{javafx-controls}, \texttt{javafx-fxml}) with FXML and CSS \\
+        Icon Library        & Ikonli JavaFX 12.4.0 with Fluent UI icon pack \\
+        Build \& Testing    & Apache Maven (via wrapper \texttt{mvnw} / \texttt{mvnw.cmd}) and JUnit 5.12.1 \\
+        Data Persistence    & Local file-based Java object serialization (\texttt{data/*.dat}) with atomic staging \\
+        Security            & SHA-256 password hashing (\texttt{AuthService.hashPassword}) and per-method RBAC checks \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Project technical constraints and technology stack.}
+    \label{tab:tech-constraints}
+\end{table}

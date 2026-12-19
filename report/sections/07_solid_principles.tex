@@ -1,0 +1,56 @@
+% ==============================================================================
+% 07_solid_principles.tex -- SOLID Principles Demonstrated in Code
+% ==============================================================================
+\newpage
+\section{SOLID Principles in Practice}
+
+Rather than merely describing SOLID conceptually, Table~\ref{tab:solid-overview} and the subsections below point to concrete classes in the Medicare codebase.
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \begin{tabularx}{\linewidth}{L{1.6cm} L{4.2cm} Y}
+        \toprule
+        \textbf{Principle} & \textbf{Code Location} & \textbf{Concrete Example} \\
+        \midrule
+        \textbf{SRP} & \texttt{Patient}, \texttt{PatientService}, \texttt{PatientsController}, \nolinkurl{ui/tabs/patients/*} & Validation lives in the model, authorization/duplicates/persistence in the service, UI state in the controller, and each detail tab in its own controller. \\
+        \textbf{OCP} & \texttt{Route}, \texttt{PageController}, \nolinkurl{TabView.onTabLoaded}, \nolinkurl{TableBuilder.scrollable} & New pages/tabs plug into \texttt{ShellController} and \texttt{TabView} without modifying existing routing or tab logic; new \texttt{TableBuilder} options are strictly opt-in. \\
+        \textbf{LSP} & \texttt{Role} subclasses; \texttt{PageController} subclasses; \texttt{StorageHandler} impls & Any \texttt{Role} substitutes cleanly in \texttt{AuthService}/\texttt{Sidebar}; any \texttt{PageController} substitutes in \texttt{ShellController}/\texttt{TabView}; any \texttt{StorageHandler} substitutes in \texttt{DataStore}. \\
+        \textbf{ISP} & \texttt{PatientAwareTab}, \texttt{StorageHandler}, \nolinkurl{FormBuilder.SubmitHandler} & Clients depend on minimal, focused single-purpose interfaces instead of receiving an entire parent controller or bloated service interface. \\
+        \textbf{DIP} & \texttt{DataStore} $\rightarrow$ \texttt{StorageHandler}; controllers $\rightarrow$ \texttt{AppContext} & High-level storage and UI classes depend on abstractions (\texttt{StorageHandler}, \texttt{ObservableService}, \texttt{Supplier<Patient>}) rather than low-level concrete implementations. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Mapping of all five SOLID principles to actual Medicare classes.}
+    \label{tab:solid-overview}
+\end{table}
+
+\subsection{Single Responsibility Principle (SRP)}
+Each layer handles exactly one reason to change. For example, in the Patient Management module:
+\begin{itemize}
+    \item \texttt{Patient} enforces field-level invariants (non-blank name, valid 10--15 digit phone, non-future DOB) (\nolinkurl{Models/Clinical/Patient.java}).
+    \item \texttt{PatientService} handles role based authorization, normalized duplicate detection, and observer notifications (\nolinkurl{Services/PatientService.java}).
+    \item \texttt{PatientsController} manages directory filtering, view switching, and modal triggers with zero business rules (\nolinkurl{ui/pages/PatientsController.java}).
+    \item \texttt{MedicalHistoryTabController}, \texttt{AppointmentsTabController}, and \texttt{InvoicesTabController} each render one specific patient tab (\nolinkurl{ui/tabs/patients/}).
+\end{itemize}
+
+\subsection{Open/Closed Principle (OCP)}
+Adding a new module tab or enhancing reusable widgets requires extension rather than rewriting working code. For instance, \texttt{TabView} (\nolinkurl{ui/components/TabView.java}) was extended with a generic \nolinkurl{onTabLoaded(Consumer<PageController>)} hook, and \texttt{TableBuilder} (\nolinkurl{ui/components/TableBuilder.java}) was extended with opt-in \nolinkurl{.width(...)} and \nolinkurl{.scrollable()} methods --- leaving existing pages (\texttt{Users}, \texttt{Home}, \texttt{Pharmacy}) completely untouched.
+
+\subsection{Liskov Substitution Principle (LSP)}
+Every subclass respects its base type's contract:
+\begin{itemize}
+    \item All five concrete role classes (\texttt{AdministratorRole} through \texttt{AccountantRole}, \nolinkurl{Models/Roles/}) can be used interchangeably anywhere a \texttt{Role} is expected in \texttt{AuthService} or \texttt{Sidebar}.
+    \item Every page and tab controller honors \texttt{PageController}'s contract (\nolinkurl{ui/core/PageController.java}): \nolinkurl{onInit()} performs static UI setup without querying authenticated services, \nolinkurl{onShow()} subscribes and loads data, and \nolinkurl{onHide()} unsubscribes cleanly.
+\end{itemize}
+
+\subsection{Interface Segregation Principle (ISP)}
+Patient detail tabs do not receive a reference to the full \texttt{PatientsController}. Instead, they implement the tiny single-method interface \texttt{PatientAwareTab}:
+
+\begin{lstlisting}[caption={Minimal interface following ISP (\texttt{ui/tabs/patients/PatientAwareTab.java}).}]
+public interface PatientAwareTab {
+    void setPatientSupplier(Supplier<Patient> patientSupplier);
+}
+\end{lstlisting}
+
+\subsection{Dependency Inversion Principle (DIP)}
+\nolinkurl{DataStore<T>} (\nolinkurl{Storage/DataStore.java}) depends on the \texttt{StorageHandler} interface (\nolinkurl{Storage/StorageHandler.java}) rather than directly writing and editting the storage files inside every service; \texttt{BinaryFileHandler} (\nolinkurl{Storage/BinaryFileHandler.java}) is passed through the constructor. Similarly, UI controllers receive services via \texttt{AppContext} (\nolinkurl{ui/core/AppContext.java}) and depend on \nolinkurl{Supplier<Patient>} rather than concrete parent controllers.

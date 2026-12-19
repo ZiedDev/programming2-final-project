@@ -1,0 +1,53 @@
+% ==============================================================================
+% 04_architecture.tex -- Architecture and Package Organization
+% ==============================================================================
+\newpage
+\section{Architecture and Package Organization}
+
+\subsection{Layered Architecture Overview}
+Medicare follows a strict layered architecture separating presentation (JavaFX FXML/\-CSS/\-Controllers), business logic (\texttt{Services}), domain models (\texttt{Models}), and file-based persistence (\texttt{Storage}). Business logic classes never import or depend on any specific JavaFX screen; they expose clean APIs and notify subscribed views through the Observer abstraction (\nolinkurl{ObservableService}).
+
+\subsection{Package Organization}
+Table~\ref{tab:packages} documents the exact repository package structure under \texttt{src/main/java/com/medicare/} and \texttt{src/main/resources/com/medicare/}.
+
+\begin{table}[!htbp]
+    \centering
+    \begin{tabularx}{\linewidth}{L{7cm} Y}
+        \toprule
+        \textbf{Package / Directory} & \textbf{Responsibility} \\
+        \midrule
+        \texttt{com.medicare} & Entry points: \texttt{Launcher} (main method) and \texttt{Main} (JavaFX \texttt{Application}) \\
+        \texttt{com.medicare.Models.Users} & \texttt{User} account entity (UUID, username, SHA-256 hash, active flag, role) \\
+        \texttt{com.medicare.Models.Roles} & \texttt{Role}, \texttt{Action}, \texttt{RoleFactory}, and 5 concrete role classes \\
+        \texttt{com.medicare.Models.Clinical} & \texttt{Patient}, \texttt{MedicalFile}, \texttt{Consultation}, \texttt{VitalSigns}, \texttt{VisitType} \\
+        \texttt{com.medicare.Models.Scheduling} & \texttt{Department}, \texttt{Doctor}, \texttt{WorkingSchedule}, \texttt{Appointment}, \texttt{QueueEntry}, status/priority enums \\
+        \texttt{com.medicare.Models.Pharmacy} & \texttt{Medication}, \texttt{Prescription}, \texttt{DispenseRecord}, \texttt{StockStatus}, \texttt{PrescriptionStatus} \\
+        \texttt{com.medicare.Models.Billing} & \texttt{Invoice}, \texttt{InvoiceItem}, \texttt{Payment}, \texttt{InvoiceState} \\
+        \texttt{com.medicare.Services} & Business logic, RBAC checks, validation, and \texttt{ObservableService} base class \\
+        \texttt{com.medicare.Storage} & \texttt{StorageHandler} interface, \texttt{BinaryFileHandler}, generic \texttt{DataStore<T>} \\
+        \texttt{com.medicare.Exceptions} & Custom unchecked \texttt{DataPersistenceException} \\
+        \texttt{com.medicare.ui.core} & \texttt{AppContext}, \texttt{ComponentLoader}, \texttt{PageController}, \texttt{Route}, \texttt{ShellController} \\
+        \texttt{com.medicare.ui.components} & Reusable \texttt{<fx:root>} widgets: \texttt{Sidebar}, \texttt{TabView}, \texttt{StatCard}, \texttt{ActivityItem}, \texttt{TableBuilder} \\
+        \texttt{com.medicare.ui.components.form} & Fluent modal builder: \texttt{FormBuilder}, \texttt{FormField}, \texttt{FormValues} \\
+        \texttt{com.medicare.ui.pages} & Top-level route controllers (\texttt{Login}, \texttt{Home}, \texttt{Patients}, \texttt{Doctors}, \texttt{Users}, \texttt{Pharmacy}, \texttt{Billing}) \\
+        \texttt{com.medicare.ui.tabs.*} & Sub-tab controllers grouped by module (\texttt{pharmacy}, \texttt{patients}) \\
+        \texttt{com.medicare.ui.theme} & Semantic color tokens (\texttt{Accent}) and icon enum (\texttt{AppIcon}) \\
+        \texttt{resources/.../fxml \& styles} & Declarative FXML views and modular CSS stylesheets (\texttt{main.css}, component/page CSS) \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Source package organization by layer and responsibility.}
+    \label{tab:packages}
+\end{table}
+
+\subsection{Java Module System (\texttt{module-info.java})}
+The project uses Java Platform Module System (JPMS) encapsulation. It explicitly requires \texttt{javafx.controls}, \texttt{javafx.fxml}, and the Ikonli modules, and uses \texttt{opens ... to javafx.fxml} strictly on UI controller packages (\texttt{ui.core}, \texttt{ui.components}, \texttt{ui.pages}, \texttt{ui.tabs.pharmacy}, \texttt{ui.tabs.patients}) so \texttt{FXMLLoader} can inject \texttt{@FXML} fields without exposing internal model or storage packages.
+
+\subsection{Application Shell and Navigation Lifecycle}
+\begin{enumerate}
+    \item \nolinkurl{Main.start(Stage)} (\nolinkurl{Main.java}) loads \nolinkurl{fxml/core/shell.fxml} via \texttt{ComponentLoader} and attaches \nolinkurl{styles/main.css} globally to the primary \texttt{Scene}.
+    \item \nolinkurl{ShellController.initialize()} (\nolinkurl{ui/core/ShellController.java}) constructs a single \texttt{AppContext}, initializes the \texttt{Sidebar}, preloads every \texttt{Route} view once (caching views and controllers in \texttt{EnumMap}s), invokes \nolinkurl{onInit(context)} on each controller, and navigates to \nolinkurl{Route.LOGIN}.
+    \item On every \texttt{navigate(Route)} call, \texttt{ShellController} toggles sidebar visibility (hidden on login), applies user permissions, guards against unauthorized direct route navigation, calls \texttt{onHide()} on the outgoing page, swaps the center \texttt{StackPane}, and calls \texttt{onShow()} on the incoming page.
+\end{enumerate}
+
+\subsection{File-Based Persistence Architecture}
+Each service owns one or more \nolinkurl{DataStore<T extends Serializable>} (\nolinkurl{Storage/DataStore.java}) instances backed by a \texttt{StorageHandler} strategy (defaulting to \texttt{BinaryFileHandler}, \nolinkurl{Storage/BinaryFileHandler.java}). Data files are stored locally under \nolinkurl{data/<name>.dat} (e.g., \nolinkurl{users.dat}, \nolinkurl{patients.dat}, \nolinkurl{doctors.dat}, \nolinkurl{appointments.dat}, \nolinkurl{consultations.dat}, \nolinkurl{medications.dat}, \nolinkurl{prescriptions.dat}, \nolinkurl{dispenseRecords.dat}, \nolinkurl{invoices.dat}, \nolinkurl{payments.dat}). Multi-file updates (such as dispensing medication while recording a \texttt{DispenseRecord} and updating stock) go through \nolinkurl{DataStore.saveAll(...)} so all files succeed or roll back together.

@@ -1,0 +1,38 @@
+% ==============================================================================
+% 13_run_instructions.tex -- Instructions to Run the Application
+% ==============================================================================
+
+\section{Instructions to Run the Application}
+
+\subsection{Prerequisites}
+\begin{itemize}
+    \item \textbf{Java Development Kit (JDK) 21 LTS} (e.g., Eclipse Temurin 21 or Oracle JDK 21). Make sure \texttt{JAVA\_HOME} points to JDK 21 (avoid JDK 25+ if JavaFX 21 runtime warnings/errors occur).
+    \item \textbf{No global Maven installation required:} the repository bundles the Maven Wrapper (\texttt{mvnw.cmd} on Windows, \texttt{./mvnw} on macOS/Linux).
+    \item \textbf{Internet access on first run} so Maven can download JavaFX 21.0.6, Ikonli 12.4.0, and JUnit 5.12.1 dependencies into the local \texttt{.m2} cache.
+\end{itemize}
+
+\subsection{Running terminal commands}
+Run all commands from the \textbf{repository root directory} (the folder containing \texttt{pom.xml} and \texttt{mvnw.cmd}):
+
+\begin{lstlisting}[style=cmdStyle]
+# Windows (PowerShell or Command Prompt)
+.\mvnw.cmd javafx:run
+
+# macOS / Linux
+./mvnw javafx:run
+\end{lstlisting}
+
+To verify compilation cleanly without launching the GUI:
+\begin{lstlisting}[style=cmdStyle]
+.\mvnw.cmd clean compile
+\end{lstlisting}
+
+
+\subsection{Default Login Credentials and Data Storage}
+On first startup (when \texttt{data/users.dat} does not yet exist), \texttt{AuthService} automatically seeds one Administrator account:
+\begin{itemize}
+    \item \textbf{Username:} \texttt{admin}
+    \item \textbf{Password:} \texttt{admin123}
+\end{itemize}
+
+From the \textbf{Users} page, the Administrator can create additional accounts for \textit{Receptionist}, \textit{Doctor}, \textit{Pharmacist}, and \textit{Accountant} roles. All persisted binary data files are written under the ignored \texttt{data/} folder in the project root (\texttt{*.dat}); deleting \texttt{data/} resets the application to a clean initial state.

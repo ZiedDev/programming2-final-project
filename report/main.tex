@@ -1,0 +1,80 @@
+% ==============================================================================
+% main.tex -- Medicare Smart Hospital Management System Final Report
+% Compile locally: pdflatex -interaction=nonstopmode main.tex  (run twice)
+% Works directly on Overleaf by uploading the entire report/ folder.
+% ==============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\input{config/team.tex}
+\input{config/style.tex}
+
+\begin{document}
+
+% ------------------------------ COVER PAGE ------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{0.8cm}
+
+    {\large\textbf{\MakeUppercase{\universityName}}\par}
+    \vspace{0.15cm}
+    {\normalsize \facultyName\par}
+    \vspace{0.15cm}
+    {\normalsize\textbf{\courseName\ -- \semesterName}\par}
+
+    \vspace{1.2cm}
+    \noindent\rule{\linewidth}{0.8pt}
+    \vspace{0.8cm}
+
+    {\Huge\bfseries \projectTitle\par}
+    \vspace{0.35cm}
+    {\Large \projectSubtitle\par}
+
+    \vspace{0.8cm}
+    \noindent\rule{\linewidth}{0.4pt}
+    \vspace{1.2cm}
+
+    {\large\bfseries Team Members\par}
+    \vspace{0.35cm}
+    \begin{tabular}{L{7cm} L{3.2cm} L{3.8cm}}
+        \toprule
+        \textbf{Student Name} & \textbf{Student ID} \\
+        \midrule
+        \memberOne   & \memberOneID   \\
+        \memberTwo   & \memberTwoID   \\
+        \memberThree & \memberThreeID  \\
+        \memberFour  & \memberFourID    \\
+        \bottomrule
+    \end{tabular}
+
+    \vfill
+
+
+
+\end{titlepage}
+
+% --------------------------- FRONT MATTER -------------------------------------
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ----------------------- 13 REQUIRED REPORT SECTIONS --------------------------
+% Order matches Prog-II-Final_Project-Fall2026.pdf, Section 14 (Page 14).
+
+\input{sections/01_overview.tex}
+\input{sections/02_requirements.tex}
+\input{sections/03_uml_diagrams.tex}
+\input{sections/04_architecture.tex}
+\input{sections/05_oop_concepts.tex}
+\input{sections/06_design_patterns.tex}
+\input{sections/07_solid_principles.tex}
+\input{sections/08_exception_handling.tex}
+\input{sections/11_gui_screenshots.tex}
+\input{sections/12_contributions.tex}
+\input{sections/13_run_instructions.tex}
+
+\end{document}

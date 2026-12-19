@@ -1,0 +1,33 @@
+% ==============================================================================
+% 10_challenges.tex -- Challenges Encountered and Solutions
+% ==============================================================================
+
+\section{Challenges and Solutions}
+
+\begin{enumerate}
+    \item \textbf{Multi-File Persistence Consistency:}
+    \textit{Challenge:} Operations like dispensing medication modify multiple files at once (\nolinkurl{medications.dat}, \nolinkurl{prescriptions.dat}, and \nolinkurl{dispenseRecords.dat}). A failure halfway through would leave stock decremented without a matching dispense record.
+    \textit{Solution:} Implemented two-phase staging (\texttt{.tmp} $\rightarrow$ \texttt{.dat}) inside \nolinkurl{BinaryFileHandler.saveAll()} (\nolinkurl{Storage/BinaryFileHandler.java}) paired with automatic in-memory \nolinkurl{reload(...)} rollback in \nolinkurl{DataStore.saveAll()} (\nolinkurl{Storage/DataStore.java}).
+
+    \item \textbf{Passing Context to Lazy-Loaded \texttt{TabView} Tabs:}
+    \textit{Challenge:} Unlike Pharmacy's hospital-wide tabs, Patient detail tabs need the \textit{specific} patient clicked in the directory table, yet \texttt{TabView} lazy-loads each tab FXML only when first opened.
+    \textit{Solution:} Extended \texttt{TabView} (\nolinkurl{ui/components/TabView.java}) with a generic \nolinkurl{onTabLoaded(Consumer<PageController>)} callback and introduced the single-method \texttt{PatientAwareTab} interface (\nolinkurl{ui/tabs/patients/PatientAwareTab.java}) taking a \texttt{Supplier<Patient>} (\texttt{() -> selectedPatient}). Any tab now reads the active patient dynamically without coupling \texttt{TabView} to domain models.
+
+    \item \textbf{Responsive Table Cropping on Non-Fullscreen Windows:}
+    \textit{Challenge:} JavaFX's constrained resize policy (\nolinkurl{CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN}) forced all columns to shrink inside smaller windows, clipping the 4 row action buttons on the Patients table with no horizontal scrollbar.
+    \textit{Solution:} Added opt-in \nolinkurl{.width(minWidth)} and \nolinkurl{.scrollable()} methods to \nolinkurl{TableBuilder<T>} (\nolinkurl{ui/components/TableBuilder.java}). Listening to \nolinkurl{table.widthProperty()} via \nolinkurl{Platform.runLater}, the builder switches to \nolinkurl{UNCONSTRAINED_RESIZE_POLICY} (and restores saved \texttt{prefWidth}s) whenever the table is narrower than its combined column minimums, and switches back to constrained mode on wide/fullscreen windows.
+
+    \item \textbf{Cross-Service RBAC Inside Shared Screens:}
+    \textit{Challenge:} Opening a patient's profile attempts to show appointments, consultations, and invoices. Because only Administrators and Accountants hold \texttt{READ} permission on \nolinkurl{Route.BILLING}, calling \texttt{BillingService} unconditionally threw a \texttt{SecurityException} for Doctors and Receptionists.
+    \textit{Solution:} Guarded both the \texttt{Invoices} tab count badge and \nolinkurl{InvoicesTabController.onShow()} (\nolinkurl{ui/tabs/patients/InvoicesTabController.java}) with \texttt{role.hasPermission(Route.BILLING, Action.READ)}, cleanly displaying a permission notice instead of crashing.
+
+    \item \textbf{Pre-Login Initialization \& Observer Cleanup:}
+    \textit{Challenge:} \texttt{ShellController} (\nolinkurl{ui/core/ShellController.java}) preloads every route before anyone logs in, so calling any authenticated service inside \nolinkurl{onInit()} throws \texttt{IllegalStateException}. Also, passing inline method references (\nolinkurl{this::refresh}) to \nolinkurl{unsubscribe()} fails to match the subscribed instance.
+    \textit{Solution:} Enforced a strict rule across all controllers: static setup only in \nolinkurl{onInit()}, service queries and \nolinkurl{subscribe(refreshObserver)} in \nolinkurl{onShow()}, and \nolinkurl{unsubscribe(refreshObserver)} in \nolinkurl{onHide()} using a stored \texttt{Runnable} field.
+
+    \item \textbf{Phone Format Normalization in Duplicate Detection:}
+    \textit{Challenge:} Formatting differences like \nolinkurl{0101-234-5678} vs.\ \nolinkurl{01012345678} bypassed raw string equality when checking for duplicate patients, while enforcing global uniqueness on full names would wrongly block two distinct people who share a name.
+    \textit{Solution:} Added character/digit-count validation (10--15 digits) in \nolinkurl{Patient.setPhone()} (\nolinkurl{Models/Clinical/Patient.java}) and compared digit-only normalized phone strings alongside case-insensitive names inside \texttt{PatientService} (\nolinkurl{Services/PatientService.java}).
+\end{enumerate}
+
+\pending[Team]{Add any additional technical challenges encountered while completing \texttt{Doctors}, \texttt{Appointments}, \texttt{Queue}, \texttt{Consultations}, \texttt{Billing}, and \texttt{Reports}.}

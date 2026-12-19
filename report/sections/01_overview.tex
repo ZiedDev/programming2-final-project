@@ -1,0 +1,24 @@
+% ==============================================================================
+% 01_overview.tex -- Project Overview, Documentation, and Problem Description
+% ==============================================================================
+
+\section{Project Overview and Problem Description}
+
+\subsection{Problem Description}
+Modern clinics and hospitals coordinate many interconnected daily workflows: registering patients, maintaining medical histories, managing doctors and departments, scheduling appointments without double-booking, triaging waiting-room queues, documenting consultations and prescriptions, tracking medication stock levels, and settling invoices. When these operations are handled through disconnected spreadsheets or paper records, staff frequently encounter duplicate patient entries, scheduling conflicts outside working hours, accidental over-dispensing of out-of-stock medications, inconsistent billing balances, and unauthorized access to sensitive records.
+
+\subsection{Project Overview}
+\textbf{Medicare} is a desktop \textit{Smart Hospital Management System} built in \textbf{Java 21} with a \textbf{JavaFX 21} graphical interface and reliable file-based binary persistence. The system models the end-to-end daily operations of a hospital through role-based access control (RBAC) across five user roles: \textit{Administrator}, \textit{Receptionist}, \textit{Doctor}, \textit{Pharmacist}, and \textit{Accountant}.
+
+Beyond delivering a functional GUI, the architecture emphasizes core software engineering principles required by the course: clean separation of concerns between presentation, business logic, and persistence; application of SOLID principles; use of design patterns;  and maintainable modular packaging.
+
+\subsection{Project Objectives}
+\begin{itemize}
+    \item Provide an intuitive, consistent, role-aware JavaFX desktop interface for hospital staff.
+    \item Enforce strict domain invariants and business rules (e.g., phone/date validation, working-hour constraints, appointment status transitions, stock limits, valid payment amounts).
+    \item Guarantee reliable local persistence using staged file writes and in-memory rollback.
+    \item Demonstrate OOP concepts, SOLID principles, and at least five meaningful design patterns (creational, structural, and behavioral) directly in production code.
+    \item Prevent invalid operations and unexpected failures from crashing the UI or corrupting stored data.
+\end{itemize}
+
+

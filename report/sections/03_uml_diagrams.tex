@@ -1,0 +1,52 @@
+% ==============================================================================
+% 03_uml_diagrams.tex -- UML Diagrams (Required: PDF Section 10)
+% ==============================================================================
+
+\section{UML Diagrams}
+
+Per the project specification (Section~10), the system design is documented using the five required UML diagram categories matching the implemented classes, relationships, workflows, and lifecycles.
+\newpage
+\subsection{Use Case Diagram}
+Illustrates the five primary actors (\textit{Administrator}, \textit{Receptionist}, \textit{Doctor}, \textit{Pharmacist}, \textit{Accountant}) interacting with the core hospital use cases, each including authentication and role-based authorization.
+
+\smartfigure{figures/uml/use_case.png}%
+    {Use Case Diagram showing the five actors and core hospital use cases.}%
+    {fig:uml-use-case}%
+    {Export Use Case diagram to this path.}
+\newpage
+\subsection{Class Diagram}
+Captures representative domain models, RBAC roles, services (\texttt{ObservableService}, \texttt{ProtectedUserService} proxy, \texttt{ReportService} facade), storage abstraction (\texttt{StorageHandler}, \texttt{BinaryFileHandler}, \nolinkurl{DataStore<T>}), and \texttt{PageController}, demonstrating inheritance, interface realization, composition, aggregation, associations with multiplicities, and dependencies.
+
+\smartfigure{figures/uml/class_diagram.png}%
+    {Class Diagram showing core classes, interfaces, relationships, and multiplicities.}%
+    {fig:uml-class}%
+    {Export Class Diagram to this path.}
+\newpage
+\subsection{Sequence Diagrams}
+Two critical operations are modeled: (1)~appointment booking, check-in, and consultation start; and (2)~prescription dispensing with stock validation and atomic staged file persistence/rollback.
+
+\smartfigure{figures/uml/sequence_booking_consultation.png}%
+    {Sequence Diagram: Appointment booking, check-in, and consultation start.}%
+    {fig:uml-seq-consult}%
+    {Export Sequence Diagram 1 to this path.}
+
+\smartfigure{figures/uml/sequence_pharmacy_billing.png}%
+    {Sequence Diagram: Prescription dispensing and atomic persistence rollback.}%
+    {fig:uml-seq-pharmacy-billing}%
+    {Export Sequence Diagram 2 to this path.}
+\newpage
+\subsection{Activity Diagram}
+Models the core clinical workflow from staff login and appointment booking through queue check-in, patient response handling (\texttt{NO\_SHOW}), consultation documentation, and optional prescription creation.
+
+\smartfigure{figures/uml/activity_patient_journey.png}%
+    {Activity Diagram: Appointment booking, check-in, and consultation workflow.}%
+    {fig:uml-activity}%
+    {Export Activity Diagram to this path.}
+\newpage
+\subsection{State Diagram}
+Documents the enforced lifecycle state machine for appointments (\texttt{AppointmentStatus}): \texttt{BOOKED} $\rightarrow$ \texttt{CHECKED\_IN} $\rightarrow$ \texttt{IN\_PROGRESS} $\rightarrow$ \texttt{COMPLETED}, with valid transitions to \texttt{CANCELLED} or \texttt{NO\_SHOW}.
+
+\smartfigure{figures/uml/state_lifecycles.png}%
+    {State Diagram for the \texttt{AppointmentStatus} lifecycle.}%
+    {fig:uml-state}%
+    {Export State Diagram to this path.}

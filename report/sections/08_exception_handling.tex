@@ -1,0 +1,59 @@
+% ==============================================================================
+% 08_exception_handling.tex -- Exception Handling & Advanced Failure Scenarios
+% ==============================================================================
+
+\section{Exception Handling and Failure Scenarios}
+
+Medicare treats validation errors and unexpected infrastructure failures separately, ensuring the application never crashes the JavaFX UI thread or leaves persisted files in a half-written, inconsistent state.
+
+\subsection{Exception Hierarchy and Custom Exception}
+\begin{itemize}
+    \item \textbf{\texttt{DataPersistenceException}} (\nolinkurl{Exceptions/DataPersistenceException.java}): Custom unchecked exception extending \texttt{RuntimeException} (wrapping \texttt{IOException}, \texttt{ClassNotFoundException}, or invalid file format errors). Making it unchecked keeps service method signatures clean while allowing centralized rollback in \texttt{DataStore} and error display at UI boundaries.
+    \item \textbf{\texttt{IllegalArgumentException}}: Thrown for invalid inputs and domain-rule violations (blank names, malformed phone numbers, future DOB, duplicate records, invalid payment amounts).
+    \item \textbf{\texttt{IllegalStateException}}: Thrown for invalid lifecycle states (e.g., logging into an inactive account, changing one's own role, invalid appointment status transition).
+    \item \textbf{\texttt{SecurityException}}: Thrown by \texttt{AuthService.requireAuthorization(Route, Action)} (\nolinkurl{Services/AuthService.java}) whenever a logged-in user attempts an unauthorized operation.
+\end{itemize}
+
+\subsection{Scenario 1 -- Handling Invalid Operations}
+Table~\ref{tab:invalid-scenarios} maps every invalid operation scenario from Section~6 of the project PDF to the exact guard and feedback mechanism in Medicare.
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \begin{tabularx}{\linewidth}{L{3.2cm} Y L{4.1cm}}
+        \toprule
+        \textbf{Invalid Operation} & \textbf{Backend Validation / Guard} & \textbf{User Feedback} \\
+        \midrule
+        Nonexistent patient or inactive doctor & \texttt{AppointmentService} verifies patient/doctor exist and are active before booking. & Throws \texttt{IllegalArgumentException}; shown in form error label. \\
+        Booking outside working hours & \texttt{AppointmentService} checks \texttt{WorkingSchedule} and slot overlaps. & Rejects booking with clear message; slot list excludes invalid times. \\
+        Cancelling a completed appointment & \texttt{AppointmentService.cancelAppointment} enforces valid \texttt{AppointmentStatus} transitions. & Throws \texttt{IllegalStateException}; UI keeps status unchanged. \\
+        Dispensing unavailable medication & \texttt{PharmacyService.dispense} checks \texttt{hasSufficientStock} and rejects quantities exceeding stock. & Error shown inside \texttt{FormBuilder} modal; stock untouched. \\
+        Invalid payment amount & \texttt{BillingService.recordPayment} rejects $\leq 0$ or amounts exceeding remaining balance (using \texttt{EPSILON = 1e-9}). & Clear error displayed; invoice state stays consistent. \\
+        Unauthorized operation & Dual check: UI hides disallowed routes/buttons + \nolinkurl{AuthService.requireAuthorization} throws \nolinkurl{SecurityException}. & Denied message shown (e.g., \nolinkurl{InvoicesTabController}) or blocked at service layer. \\
+        Invalid patient information & \texttt{Patient} setters enforce non-blank name, 10--15 digit phone regex, non-future DOB; \texttt{PatientService} checks normalized duplicates. & Red inline message inside \texttt{FormBuilder}; modal remains open for correction. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Handling of invalid operation scenarios (PDF Section 6, Scenario 1).}
+    \label{tab:invalid-scenarios}
+\end{table}
+
+\subsection{Scenario 2 -- Handling Unexpected Failures and Atomic Rollback}
+When file I/O fails mid-operation (e.g., disk full, permission denied, corrupted file, or partial failure across multiple related files), Medicare guarantees consistency using a \textbf{two-phase atomic staging and rollback mechanism}:
+
+\begin{enumerate}
+    \item \textbf{Temporary File Staging (\nolinkurl{BinaryFileHandler.saveAll}, \nolinkurl{Storage/BinaryFileHandler.java}):} Every file in a batch is first serialized to a sibling \texttt{.tmp} file. Only after \textit{all} temporary files finish writing without error are they moved onto the real \texttt{.dat} targets using \nolinkurl{StandardCopyOption.REPLACE_EXISTING}. If any write fails, all \texttt{.tmp} files are deleted and \nolinkurl{DataPersistenceException} is thrown --- the original \texttt{.dat} files remain untouched.
+    \item \textbf{In-Memory Rollback (\nolinkurl{DataStore.saveAll}, \nolinkurl{Storage/DataStore.java}):} When \nolinkurl{handler.saveAll(batch)} throws \nolinkurl{DataPersistenceException}, \texttt{DataStore} catches it, invokes \nolinkurl{reload(...)} on every list in the batch to restore the exact last-known-good state from disk, and rethrows the exception so the caller (and UI) reports the failure cleanly.
+    \item \textbf{UI Boundary Safety (\nolinkurl{FormBuilder.handleSubmit}, \nolinkurl{ui/components/form/FormBuilder.java}):} Every modal submission runs inside a \texttt{try/catch (Exception e)} block. Any exception keeps the dialog open and renders \nolinkurl{e.getMessage()} in \nolinkurl{.form-error}, preventing crashes on the JavaFX Application Thread.
+\end{enumerate}
+
+\begin{lstlisting}[caption={In-memory rollback inside \texttt{DataStore.saveAll()} (\texttt{Storage/DataStore.java}).}]
+try {
+    handler.saveAll(batch);
+} catch (DataPersistenceException ex) {
+    for (var e : entries.entrySet()) {
+        DataStore<?> store = e.getKey();
+        store.reload(e.getValue()); // restore last committed disk state
+    }
+    throw ex;
+}
+\end{lstlisting}
