@@ -131,6 +131,10 @@ public class FormField {
         return key;
     }
 
+    public Control getControl() {
+        return control;
+    }
+
     // Build control and validate
 
     Node buildNode() {

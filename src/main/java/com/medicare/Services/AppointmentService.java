@@ -34,13 +34,12 @@ public class AppointmentService extends ObservableService {
     // --- Queries ---
 
     public List<Appointment> getAppointments() {
-        // TODO: switch to Route.APPOINTMENTS once appointments.fxml exists
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         return Collections.unmodifiableList(appointments);
     }
 
     public Appointment findById(String id) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         if (id == null || id.isBlank()) {
             return null;
         }
@@ -51,7 +50,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public List<Appointment> getAppointmentsByPatient(String patientId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         if (patientId == null || patientId.isBlank()) {
             return List.of();
         }
@@ -61,7 +60,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public List<Appointment> getAppointmentsByDoctor(String doctorId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         if (doctorId == null || doctorId.isBlank()) {
             return List.of();
         }
@@ -71,7 +70,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public List<Appointment> getAppointmentsByDate(LocalDate date) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         if (date == null) {
             return List.of();
         }
@@ -86,7 +85,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public List<Appointment> getAppointmentsByDoctorAndDateRange(String doctorId, LocalDate startDate, LocalDate endDate) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         if (doctorId == null || doctorId.isBlank() || startDate == null || endDate == null) {
             return List.of();
         }
@@ -101,7 +100,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public List<Appointment> getAppointmentsByStatus(AppointmentStatus status) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         if (status == null) {
             return List.of();
         }
@@ -111,7 +110,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public List<LocalDateTime> getAvailableSlots(String doctorId, LocalDate date) {
-        authService.requireAuthorization(Route.PATIENTS, Action.READ);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.READ);
         Doctor doctor = doctorService.findById(doctorId);
         if (date == null || doctor == null || !doctor.isActive() || doctor.getWorkingSchedule() == null) {
             return List.of();
@@ -154,7 +153,7 @@ public class AppointmentService extends ObservableService {
             String doctorId,
             LocalDateTime dateTime,
             VisitType visitType) {
-        authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.WRITE);
         if (visitType == null) {
             throw new IllegalArgumentException("Visit type cannot be null");
         }
@@ -181,7 +180,7 @@ public class AppointmentService extends ObservableService {
             String departmentName,
             LocalDateTime dateTime,
             VisitType visitType) {
-        authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.WRITE);
         if (visitType == null) {
             throw new IllegalArgumentException("Visit type cannot be null");
         }
@@ -219,7 +218,7 @@ public class AppointmentService extends ObservableService {
             String patientId,
             String doctorId,
             VisitType visitType) {
-        authService.requireAuthorization(Route.PATIENTS, Action.WRITE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.WRITE);
         if (visitType == null) {
             throw new IllegalArgumentException("Visit type cannot be null");
         }
@@ -244,7 +243,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public void rescheduleAppointment(String appointmentId, LocalDateTime newDateTime) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.UPDATE);
         if (newDateTime == null || newDateTime.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Appointment time cannot be in the past");
         }
@@ -271,7 +270,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public void checkIn(String appointmentId, String queueEntryId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.UPDATE);
         Appointment appointment = findById(appointmentId);
         if (appointment == null) {
             throw new IllegalArgumentException("Appointment not found: " + appointmentId);
@@ -289,7 +288,7 @@ public class AppointmentService extends ObservableService {
 
     // For instant appointments: the queue entry is created after the appointment.
     public void linkQueueEntry(String appointmentId, String queueEntryId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.UPDATE);
         if (queueEntryId == null || queueEntryId.isBlank()) {
             throw new IllegalArgumentException("Queue entry ID cannot be blank");
         }
@@ -306,7 +305,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public void markInProgress(String appointmentId, String consultationId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.UPDATE);
         if (consultationId == null || consultationId.isBlank()) {
             throw new IllegalArgumentException("Consultation ID cannot be blank");
         }
@@ -324,7 +323,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public void markCompleted(String appointmentId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.UPDATE);
         Appointment appointment = findById(appointmentId);
         if (appointment == null) {
             throw new IllegalArgumentException("Appointment not found: " + appointmentId);
@@ -338,7 +337,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public void cancelAppointment(String appointmentId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.UPDATE);
         Appointment appointment = findById(appointmentId);
         if (appointment == null) {
             throw new IllegalArgumentException("Appointment not found: " + appointmentId);
@@ -354,7 +353,7 @@ public class AppointmentService extends ObservableService {
     }
 
     public void markNoShow(String appointmentId) {
-        authService.requireAuthorization(Route.PATIENTS, Action.UPDATE);
+        authService.requireAuthorization(Route.APPOINTMENTS, Action.UPDATE);
         Appointment appointment = findById(appointmentId);
         if (appointment == null) {
             throw new IllegalArgumentException("Appointment not found: " + appointmentId);

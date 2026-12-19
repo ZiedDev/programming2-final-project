@@ -9,5 +9,6 @@ public class ReceptionistRole extends Role {
         super("Receptionist");
         grantReadOnly(Route.HOME, Route.LOGIN, Route.DOCTORS);
         grant(Route.PATIENTS, Action.READ, Action.WRITE, Action.UPDATE);
+        grant(Route.APPOINTMENTS, Action.READ, Action.WRITE, Action.UPDATE);
     }
 }

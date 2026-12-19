@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.medicare.ui.components.PickerButton?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="12"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.tabs.appointments.WeeklyScheduleTabController">
+
+    <!-- Department & doctor picker buttons -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <PickerButton fx:id="departmentPicker"/>
+        <PickerButton fx:id="doctorPicker"/>
+    </HBox>
+
+    <!-- Week navigation & status legend -->
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="prevWeekButton" styleClass="week-nav-btn" onAction="#handlePrevWeek"/>
+        <Button text="Today" styleClass="week-nav-btn" onAction="#handleToday"/>
+        <Button fx:id="nextWeekButton" styleClass="week-nav-btn" onAction="#handleNextWeek"/>
+        <Label fx:id="weekRangeLabel" styleClass="week-range-label"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <HBox spacing="14" alignment="CENTER_RIGHT">
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <Region styleClass="legend-dot, legend-dot-booked"/>
+                <Label text="Booked" styleClass="legend-label"/>
+            </HBox>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <Region styleClass="legend-dot, legend-dot-checked-in"/>
+                <Label text="Checked In" styleClass="legend-label"/>
+            </HBox>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <Region styleClass="legend-dot, legend-dot-in-progress"/>
+                <Label text="In Progress" styleClass="legend-label"/>
+            </HBox>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <Region styleClass="legend-dot, legend-dot-completed"/>
+                <Label text="Completed" styleClass="legend-label"/>
+            </HBox>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <Region styleClass="legend-dot, legend-dot-off-duty"/>
+                <Label text="Off Duty" styleClass="legend-label"/>
+            </HBox>
+        </HBox>
+    </HBox>
+
+    <!-- Weekly schedule grid -->
+    <ScrollPane fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
+        <content>
+            <VBox fx:id="scheduleContainer" styleClass="schedule-frame"/>
+        </content>
+    </ScrollPane>
+</VBox>
