@@ -6,7 +6,9 @@ import com.medicare.Models.Roles.Action;
 import com.medicare.Models.Scheduling.Doctor;
 import com.medicare.Models.Scheduling.QueueEntry;
 import com.medicare.Models.Scheduling.QueuePriority;
+import com.medicare.Models.Scheduling.WorkingSchedule;
 import com.medicare.Models.Users.User;
+import com.medicare.ui.components.PickerButton;
 import com.medicare.ui.components.StatCard;
 import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.components.form.FormBuilder;
@@ -20,7 +22,6 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -29,6 +30,7 @@ import javafx.stage.Window;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -44,8 +46,8 @@ public class QueueController extends PageController {
     @FXML private StatCard inConsultationCard;
     @FXML private StatCard avgWaitCard;
     @FXML private TextField searchField;
-    @FXML private ComboBox<String> doctorFilter;
-    @FXML private ComboBox<String> priorityFilter;
+    @FXML private PickerButton<String> doctorFilter;
+    @FXML private PickerButton<String> priorityFilter;
     @FXML private TableView<QueueRow> queueTable;
 
     private List<QueueRow> allRows = List.of();
@@ -62,15 +64,19 @@ public class QueueController extends PageController {
         inConsultationCard.configure("In Consultation", AppIcon.DOCTORS, Accent.TEAL, "0");
         avgWaitCard.configure("Avg. Wait", AppIcon.TIMER, Accent.PURPLE, "0");
 
-        priorityFilter.getItems().setAll(ALL_PRIORITIES);
+        List<String> priorityOptions = new ArrayList<>();
+        priorityOptions.add(ALL_PRIORITIES);
         for (QueuePriority priority : QueuePriority.values()) {
-            priorityFilter.getItems().add(priority.toString());
+            priorityOptions.add(priority.toString());
         }
-        priorityFilter.setValue(ALL_PRIORITIES);
+        priorityFilter.setOptions(priorityOptions, s -> s);
+        priorityFilter.setSelectedValue(ALL_PRIORITIES);
+        priorityFilter.setOnSelect(ignored -> applyFilters());
+
+        doctorFilter.setPlaceholder(ALL_DOCTORS);
+        doctorFilter.setOnSelect(ignored -> applyFilters());
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        doctorFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        priorityFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         Label emptyLabel = new Label("No patients waiting in the queue");
         emptyLabel.getStyleClass().add("muted-text");
@@ -118,7 +124,14 @@ public class QueueController extends PageController {
     @FXML
     private void handleAddWalkIn() {
         List<Patient> patients = context.getPatientService().getActivePatients();
-        List<Doctor> doctors = context.getDoctorService().getActiveDoctors();
+        // Only show doctors whose working schedule covers right now
+        List<Doctor> doctors = context.getDoctorService().getActiveDoctors().stream()
+                .filter(this::isDoctorAvailableNow)
+                .toList();
+        if (doctors.isEmpty()) {
+            showError("No Doctors Available", "No active doctors are currently within their working hours.");
+            return;
+        }
         List<String> patientNames = patients.stream().map(Patient::getName).toList();
         List<String> doctorNames = doctors.stream().map(Doctor::getName).toList();
         List<String> visitTypes = Arrays.stream(VisitType.values()).map(VisitType::toString).toList();
@@ -172,11 +185,12 @@ public class QueueController extends PageController {
         addWalkInButton.setVisible(canWrite);
         addWalkInButton.setManaged(canWrite);
 
-        String previousDoctor = doctorFilter.getValue();
-        doctorFilter.getItems().setAll(ALL_DOCTORS);
-        doctorFilter.getItems().addAll(
-                context.getDoctorService().getActiveDoctors().stream().map(Doctor::getName).toList());
-        doctorFilter.setValue(doctorFilter.getItems().contains(previousDoctor) ? previousDoctor : ALL_DOCTORS);
+        String previousDoctor = doctorFilter.getSelectedValue();
+        List<String> doctorOptions = new ArrayList<>();
+        doctorOptions.add(ALL_DOCTORS);
+        doctorOptions.addAll(context.getDoctorService().getActiveDoctors().stream().map(Doctor::getName).toList());
+        doctorFilter.setOptions(doctorOptions, s -> s);
+        doctorFilter.setSelectedValue(doctorOptions.contains(previousDoctor) ? previousDoctor : ALL_DOCTORS);
 
         refreshTableAndCards();
     }
@@ -207,8 +221,8 @@ public class QueueController extends PageController {
 
     private void applyFilters() {
         String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String doctor = doctorFilter.getValue();
-        String priority = priorityFilter.getValue();
+        String doctor = doctorFilter.getSelectedValue();
+        String priority = priorityFilter.getSelectedValue();
 
         List<QueueRow> matches = allRows.stream()
                 .filter(row -> query.isEmpty()
@@ -220,6 +234,17 @@ public class QueueController extends PageController {
                 .toList();
 
         queueTable.getItems().setAll(matches);
+    }
+
+    private boolean isDoctorAvailableNow(Doctor doctor) {
+        WorkingSchedule schedule = doctor.getWorkingSchedule();
+        if (schedule == null) return false;
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime end = now.plus(schedule.getAppointmentDuration());
+        return schedule.getWorkingDays().contains(now.getDayOfWeek())
+                && !now.isBefore(now.toLocalDate().atTime(schedule.getStartTime()))
+                && !end.isAfter(now.toLocalDate().atTime(schedule.getEndTime()));
     }
 
     private String patientName(String patientId) {

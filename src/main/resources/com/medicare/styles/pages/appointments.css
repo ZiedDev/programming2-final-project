@@ -1,39 +1,4 @@
-/* Picker button + native ContextMenu */
-.picker-button {
-    -fx-background-color: -bg-surface;
-    -fx-text-fill: -text-primary;
-    -fx-border-color: -border-subtle;
-    -fx-border-radius: 7;
-    -fx-background-radius: 7;
-    -fx-padding: 7 12;
-    -fx-cursor: hand;
-}
-.picker-button:hover { -fx-border-color: #CBD5E1; -fx-background-color: #F8FAFC; }
-.picker-button:focused { -fx-border-color: -accent; }
-
-.context-menu {
-    -fx-background-color: -bg-surface;
-    -fx-border-color: -border-subtle;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-padding: 4;
-}
-.menu-item { -fx-background-radius: 6; -fx-padding: 6 12; }
-.menu-item:focused { -fx-background-color: rgba(13, 148, 136, 0.12); }
-.menu-item:focused .label { -fx-text-fill: -accent-hover; }
-
-/* Date picker & clear button */
-.date-picker {
-    -fx-background-color: -bg-surface;
-    -fx-border-color: -border-subtle;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-padding: 1 2;
-}
-.date-picker:focused { -fx-border-color: -accent; }
-.date-picker .text-field { -fx-border-color: transparent; -fx-background-color: transparent; -fx-padding: 5 8; }
-.date-picker .arrow-button { -fx-background-color: transparent; -fx-cursor: hand; }
-
+/* Clear date filter button */
 .clear-filter-btn { -fx-background-color: transparent; -fx-padding: 6; -fx-background-radius: 6; -fx-cursor: hand; }
 .clear-filter-btn:hover { -fx-background-color: -border-subtle; }
 

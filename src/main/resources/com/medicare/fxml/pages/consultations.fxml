@@ -121,6 +121,7 @@
                             <Button fx:id="addPrescriptionButton"
                                     text="Add Prescription"
                                     styleClass="soft-teal-button"
+                                    minWidth="-Infinity"
                                     onAction="#handleAddPrescription"/>
                         </HBox>
                         <TableView fx:id="prescriptionsTable" prefHeight="190"/>

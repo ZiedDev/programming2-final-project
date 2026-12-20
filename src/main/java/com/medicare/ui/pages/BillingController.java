@@ -9,6 +9,7 @@ import com.medicare.Models.Clinical.Patient;
 import com.medicare.Models.Roles.Action;
 import com.medicare.Models.Scheduling.Doctor;
 import com.medicare.Models.Users.User;
+import com.medicare.ui.components.PickerButton;
 import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.components.form.FormBuilder;
 import com.medicare.ui.components.form.FormField;
@@ -20,7 +21,6 @@ import com.medicare.ui.theme.AppIcon;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableView;
@@ -32,6 +32,7 @@ import javafx.stage.Window;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 public class BillingController extends PageController {
@@ -41,7 +42,7 @@ public class BillingController extends PageController {
     // List view controls
     @FXML private VBox invoicesListView;
     @FXML private TextField searchField;
-    @FXML private ComboBox<String> statusFilter;
+    @FXML private PickerButton<String> statusFilter;
     @FXML private TableView<Invoice> invoicesTable;
     @FXML private Label countLabel;
 
@@ -87,14 +88,16 @@ public class BillingController extends PageController {
         cashMethodButton.setToggleGroup(paymentMethodGroup);
         cardMethodButton.setToggleGroup(paymentMethodGroup);
 
-        statusFilter.getItems().setAll(ALL_STATUSES);
+        List<String> statusOptions = new ArrayList<>();
+        statusOptions.add(ALL_STATUSES);
         for (InvoiceState state : InvoiceState.values()) {
-            statusFilter.getItems().add(state.toString());
+            statusOptions.add(state.toString());
         }
-        statusFilter.setValue(ALL_STATUSES);
+        statusFilter.setOptions(statusOptions, s -> s);
+        statusFilter.setSelectedValue(ALL_STATUSES);
+        statusFilter.setOnSelect(ignored -> applyFilters());
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         Label emptyLabel = new Label("No invoices found.");
         emptyLabel.getStyleClass().add("muted-text");
@@ -217,7 +220,7 @@ public class BillingController extends PageController {
 
     private void applyFilters() {
         String searchText = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String selectedStatus = statusFilter.getValue();
+        String selectedStatus = statusFilter.getSelectedValue();
 
         List<Invoice> matches = allInvoices.stream()
                 .filter(invoice -> searchText.isEmpty()

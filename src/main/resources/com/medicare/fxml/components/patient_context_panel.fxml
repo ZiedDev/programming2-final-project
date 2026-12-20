@@ -47,7 +47,7 @@
         <VBox spacing="6" VBox.vgrow="ALWAYS">
             <Label text="Past Visits" styleClass="form-label"/>
             <ScrollPane fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
-                <VBox fx:id="pastVisitsBox" spacing="8"/>
+                <VBox fx:id="pastVisitsBox" spacing="8" styleClass="scroll-content"/>
             </ScrollPane>
         </VBox>
     </VBox>

@@ -97,6 +97,24 @@ public class TabView extends VBox {
         entry.badgeLabel.setManaged(hasCount);
     }
 
+    public void setTabVisible(String tabId, boolean visible) {
+        TabEntry entry = tabs.get(tabId);
+        if (entry == null) return;
+
+        entry.button.setVisible(visible);
+        entry.button.setManaged(visible);
+
+        // If the currently open tab was hidden, switch to the first visible tab
+        if (!visible && entry == activeTab) {
+            for (TabEntry candidate : tabs.values()) {
+                if (candidate.button.isVisible()) {
+                    selectTab(candidate.tabId, true);
+                    break;
+                }
+            }
+        }
+    }
+
     private void selectTab(String tabId, boolean notifyShow) {
         TabEntry nextTab = tabs.get(tabId);
         if (nextTab == null || nextTab == activeTab) return;

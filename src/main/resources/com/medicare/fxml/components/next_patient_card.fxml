@@ -29,13 +29,13 @@
         </HBox>
 
         <VBox spacing="2">
-            <Label fx:id="patientNameLabel" text="No patients waiting" styleClass="next-patient-name"/>
+            <Label fx:id="patientNameLabel" text="No patients waiting" styleClass="next-patient-name" wrapText="true"/>
             <Label fx:id="visitInfoLabel" text="The queue is currently empty." styleClass="muted-text" wrapText="true"/>
         </VBox>
 
         <HBox spacing="10">
-            <Button fx:id="skipButton" text="Skip" styleClass="skip-btn" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-            <Button fx:id="callButton" text="Call" styleClass="primary-button" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="skipButton" text="Skip" styleClass="skip-btn" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="callButton" text="Call" styleClass="primary-button" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
         </HBox>
     </VBox>
 </fx:root>

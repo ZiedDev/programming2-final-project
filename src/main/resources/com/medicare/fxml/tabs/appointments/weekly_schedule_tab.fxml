@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -15,20 +16,18 @@
 
     <!-- Department & doctor picker buttons -->
     <HBox spacing="10" alignment="CENTER_LEFT">
-        <PickerButton fx:id="departmentPicker"/>
-        <PickerButton fx:id="doctorPicker"/>
+        <PickerButton fx:id="departmentPicker" prefWidth="190"/>
+        <PickerButton fx:id="doctorPicker" prefWidth="210"/>
     </HBox>
 
     <!-- Week navigation & status legend -->
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Button fx:id="prevWeekButton" styleClass="week-nav-btn" onAction="#handlePrevWeek"/>
-        <Button text="Today" styleClass="week-nav-btn" onAction="#handleToday"/>
-        <Button fx:id="nextWeekButton" styleClass="week-nav-btn" onAction="#handleNextWeek"/>
-        <Label fx:id="weekRangeLabel" styleClass="week-range-label"/>
+        <Button fx:id="prevWeekButton" styleClass="week-nav-btn" minWidth="-Infinity" onAction="#handlePrevWeek"/>
+        <Button text="Today" styleClass="week-nav-btn" minWidth="-Infinity" onAction="#handleToday"/>
+        <Button fx:id="nextWeekButton" styleClass="week-nav-btn" minWidth="-Infinity" onAction="#handleNextWeek"/>
+        <Label fx:id="weekRangeLabel" styleClass="week-range-label" minWidth="-Infinity"/>
 
-        <Region HBox.hgrow="ALWAYS"/>
-
-        <HBox spacing="14" alignment="CENTER_RIGHT">
+        <FlowPane hgap="12" vgap="4" alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
             <HBox spacing="6" alignment="CENTER_LEFT">
                 <Region styleClass="legend-dot, legend-dot-booked"/>
                 <Label text="Booked" styleClass="legend-label"/>
@@ -49,7 +48,7 @@
                 <Region styleClass="legend-dot, legend-dot-off-duty"/>
                 <Label text="Off Duty" styleClass="legend-label"/>
             </HBox>
-        </HBox>
+        </FlowPane>
     </HBox>
 
     <!-- Weekly schedule grid -->

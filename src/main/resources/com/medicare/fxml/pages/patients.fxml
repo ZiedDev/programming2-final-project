@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.medicare.ui.components.PickerButton?>
 <?import com.medicare.ui.components.TabView?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -17,15 +16,15 @@
 
     <!-- View 1: Patient Directory -->
     <VBox fx:id="directoryView" styleClass="card" spacing="16">
-        <HBox alignment="CENTER_LEFT" styleClass="page-header">
-            <VBox spacing="2">
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-header">
+            <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
                 <Label text="Patients" styleClass="page-title"/>
-                <Label text="Patient directory, medical files, and visit history" styleClass="muted-text"/>
+                <Label text="Patient directory, medical files, and visit history" styleClass="muted-text" wrapText="true"/>
             </VBox>
-            <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="addPatientButton"
                     text="Add Patient"
                     styleClass="primary-button"
+                    minWidth="-Infinity"
                     onAction="#handleAddPatient"/>
         </HBox>
 
@@ -33,7 +32,7 @@
             <TextField fx:id="searchField"
                        promptText="Search by name, ID, or phone..."
                        HBox.hgrow="ALWAYS"/>
-            <ComboBox fx:id="statusFilter" prefWidth="140"/>
+            <PickerButton fx:id="statusFilter" prefWidth="140"/>
         </HBox>
 
         <TableView fx:id="patientsTable" VBox.vgrow="ALWAYS"/>
@@ -48,24 +47,26 @@
         <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-header">
             <Button text="← Back"
                     styleClass="secondary-button"
+                    minWidth="-Infinity"
                     onAction="#handleBackToDirectory"/>
-            <VBox spacing="4">
+            <VBox spacing="4" HBox.hgrow="ALWAYS" minWidth="0">
                 <HBox alignment="CENTER_LEFT" spacing="10">
-                    <Label fx:id="detailNameLabel" styleClass="page-title"/>
-                    <Label fx:id="detailStatusBadge" styleClass="status-badge"/>
+                    <Label fx:id="detailNameLabel" styleClass="page-title" wrapText="true"/>
+                    <Label fx:id="detailStatusBadge" styleClass="status-badge" minWidth="-Infinity"/>
                 </HBox>
-                <Label fx:id="detailMetaPrimary" styleClass="muted-text"/>
+                <Label fx:id="detailMetaPrimary" styleClass="muted-text" wrapText="true"/>
                 <Label fx:id="detailMetaSecondary" styleClass="muted-text" wrapText="true"/>
             </VBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <HBox spacing="8" alignment="CENTER_RIGHT">
+            <HBox spacing="8" alignment="CENTER_RIGHT" minWidth="-Infinity">
                 <Button fx:id="detailEditButton"
                         text="Edit"
                         styleClass="secondary-button"
+                        minWidth="-Infinity"
                         onAction="#handleDetailEdit"/>
                 <Button fx:id="detailMedicalFileButton"
                         text="Medical File"
                         styleClass="primary-button"
+                        minWidth="-Infinity"
                         onAction="#handleDetailMedicalFile"/>
             </HBox>
         </HBox>

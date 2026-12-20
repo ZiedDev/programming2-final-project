@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -28,9 +29,11 @@
     </Region>
 
     <!-- Navigation Buttons (populated dynamically from Route) -->
-    <VBox fx:id="navContainer" spacing="4"/>
-
-    <Region VBox.vgrow="ALWAYS"/>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll" VBox.vgrow="ALWAYS">
+        <content>
+            <VBox fx:id="navContainer" spacing="3"/>
+        </content>
+    </ScrollPane>
 
     <Region styleClass="sidebar-divider">
         <VBox.margin>
@@ -39,10 +42,10 @@
     </Region>
 
     <HBox styleClass="user-footer" spacing="10" alignment="CENTER_LEFT">
-        <VBox spacing="2" HBox.hgrow="ALWAYS">
+        <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
             <Label fx:id="userNameLabel" text="Admin User" styleClass="user-name"/>
             <Label fx:id="userRoleLabel" text="Administrator" styleClass="user-role"/>
         </VBox>
-        <Button text="Sign Out" onAction="#handleSignOut" styleClass="btn-logout"/>
+        <Button text="Sign Out" onAction="#handleSignOut" styleClass="btn-logout" minWidth="-Infinity"/>
     </HBox>
 </fx:root>

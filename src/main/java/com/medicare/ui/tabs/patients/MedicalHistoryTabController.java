@@ -3,10 +3,13 @@ package com.medicare.ui.tabs.patients;
 import com.medicare.Models.Clinical.Consultation;
 import com.medicare.Models.Clinical.MedicalFile;
 import com.medicare.Models.Clinical.Patient;
+import com.medicare.Models.Roles.Action;
 import com.medicare.Models.Scheduling.Doctor;
+import com.medicare.Models.Users.User;
 import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.PageController;
+import com.medicare.ui.core.Route;
 import com.medicare.ui.theme.Accent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -73,8 +76,17 @@ public class MedicalHistoryTabController extends PageController implements Patie
         if (doctorId == null || doctorId.isBlank()) {
             return "—";
         }
+        // Roles like Pharmacist cannot read the doctors directory
+        if (!hasPermission(Route.DOCTORS, Action.READ)) {
+            return "Doctor";
+        }
         Doctor doctor = context.getDoctorService().findById(doctorId);
-        return doctor != null ? doctor.getName() : doctorId;
+        return doctor != null ? doctor.getName() : "Doctor";
+    }
+
+    private boolean hasPermission(Route route, Action action) {
+        User current = context.getAuthService().getCurrentUser();
+        return current != null && current.getRole().hasPermission(route, action);
     }
 
     private static String formatList(List<String> items, String emptyText) {

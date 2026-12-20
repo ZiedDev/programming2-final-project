@@ -28,14 +28,24 @@
     -fx-max-height: 1;
 }
 
+.nav-section-label {
+    -fx-text-fill: #64748B;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 12 2 12;
+}
+
 .nav-btn {
     -fx-background-color: transparent;
     -fx-text-fill: -text-on-dark-muted;
     -fx-font-size: 13px;
     -fx-font-weight: 600;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 9 12;
+    -fx-padding: 7 12;
     -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 8;
     -fx-cursor: hand;
     -fx-max-width: Infinity;
 }
@@ -47,8 +57,9 @@
 
 .nav-btn-active,
 .nav-btn-active:hover {
-    -fx-background-color: -accent;
+    -fx-background-color: rgba(13, 148, 136, 0.20);
     -fx-text-fill: -text-on-dark;
+    -fx-border-color: transparent transparent transparent -accent;
 }
 
 .user-footer {

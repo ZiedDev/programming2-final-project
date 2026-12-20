@@ -49,9 +49,9 @@ public class HomeController extends PageController {
 
         // One-time setup: card structure and table columns
         patientsCard.configure("Patients Today", AppIcon.PATIENTS, Accent.BLUE, "0");
-        appointmentsCard.configure("Appointments", AppIcon.DOCTORS, Accent.TEAL, "0");
-        queueCard.configure("Waiting Queue", AppIcon.HOME, Accent.AMBER, "0");
-        revenueCard.configure("Revenue Today", AppIcon.EDIT, Accent.PURPLE, "0");
+        appointmentsCard.configure("Appointments", AppIcon.APPOINTMENTS, Accent.TEAL, "0");
+        queueCard.configure("Waiting Queue", AppIcon.QUEUE, Accent.AMBER, "0");
+        revenueCard.configure("Revenue Today", AppIcon.BILLING, Accent.PURPLE, "0");
 
         // Defer layout switch so it runs on a fresh pass (avoids mid-layout overlap)
         statsGrid.widthProperty().addListener((obs, oldW, newW) ->
@@ -134,7 +134,7 @@ public class HomeController extends PageController {
         List<ActivityEvent> recent = context.getReportService().getRecentActivity(6);
         if (recent.isEmpty()) {
             Label empty = new Label("No recent activity yet");
-            empty.getStyleClass().add("text-muted");
+            empty.getStyleClass().add("muted-text");
             activityList.getChildren().setAll(empty);
             return;
         }

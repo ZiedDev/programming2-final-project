@@ -27,12 +27,12 @@ public class HistoryTabController extends PageController {
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
-        // Show pharmacistId directly since pharmacists may lack USERS read permission
+        // Show shortened IDs so UUIDs don't clip with ellipses while keeping full IDs searchable
         TableBuilder.create(historyTable)
-                .column("Medication", this::medicationName).width(150)
-                .column("Prescription ID", DispenseRecord::getPrescriptionId).width(180)
+                .column("Medication", this::medicationName).width(155)
+                .column("Prescription ID", record -> shortId(record.getPrescriptionId())).width(125)
                 .column("Quantity", record -> String.valueOf(record.getQuantityDispensed())).width(85)
-                .column("Pharmacist ID", DispenseRecord::getPharmacistId).width(180)
+                .column("Pharmacist ID", record -> shortId(record.getPharmacistId())).width(125)
                 .column("Dispensed At", record -> record.getDispensedAt().format(DATE_TIME_FORMAT)).width(145)
                 .scrollable();
     }
@@ -62,5 +62,10 @@ public class HistoryTabController extends PageController {
         // Fall back to ID if the medication record is missing
         Medication medication = context.getPharmacyService().findMedicationById(record.getMedicationId());
         return medication != null ? medication.getName() : record.getMedicationId();
+    }
+
+    private static String shortId(String id) {
+        if (id == null || id.isBlank()) return "—";
+        return "#" + id.substring(0, Math.min(8, id.length())).toUpperCase();
     }
 }

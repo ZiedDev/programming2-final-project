@@ -12,7 +12,6 @@ import com.medicare.ui.theme.Accent;
 import com.medicare.ui.theme.AppIcon;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
@@ -37,7 +36,7 @@ public class AllAppointmentsTabController extends PageController {
     @FXML private Button clearDateButton;
     @FXML private PickerButton<String> departmentPicker;
     @FXML private PickerButton<Doctor> doctorPicker;
-    @FXML private ComboBox<String> statusFilter;
+    @FXML private PickerButton<String> statusFilter;
     @FXML private TableView<Appointment> appointmentsTable;
     @FXML private Label countLabel;
 
@@ -50,11 +49,14 @@ public class AllAppointmentsTabController extends PageController {
         super.onInit(context);
         clearDateButton.setGraphic(AppIcon.DISMISS.size(14).color(Color.web("#64748B")));
 
-        statusFilter.getItems().setAll(ALL_STATUSES);
+        List<String> statusOptions = new ArrayList<>();
+        statusOptions.add(ALL_STATUSES);
         for (AppointmentStatus status : AppointmentStatus.values()) {
-            statusFilter.getItems().add(status.toString());
+            statusOptions.add(status.toString());
         }
-        statusFilter.setValue(ALL_STATUSES);
+        statusFilter.setOptions(statusOptions, s -> s);
+        statusFilter.setSelectedValue(ALL_STATUSES);
+        statusFilter.setOnSelect(ignored -> applyFilters());
 
         departmentPicker.setPlaceholder(ALL_DEPARTMENTS);
         departmentPicker.setOnSelect(dept -> {
@@ -70,7 +72,6 @@ public class AllAppointmentsTabController extends PageController {
         });
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
         dateFilter.valueProperty().addListener((obs, oldVal, newVal) -> {
             boolean hasDate = newVal != null;
             clearDateButton.setVisible(hasDate);
@@ -144,7 +145,7 @@ public class AllAppointmentsTabController extends PageController {
     private void applyFilters() {
         String search = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
         LocalDate date = dateFilter.getValue();
-        String status = statusFilter.getValue();
+        String status = statusFilter.getSelectedValue();
 
         List<Appointment> matches = allAppointments.stream()
                 .filter(a -> date == null || (a.getDateTime() != null && a.getDateTime().toLocalDate().equals(date)))

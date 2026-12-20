@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.ComboBox?>
+<?import com.medicare.ui.components.PickerButton?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
@@ -16,8 +16,8 @@
         <TextField fx:id="searchField"
                    promptText="Search by name, category, or ID..."
                    HBox.hgrow="ALWAYS"/>
-        <ComboBox fx:id="categoryFilter" promptText="All Categories" prefWidth="170"/>
-        <ComboBox fx:id="statusFilter" promptText="All Status" prefWidth="140"/>
+        <PickerButton fx:id="categoryFilter" prefWidth="170"/>
+        <PickerButton fx:id="statusFilter" prefWidth="140"/>
     </HBox>
 
     <!-- Medications table -->

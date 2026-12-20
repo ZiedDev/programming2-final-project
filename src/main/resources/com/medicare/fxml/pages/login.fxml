@@ -4,12 +4,40 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="-Infinity" maxWidth="340.0" spacing="12.0" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.medicare.ui.pages.LoginController">
-    <Label alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="page-title" text="Sign In"/>
-    <TextField fx:id="usernameField" promptText="Username"/>
-    <PasswordField fx:id="passwordField" promptText="Password"/>
-    <Label fx:id="errorLabel" style="-fx-text-fill: -danger;"/>
-    <Button defaultButton="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="primary-button" text="Log in"/>
+<VBox maxHeight="-Infinity"
+      maxWidth="390.0"
+      prefWidth="390.0"
+      spacing="18.0"
+      styleClass="login-card"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medicare.ui.pages.LoginController">
+
+    <VBox alignment="CENTER" spacing="6">
+        <StackPane fx:id="brandIconBox" styleClass="login-icon-circle"/>
+        <Label text="Medicare" styleClass="login-brand-title"/>
+        <Label text="Sign in to manage hospital operations" styleClass="muted-text"/>
+    </VBox>
+
+    <VBox spacing="12">
+        <VBox spacing="5">
+            <Label text="Username" styleClass="form-label"/>
+            <TextField fx:id="usernameField" promptText="Enter your username"/>
+        </VBox>
+        <VBox spacing="5">
+            <Label text="Password" styleClass="form-label"/>
+            <PasswordField fx:id="passwordField" promptText="Enter your password"/>
+        </VBox>
+    </VBox>
+
+    <Label fx:id="errorLabel" styleClass="login-error-box" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
+
+    <Button defaultButton="true"
+            maxWidth="Infinity"
+            onAction="#handleLogin"
+            styleClass="primary-button"
+            text="Sign In"/>
 </VBox>

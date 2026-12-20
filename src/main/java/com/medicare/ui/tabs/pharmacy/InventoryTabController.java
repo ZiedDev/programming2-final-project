@@ -2,18 +2,22 @@ package com.medicare.ui.tabs.pharmacy;
 
 import com.medicare.Models.Pharmacy.Medication;
 import com.medicare.Models.Pharmacy.StockStatus;
+import com.medicare.Models.Roles.Action;
+import com.medicare.Models.Users.User;
+import com.medicare.ui.components.PickerButton;
 import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.components.form.FormBuilder;
 import com.medicare.ui.components.form.FormField;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.PageController;
+import com.medicare.ui.core.Route;
 import com.medicare.ui.theme.Accent;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class InventoryTabController extends PageController {
@@ -21,8 +25,8 @@ public class InventoryTabController extends PageController {
     private static final String ALL_STATUS = "All";
 
     @FXML private TextField searchField;
-    @FXML private ComboBox<String> categoryFilter;
-    @FXML private ComboBox<String> statusFilter;
+    @FXML private PickerButton<String> categoryFilter;
+    @FXML private PickerButton<String> statusFilter;
     @FXML private TableView<Medication> medicineTable;
 
     private List<Medication> allMedications = List.of();
@@ -33,15 +37,19 @@ public class InventoryTabController extends PageController {
         super.onInit(context);
 
         // One-time setup: filters and table columns
-        statusFilter.getItems().setAll(ALL_STATUS);
+        List<String> statusOptions = new ArrayList<>();
+        statusOptions.add(ALL_STATUS);
         for (StockStatus status : StockStatus.values()) {
-            statusFilter.getItems().add(status.toString());
+            statusOptions.add(status.toString());
         }
-        statusFilter.setValue(ALL_STATUS);
+        statusFilter.setOptions(statusOptions, s -> s);
+        statusFilter.setSelectedValue(ALL_STATUS);
+        statusFilter.setOnSelect(ignored -> applyFilters());
+
+        categoryFilter.setPlaceholder(ALL_CATEGORIES);
+        categoryFilter.setOnSelect(ignored -> applyFilters());
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        categoryFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         TableBuilder.create(medicineTable)
                 .column("Medication", Medication::getName).width(160)
@@ -53,9 +61,12 @@ public class InventoryTabController extends PageController {
                         medication -> medication.getStockStatus().toString(),
                         medication -> statusAccent(medication.getStockStatus())).width(105)
                 .actions("Actions", List.of(
-                        TableBuilder.button("Edit", Accent.BLUE, this::openEditDialog),
-                        TableBuilder.button("Restock", Accent.AMBER, this::openRestockDialog),
-                        TableBuilder.button("Remove", Accent.RED, this::openRemoveDialog)))
+                        TableBuilder.<Medication>button("Edit", Accent.BLUE, this::openEditDialog)
+                                .showIf(m -> hasPermission(Route.PHARMACY, Action.UPDATE)),
+                        TableBuilder.<Medication>button("Restock", Accent.AMBER, this::openRestockDialog)
+                                .showIf(m -> hasPermission(Route.PHARMACY, Action.UPDATE)),
+                        TableBuilder.<Medication>button("Remove", Accent.RED, this::openRemoveDialog)
+                                .showIf(m -> hasPermission(Route.PHARMACY, Action.DELETE))))
                 .width(230)
                 .scrollable();
     }
@@ -93,7 +104,7 @@ public class InventoryTabController extends PageController {
                 .submitText("Add Stock")
                 .onSubmit(values -> {
                     context.getPharmacyService().addStock(medication.getMedicationID(), values.getInt("quantity"));
-                    medicineTable.refresh();
+                    refreshMedications();
                 })
                 .show(window());
     }
@@ -115,24 +126,25 @@ public class InventoryTabController extends PageController {
         allMedications = context.getPharmacyService().getActiveMedications();
 
         // Refresh categories and keep the previous selection when possible
-        String previousCategory = categoryFilter.getValue();
-        List<String> categories = allMedications.stream()
+        String previousCategory = categoryFilter.getSelectedValue();
+        List<String> categoryOptions = new ArrayList<>();
+        categoryOptions.add(ALL_CATEGORIES);
+        categoryOptions.addAll(allMedications.stream()
                 .map(Medication::getCategory)
                 .filter(category -> category != null && !category.isBlank())
                 .distinct()
                 .sorted()
-                .toList();
-        categoryFilter.getItems().setAll(ALL_CATEGORIES);
-        categoryFilter.getItems().addAll(categories);
-        categoryFilter.setValue(categoryFilter.getItems().contains(previousCategory) ? previousCategory : ALL_CATEGORIES);
+                .toList());
+        categoryFilter.setOptions(categoryOptions, s -> s);
+        categoryFilter.setSelectedValue(categoryOptions.contains(previousCategory) ? previousCategory : ALL_CATEGORIES);
 
         applyFilters();
     }
 
     private void applyFilters() {
         String searchText = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String selectedCategory = categoryFilter.getValue();
-        String selectedStatus = statusFilter.getValue();
+        String selectedCategory = categoryFilter.getSelectedValue();
+        String selectedStatus = statusFilter.getSelectedValue();
 
         List<Medication> matches = allMedications.stream()
                 .filter(medication -> searchText.isEmpty()
@@ -157,6 +169,11 @@ public class InventoryTabController extends PageController {
             case LOW_STOCK -> Accent.AMBER;
             case OUT_OF_STOCK -> Accent.RED;
         };
+    }
+
+    private boolean hasPermission(Route route, Action action) {
+        User current = context.getAuthService().getCurrentUser();
+        return current != null && current.getRole().hasPermission(route, action);
     }
 
     private Window window() {

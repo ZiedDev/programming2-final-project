@@ -8,12 +8,12 @@ import com.medicare.Models.Scheduling.AppointmentStatus;
 import com.medicare.Models.Scheduling.Doctor;
 import com.medicare.Models.Scheduling.QueuePriority;
 import com.medicare.Models.Users.User;
+import com.medicare.ui.components.PickerButton;
 import com.medicare.ui.components.form.FormBuilder;
 import com.medicare.ui.components.form.FormField;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.Route;
 import com.medicare.ui.theme.Accent;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.stage.Window;
 
@@ -108,15 +108,15 @@ public final class AppointmentDialogs {
                     context.getAppointmentService().bookAppointment(patient.getID(), doctor.getID(), dateTime, visitType);
                 });
 
-        ComboBox<String> doctorBox = combo(doctorField);
+        PickerButton<String> doctorPicker = picker(doctorField);
         wireSlotPicker(context,
                 () -> {
-                    int idx = doctorLabels.indexOf(doctorBox.getValue());
+                    int idx = doctorLabels.indexOf(doctorPicker.getSelectedValue());
                     return idx >= 0 ? doctors.get(idx).getID() : null;
                 },
-                doctorBox,
+                doctorPicker,
                 (DatePicker) dateField.getControl(),
-                combo(slotField));
+                picker(slotField));
         form.show(owner);
     }
 
@@ -143,7 +143,7 @@ public final class AppointmentDialogs {
                     context.getAppointmentService().rescheduleAppointment(appointment.getID(), next);
                 });
 
-        wireSlotPicker(context, appointment::getDoctorID, null, (DatePicker) dateField.getControl(), combo(slotField));
+        wireSlotPicker(context, appointment::getDoctorID, null, (DatePicker) dateField.getControl(), picker(slotField));
         form.show(owner);
     }
 
@@ -185,16 +185,16 @@ public final class AppointmentDialogs {
     // --- Helpers ---
 
     @SuppressWarnings("unchecked")
-    private static ComboBox<String> combo(FormField field) {
-        return (ComboBox<String>) field.getControl();
+    private static PickerButton<String> picker(FormField field) {
+        return (PickerButton<String>) field.getControl();
     }
 
     private static void wireSlotPicker(
             AppContext context,
             Supplier<String> doctorIdSupplier,
-            ComboBox<String> doctorBox,
+            PickerButton<String> doctorPicker,
             DatePicker datePicker,
-            ComboBox<String> slotBox) {
+            PickerButton<String> slotPicker) {
         Runnable refresh = () -> {
             String doctorId = doctorIdSupplier.get();
             LocalDate date = datePicker.getValue();
@@ -203,11 +203,11 @@ public final class AppointmentDialogs {
                     : context.getAppointmentService().getAvailableSlots(doctorId, date).stream()
                             .map(dt -> dt.toLocalTime().format(TIME_FORMAT))
                             .toList();
-            slotBox.getItems().setAll(slots);
-            slotBox.setValue(slots.isEmpty() ? null : slots.get(0));
+            slotPicker.setOptions(slots, s -> s == null ? "" : s);
+            slotPicker.setSelectedValue(slots.isEmpty() ? null : slots.get(0));
         };
-        if (doctorBox != null) {
-            doctorBox.valueProperty().addListener((obs, oldVal, newVal) -> refresh.run());
+        if (doctorPicker != null) {
+            doctorPicker.setOnSelect(ignored -> refresh.run());
         }
         datePicker.valueProperty().addListener((obs, oldVal, newVal) -> refresh.run());
         refresh.run();

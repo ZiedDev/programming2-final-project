@@ -1,25 +1,30 @@
 package com.medicare.ui.pages;
 
 import com.medicare.Models.Pharmacy.Medication;
-import com.medicare.Models.Pharmacy.Prescription;
+import com.medicare.Models.Roles.Action;
+import com.medicare.Models.Users.User;
 import com.medicare.ui.components.TabView;
 import com.medicare.ui.components.form.FormBuilder;
 import com.medicare.ui.components.form.FormField;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.PageController;
+import com.medicare.ui.core.Route;
 import com.medicare.ui.theme.AppIcon;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.stage.Window;
 
-import java.util.List;
-
 public class PharmacyController extends PageController {
+    private static final String TAB_INVENTORY = "inventory";
+    private static final String TAB_PRESCRIPTIONS = "prescriptions";
+    private static final String TAB_HISTORY = "history";
+
     @FXML private Button addMedicineButton;
-    // TEMPORARY: Remove once prescriptions are created from Consultations
-    @FXML private Button addPrescriptionButton;
     @FXML private TabView tabs;
+
+    private String activeTabId = TAB_INVENTORY;
+    private final Runnable refreshObserver = this::handlePharmacyChanged;
 
     // Lifecycle
     @Override
@@ -27,20 +32,28 @@ public class PharmacyController extends PageController {
         super.onInit(context);
 
         addMedicineButton.setGraphic(AppIcon.ADD.size(16).color(Color.WHITE));
-        // TEMPORARY: Remove with addPrescriptionButton
-        addPrescriptionButton.setGraphic(AppIcon.ADD.size(16).color(Color.WHITE));
 
-        tabs.addTab("inventory", "Inventory", "fxml/tabs/pharmacy/inventory_tab.fxml")
-                .addTab("prescriptions", "Prescriptions", "fxml/tabs/pharmacy/prescriptions_tab.fxml")
-                .addTab("history", "Dispense History", "fxml/tabs/pharmacy/history_tab.fxml")
+        tabs.addTab(TAB_INVENTORY, "Inventory", "fxml/tabs/pharmacy/inventory_tab.fxml")
+                .addTab(TAB_PRESCRIPTIONS, "Prescriptions", "fxml/tabs/pharmacy/prescriptions_tab.fxml")
+                .addTab(TAB_HISTORY, "Dispense History", "fxml/tabs/pharmacy/history_tab.fxml")
                 .onTabChanged(this::handleTabChanged)
                 .init(context);
     }
 
     @Override
     public void onShow() {
+        context.getPharmacyService().subscribe(refreshObserver);
+        // Hide Prescriptions tab from read-only roles like Accountant
+        boolean canManagePharmacy = hasPermission(Route.PHARMACY, Action.WRITE);
+        tabs.setTabVisible(TAB_PRESCRIPTIONS, canManagePharmacy);
+        updateAddButton();
         refreshPendingBadge();
         tabs.refreshActive();
+    }
+
+    @Override
+    public void onHide() {
+        context.getPharmacyService().unsubscribe(refreshObserver);
     }
 
     // Dialog actions
@@ -68,72 +81,36 @@ public class PharmacyController extends PageController {
                 .show(window());
     }
 
-    // TEMPORARY: Remove once prescriptions are created from Consultations
-    @FXML
-    private void handleAddPrescription() {
-        List<Medication> activeMedications = context.getPharmacyService().getActiveMedications();
-        List<String> medicationNames = activeMedications.stream()
-                .map(Medication::getName)
-                .toList();
-
-        FormBuilder.create("Add Prescription")
-                .add(FormField.text("consultationId", "Consultation ID").placeholder("Enter consultation ID").required())
-                .add(FormField.choice("medication", "Medication", medicationNames)
-                        .value(medicationNames.isEmpty() ? null : medicationNames.get(0))
-                        .required())
-                .add(FormField.text("dosage", "Dosage").placeholder("e.g. 500mg").required())
-                .add(FormField.text("frequency", "Frequency").placeholder("e.g. Twice daily").required())
-                .add(FormField.text("duration", "Duration").placeholder("e.g. 7 days").required())
-                .add(FormField.number("quantity", "Quantity").placeholder("Enter quantity").required())
-                .add(FormField.textarea("instructions", "Instructions").placeholder("Optional notes"))
-                .submitText("Create Prescription")
-                .onSubmit(values -> {
-                    String selectedName = values.getString("medication");
-                    Medication selectedMedication = activeMedications.stream()
-                            .filter(medication -> medication.getName().equals(selectedName))
-                            .findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException("Medication not found: " + selectedName));
-
-                    Prescription prescription = new Prescription(
-                            values.getString("consultationId"),
-                            selectedMedication.getMedicationID(),
-                            values.getString("dosage"),
-                            values.getString("frequency"),
-                            values.getString("duration"),
-                            values.getString("instructions"),
-                            values.getInt("quantity")
-                    );
-                    context.getConsultationService().addPrescription(prescription);
-                    refreshPendingBadge();
-                    tabs.refreshActive();
-                })
-                .show(window());
-    }
-
     // Helpers
     private void handleTabChanged(String tabId) {
-        // Show the matching Add button in the header for the active tab
-        boolean showAddMedicine = "inventory".equals(tabId);
-        addMedicineButton.setVisible(showAddMedicine);
-        addMedicineButton.setManaged(showAddMedicine);
+        activeTabId = tabId;
+        updateAddButton();
+        refreshPendingBadge();
+    }
 
-        // TEMPORARY: Remove with addPrescriptionButton
-        boolean showAddPrescription = "prescriptions".equals(tabId);
-        addPrescriptionButton.setVisible(showAddPrescription);
-        addPrescriptionButton.setManaged(showAddPrescription);
+    private void updateAddButton() {
+        boolean show = TAB_INVENTORY.equals(activeTabId) && hasPermission(Route.PHARMACY, Action.WRITE);
+        addMedicineButton.setVisible(show);
+        addMedicineButton.setManaged(show);
+    }
 
+    private void handlePharmacyChanged() {
         refreshPendingBadge();
     }
 
     private void refreshPendingBadge() {
-        // Skip during startup preload before login
-        if (context.getAuthService().getCurrentUser() == null) return;
-
-        // Count prescriptions that still need action (PENDING / PARTIALLY_FULFILLED)
+        // Skip during startup preload before login or when Prescriptions tab is hidden
+        if (context.getAuthService().getCurrentUser() == null || !hasPermission(Route.PHARMACY, Action.WRITE)) {
+            tabs.setBadge(TAB_PRESCRIPTIONS, 0);
+            return;
+        }
         int pendingCount = context.getPharmacyService().getPendingPrescriptions().size();
+        tabs.setBadge(TAB_PRESCRIPTIONS, pendingCount);
+    }
 
-        // Update the little number pill on the "Prescriptions" tab
-        tabs.setBadge("prescriptions", pendingCount);
+    private boolean hasPermission(Route route, Action action) {
+        User current = context.getAuthService().getCurrentUser();
+        return current != null && current.getRole().hasPermission(route, action);
     }
 
     private Window window() {

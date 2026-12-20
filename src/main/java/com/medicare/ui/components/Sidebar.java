@@ -12,6 +12,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class Sidebar extends VBox {
@@ -23,6 +24,7 @@ public class Sidebar extends VBox {
 
     private AppContext context;
     private final Map<Route, Button> navButtons = new EnumMap<>(Route.class);
+    private final Map<String, Label> sectionLabels = new LinkedHashMap<>();
     private Button activeButton;
 
     public Sidebar() {
@@ -32,29 +34,27 @@ public class Sidebar extends VBox {
     public void init(AppContext context) {
         this.context = context;
 
+        String currentSection = "";
         for (Route route : Route.values()) {
             if (route == Route.LOGIN) continue; // LOGIN has no sidebar entry
+
+            String section = route.getSection();
+            if (!section.isEmpty() && !section.equals(currentSection)) {
+                currentSection = section;
+                Label sectionLabel = new Label(section);
+                sectionLabel.getStyleClass().add("nav-section-label");
+                sectionLabels.put(section, sectionLabel);
+                navContainer.getChildren().add(sectionLabel);
+            }
             addNavButton(route);
-        }
-
-        context.getAuthService().subscribe(this::syncCurrentUser);
-        context.getUserService().subscribe(this::syncCurrentUser);
-    }
-
-    private void syncCurrentUser() {
-        User user = context.getAuthService().getCurrentUser();
-        applyPermissions(user);
-        if (user != null) {
-            setUserInfo(user.getUsername(), user.getRole().getName());
-        } else {
-            setUserInfo("", "");
         }
     }
 
     private void addNavButton(Route route) {
         Button button = new Button(route.getTitle());
         if (route.getIcon() != null) {
-            button.setGraphic(route.getIcon().size(16).color(Color.WHITE));
+            button.setGraphic(route.getIcon().size(16).color(Color.web("#94A3B8")));
+            button.setGraphicTextGap(10);
         }
         button.getStyleClass().add("nav-btn");
         button.setOnAction(event -> context.navigate(route));
@@ -68,18 +68,43 @@ public class Sidebar extends VBox {
             activeButton.getStyleClass().remove("nav-btn-active");
         }
 
+        // Reset icon colors then highlight active button
+        for (Map.Entry<Route, Button> entry : navButtons.entrySet()) {
+            if (entry.getKey().getIcon() != null) {
+                boolean isActive = entry.getKey() == route;
+                entry.getValue().setGraphic(
+                        entry.getKey().getIcon().size(16).color(isActive ? Color.WHITE : Color.web("#94A3B8")));
+            }
+        }
+
         activeButton = navButtons.get(route);
         if (activeButton != null) {
             activeButton.getStyleClass().add("nav-btn-active");
         }
     }
 
-    // Shows only routes the current user has READ permission for
+    // Shows only routes the current user has READ permission for (and hides empty sections)
     public void applyPermissions(User user) {
+        Map<String, Boolean> sectionHasVisible = new LinkedHashMap<>();
+        for (String section : sectionLabels.keySet()) {
+            sectionHasVisible.put(section, false);
+        }
+
         for (Map.Entry<Route, Button> entry : navButtons.entrySet()) {
-            boolean allowed = user != null && user.getRole().hasPermission(entry.getKey(), Action.READ);
+            Route route = entry.getKey();
+            boolean allowed = user != null && user.getRole().hasPermission(route, Action.READ);
             entry.getValue().setVisible(allowed);
             entry.getValue().setManaged(allowed);
+
+            if (allowed && !route.getSection().isEmpty()) {
+                sectionHasVisible.put(route.getSection(), true);
+            }
+        }
+
+        for (Map.Entry<String, Label> entry : sectionLabels.entrySet()) {
+            boolean show = Boolean.TRUE.equals(sectionHasVisible.get(entry.getKey()));
+            entry.getValue().setVisible(show);
+            entry.getValue().setManaged(show);
         }
     }
 

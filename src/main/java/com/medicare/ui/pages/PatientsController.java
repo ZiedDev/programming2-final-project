@@ -6,6 +6,7 @@ import com.medicare.Models.Clinical.Patient;
 import com.medicare.Models.Roles.Action;
 import com.medicare.Models.Scheduling.Appointment;
 import com.medicare.Models.Users.User;
+import com.medicare.ui.components.PickerButton;
 import com.medicare.ui.components.TabView;
 import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.components.form.FormBuilder;
@@ -18,7 +19,6 @@ import com.medicare.ui.theme.Accent;
 import com.medicare.ui.theme.AppIcon;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -49,7 +49,7 @@ public class PatientsController extends PageController {
     @FXML
     private TextField searchField;
     @FXML
-    private ComboBox<String> statusFilter;
+    private PickerButton<String> statusFilter;
     @FXML
     private TableView<Patient> patientsTable;
     @FXML
@@ -85,11 +85,11 @@ public class PatientsController extends PageController {
         addPatientButton.setGraphic(AppIcon.ADD.size(16).color(Color.WHITE));
         detailEditButton.setGraphic(AppIcon.EDIT.size(14));
 
-        statusFilter.getItems().setAll(ALL_STATUS, "Active", "Inactive");
-        statusFilter.setValue(ALL_STATUS);
+        statusFilter.setOptions(List.of(ALL_STATUS, "Active", "Inactive"), s -> s);
+        statusFilter.setSelectedValue(ALL_STATUS);
+        statusFilter.setOnSelect(ignored -> applyFilters());
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         Label emptyLabel = new Label("No patients found.");
         emptyLabel.getStyleClass().add("muted-text");
@@ -115,7 +115,7 @@ public class PatientsController extends PageController {
                                 .showIf(p -> !p.isActive() && hasPermission(Route.PATIENTS, Action.UPDATE)),
                         TableBuilder.button("Deactivate", Accent.RED, this::openDeactivateDialog)
                                 .showIf(p -> p.isActive() && hasPermission(Route.PATIENTS, Action.DELETE))))
-                .width(320)
+                .width(330)
                 .scrollable();
 
         // Register onTabLoaded BEFORE init() because init() eagerly loads the first tab
@@ -148,6 +148,7 @@ public class PatientsController extends PageController {
         detailMedicalFileButton.setVisible(canUpdate);
         detailMedicalFileButton.setManaged(canUpdate);
 
+        applyTabPermissions();
         showDirectoryView();
         refreshPatients();
     }
@@ -171,8 +172,9 @@ public class PatientsController extends PageController {
         updateDetailHeader();
         updateDetailBadges();
 
-        if (!TAB_MEDICAL.equals(activeDetailTabId)) {
-            detailTabs.select(TAB_MEDICAL);
+        String defaultTab = isRole("Accountant") ? TAB_INVOICES : TAB_MEDICAL;
+        if (!defaultTab.equals(activeDetailTabId)) {
+            detailTabs.select(defaultTab);
         } else {
             detailTabs.refreshActive();
         }
@@ -218,13 +220,31 @@ public class PatientsController extends PageController {
         if (selectedPatient == null)
             return;
 
-        int appointmentCount = context.getAppointmentService().getAppointmentsByPatient(selectedPatient.getID()).size();
+        int appointmentCount = hasPermission(Route.APPOINTMENTS, Action.READ)
+                ? context.getAppointmentService().getAppointmentsByPatient(selectedPatient.getID()).size()
+                : 0;
         detailTabs.setBadge(TAB_APPOINTMENTS, appointmentCount);
 
         int invoiceCount = hasPermission(Route.BILLING, Action.READ)
                 ? context.getBillingService().getInvoicesByPatientId(selectedPatient.getID()).size()
                 : 0;
         detailTabs.setBadge(TAB_INVOICES, invoiceCount);
+    }
+
+    private void applyTabPermissions() {
+        boolean isAccountant = isRole("Accountant");
+        boolean isPharmacist = isRole("Pharmacist");
+
+        detailTabs.setTabVisible(TAB_MEDICAL, !isAccountant);
+        detailTabs.setTabVisible(TAB_APPOINTMENTS,
+                !isAccountant && !isPharmacist && hasPermission(Route.APPOINTMENTS, Action.READ));
+        detailTabs.setTabVisible(TAB_INVOICES,
+                !isPharmacist && hasPermission(Route.BILLING, Action.READ));
+    }
+
+    private boolean isRole(String roleName) {
+        User current = context.getAuthService().getCurrentUser();
+        return current != null && current.getRole().getName().equalsIgnoreCase(roleName);
     }
 
     // Dialog actions
@@ -348,7 +368,7 @@ public class PatientsController extends PageController {
 
     private void applyFilters() {
         String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String status = statusFilter.getValue();
+        String status = statusFilter.getSelectedValue();
 
         List<Patient> matches = allPatients.stream()
                 .filter(p -> query.isEmpty()
@@ -380,12 +400,14 @@ public class PatientsController extends PageController {
                 .map(dt -> dt.toLocalDate())
                 .max(Comparator.naturalOrder());
 
-        Optional<LocalDate> latestAppointment = context.getAppointmentService()
-                .getAppointmentsByPatient(patient.getID()).stream()
-                .map(Appointment::getDateTime)
-                .filter(dt -> dt != null)
-                .map(dt -> dt.toLocalDate())
-                .max(Comparator.naturalOrder());
+        Optional<LocalDate> latestAppointment = hasPermission(Route.APPOINTMENTS, Action.READ)
+                ? context.getAppointmentService()
+                        .getAppointmentsByPatient(patient.getID()).stream()
+                        .map(Appointment::getDateTime)
+                        .filter(dt -> dt != null)
+                        .map(dt -> dt.toLocalDate())
+                        .max(Comparator.naturalOrder())
+                : Optional.empty();
 
         LocalDate latest = latestConsultation.orElse(latestAppointment.orElse(null));
         if (latest == null)

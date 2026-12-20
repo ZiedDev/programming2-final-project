@@ -4,7 +4,6 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox styleClass="card"
@@ -13,19 +12,20 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.medicare.ui.pages.DoctorsController">
 
-    <HBox alignment="CENTER_LEFT" styleClass="page-header">
-        <VBox spacing="2">
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-header">
+        <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
             <Label text="Doctors &amp; Departments" styleClass="page-title"/>
-            <Label text="Manage medical staff, specialties, working schedules, and hospital departments" styleClass="muted-text"/>
+            <Label text="Manage medical staff, specialties, working schedules, and hospital departments" styleClass="muted-text" wrapText="true"/>
         </VBox>
-        <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="addDoctorButton"
                 text="Add Doctor"
                 styleClass="primary-button"
+                minWidth="-Infinity"
                 onAction="#handleAddDoctor"/>
         <Button fx:id="addDepartmentButton"
                 text="Add Department"
                 styleClass="primary-button"
+                minWidth="-Infinity"
                 onAction="#handleAddDepartment"
                 visible="false"
                 managed="false"/>

@@ -203,8 +203,32 @@
 .form-dialog {
     -fx-background-color: -bg-surface;
     -fx-padding: 22 24;
-    -fx-min-width: 360px;
-    -fx-max-width: 420px;
+    -fx-min-width: 390px;
+    -fx-max-width: 480px;
+}
+
+/* Shared DatePicker styling (used both in pages and modal dialogs) */
+.date-picker {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 1 2;
+}
+
+.date-picker:focused {
+    -fx-border-color: -accent;
+}
+
+.date-picker .text-field {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+    -fx-padding: 5 8;
+}
+
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
 }
 
 .form-label {
@@ -519,4 +543,126 @@
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: #15803D;
+}
+
+/* Shared PickerButton + ContextMenu */
+.picker-button {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -text-primary;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 7 12;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.picker-button:hover {
+    -fx-border-color: #CBD5E1;
+    -fx-background-color: #F8FAFC;
+}
+
+.picker-button:focused {
+    -fx-border-color: -accent;
+}
+
+.picker-button:disabled {
+    -fx-opacity: 0.7;
+    -fx-background-color: -bg-canvas;
+}
+
+.picker-popup {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.picker-popup > .viewport {
+    -fx-background-color: transparent;
+}
+
+.picker-options {
+    -fx-background-color: -bg-surface;
+    -fx-padding: 4;
+}
+
+.picker-option {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-primary;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 7 10;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.picker-option:hover {
+    -fx-background-color: #F1F5F9;
+}
+
+.picker-option-selected,
+.picker-option-selected:hover {
+    -fx-background-color: rgba(13, 148, 136, 0.12);
+    -fx-text-fill: -accent-hover;
+    -fx-font-weight: bold;
+}
+
+.picker-empty-label {
+    -fx-text-fill: -text-muted;
+    -fx-padding: 8 10;
+}
+
+.context-menu {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 4;
+}
+
+.menu-item {
+    -fx-background-radius: 6;
+    -fx-padding: 6 12;
+}
+
+.menu-item:focused {
+    -fx-background-color: rgba(13, 148, 136, 0.12);
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: -accent-hover;
+}
+
+/* Sign In */
+.login-card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 32 30;
+}
+
+.login-icon-circle {
+    -fx-background-color: rgba(13, 148, 136, 0.12);
+    -fx-background-radius: 999;
+    -fx-min-width: 56px;
+    -fx-min-height: 56px;
+    -fx-max-width: 56px;
+    -fx-max-height: 56px;
+}
+
+.login-brand-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.login-error-box {
+    -fx-background-color: -danger-soft;
+    -fx-text-fill: -danger;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 9 12;
 }

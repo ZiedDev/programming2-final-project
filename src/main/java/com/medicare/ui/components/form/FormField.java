@@ -1,8 +1,8 @@
 package com.medicare.ui.components.form;
 
+import com.medicare.ui.components.PickerButton;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -206,15 +206,15 @@ public class FormField {
                 yield ta;
             }
             case CHOICE -> {
-                ComboBox<String> cb = new ComboBox<>();
-                if (options != null) cb.getItems().setAll(options);
-                if (initialValue != null) cb.setValue(initialValue.toString());
-                if (placeholder != null) cb.setPromptText(placeholder);
-                cb.setDisable(readOnly);
+                PickerButton<String> picker = new PickerButton<>();
+                picker.setPlaceholder(placeholder != null ? placeholder : "Select...");
+                picker.setOptions(options, value -> value == null ? "" : value);
+                if (initialValue != null) picker.setSelectedValue(initialValue.toString());
+                picker.setDisable(readOnly);
                 if (onChange != null) {
-                    cb.valueProperty().addListener((obs, oldVal, newVal) -> onChange.accept(newVal));
+                    picker.setOnSelect(onChange);
                 }
-                yield cb;
+                yield picker;
             }
             case DATE -> {
                 DatePicker dp = new DatePicker();
@@ -258,7 +258,7 @@ public class FormField {
         return switch (type) {
             case TEXT, NUMBER, TEXTAREA -> ((TextInputControl) control).getText().trim();
             case PASSWORD -> ((PasswordField) control).getText(); // keep password spaces intact
-            case CHOICE -> ((ComboBox<String>) control).getValue();
+            case CHOICE -> ((PickerButton<String>) control).getSelectedValue();
             case DATE -> ((DatePicker) control).getValue();
             case CHECKBOX -> ((CheckBox) control).isSelected();
             case MULTI_CHOICE -> pillButtons.stream()

@@ -5,6 +5,7 @@ import com.medicare.Models.Scheduling.Department;
 import com.medicare.Models.Scheduling.Doctor;
 import com.medicare.Models.Scheduling.WorkingSchedule;
 import com.medicare.Models.Users.User;
+import com.medicare.ui.components.PickerButton;
 import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.components.form.FormBuilder;
 import com.medicare.ui.components.form.FormField;
@@ -13,7 +14,6 @@ import com.medicare.ui.core.PageController;
 import com.medicare.ui.core.Route;
 import com.medicare.ui.theme.Accent;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -45,8 +45,8 @@ public class DoctorsTabController extends PageController {
     );
 
     @FXML private TextField searchField;
-    @FXML private ComboBox<String> departmentFilter;
-    @FXML private ComboBox<String> statusFilter;
+    @FXML private PickerButton<String> departmentFilter;
+    @FXML private PickerButton<String> statusFilter;
     @FXML private TableView<Doctor> doctorsTable;
     @FXML private Label countLabel;
 
@@ -57,12 +57,14 @@ public class DoctorsTabController extends PageController {
     public void onInit(AppContext context) {
         super.onInit(context);
 
-        statusFilter.getItems().setAll(ALL_STATUS, "Active", "Inactive");
-        statusFilter.setValue(ALL_STATUS);
+        statusFilter.setOptions(List.of(ALL_STATUS, "Active", "Inactive"), s -> s);
+        statusFilter.setSelectedValue(ALL_STATUS);
+        statusFilter.setOnSelect(ignored -> applyFilters());
+
+        departmentFilter.setPlaceholder(ALL_DEPARTMENTS);
+        departmentFilter.setOnSelect(ignored -> applyFilters());
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        departmentFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         Label emptyLabel = new Label("No doctors found.");
         emptyLabel.getStyleClass().add("muted-text");
@@ -99,9 +101,8 @@ public class DoctorsTabController extends PageController {
     }
 
     public void filterByDepartment(String departmentName) {
-        if (departmentFilter.getItems().contains(departmentName)) {
-            departmentFilter.setValue(departmentName);
-        }
+        departmentFilter.setSelectedValue(departmentName);
+        applyFilters();
     }
 
     // Dialog actions
@@ -186,14 +187,15 @@ public class DoctorsTabController extends PageController {
     private void refreshDoctors() {
         allDoctors = context.getDoctorService().getDoctors();
 
-        String previousDepartment = departmentFilter.getValue();
-        List<String> departmentNames = context.getDoctorService().getDepartments().stream()
+        String previousDepartment = departmentFilter.getSelectedValue();
+        List<String> departmentOptions = new ArrayList<>();
+        departmentOptions.add(ALL_DEPARTMENTS);
+        departmentOptions.addAll(context.getDoctorService().getDepartments().stream()
                 .map(Department::getName)
-                .toList();
-        departmentFilter.getItems().setAll(ALL_DEPARTMENTS);
-        departmentFilter.getItems().addAll(departmentNames);
-        departmentFilter.setValue(
-                departmentFilter.getItems().contains(previousDepartment) ? previousDepartment : ALL_DEPARTMENTS
+                .toList());
+        departmentFilter.setOptions(departmentOptions, s -> s);
+        departmentFilter.setSelectedValue(
+                departmentOptions.contains(previousDepartment) ? previousDepartment : ALL_DEPARTMENTS
         );
 
         applyFilters();
@@ -201,8 +203,8 @@ public class DoctorsTabController extends PageController {
 
     private void applyFilters() {
         String searchText = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String selectedDepartment = departmentFilter.getValue();
-        String selectedStatus = statusFilter.getValue();
+        String selectedDepartment = departmentFilter.getSelectedValue();
+        String selectedStatus = statusFilter.getSelectedValue();
 
         List<Doctor> matches = allDoctors.stream()
                 .filter(doctor -> searchText.isEmpty()

@@ -5,6 +5,7 @@ import com.medicare.Models.Scheduling.Doctor;
 import com.medicare.Models.Users.User;
 import com.medicare.ui.core.AppContext;
 import com.medicare.ui.core.PageController;
+import com.medicare.ui.components.PickerButton;
 import com.medicare.ui.components.TableBuilder;
 import com.medicare.ui.components.form.FormBuilder;
 import com.medicare.ui.components.form.FormField;
@@ -12,7 +13,6 @@ import com.medicare.ui.theme.Accent;
 import com.medicare.ui.theme.AppIcon;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
@@ -27,8 +27,8 @@ public class UsersController extends PageController {
 
     @FXML private Button addUserButton;
     @FXML private TextField searchField;
-    @FXML private ComboBox<String> roleFilter;
-    @FXML private ComboBox<String> statusFilter;
+    @FXML private PickerButton<String> roleFilter;
+    @FXML private PickerButton<String> statusFilter;
     @FXML private TableView<User> usersTable;
 
     private List<User> allUsers = List.of();
@@ -41,12 +41,14 @@ public class UsersController extends PageController {
         // One-time setup: icons, filters, and table columns
         addUserButton.setGraphic(AppIcon.ADD.size(16).color(Color.WHITE));
 
-        statusFilter.getItems().setAll(ALL_STATUS, "Active", "Inactive");
-        statusFilter.setValue(ALL_STATUS);
+        statusFilter.setOptions(List.of(ALL_STATUS, "Active", "Inactive"), s -> s);
+        statusFilter.setSelectedValue(ALL_STATUS);
+        statusFilter.setOnSelect(ignored -> applyFilters());
+
+        roleFilter.setPlaceholder(ALL_ROLES);
+        roleFilter.setOnSelect(ignored -> applyFilters());
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        roleFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
-        statusFilter.valueProperty().addListener((obs, oldVal, newVal) -> applyFilters());
 
         TableBuilder.create(usersTable)
                 .column("Username", this::formatUsername).width(150)
@@ -71,10 +73,12 @@ public class UsersController extends PageController {
         context.getUserService().subscribe(onShowObserver);
 
         // Refresh role options and users on every visit or user change
-        String previousRole = roleFilter.getValue();
-        roleFilter.getItems().setAll(ALL_ROLES);
-        roleFilter.getItems().addAll(context.getUserService().getRoles());
-        roleFilter.setValue(roleFilter.getItems().contains(previousRole) ? previousRole : ALL_ROLES);
+        String previousRole = roleFilter.getSelectedValue();
+        List<String> roleOptions = new ArrayList<>();
+        roleOptions.add(ALL_ROLES);
+        roleOptions.addAll(context.getUserService().getRoles());
+        roleFilter.setOptions(roleOptions, s -> s);
+        roleFilter.setSelectedValue(roleOptions.contains(previousRole) ? previousRole : ALL_ROLES);
 
         refreshUsers();
     }
@@ -210,8 +214,8 @@ public class UsersController extends PageController {
 
     private void applyFilters() {
         String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
-        String role = roleFilter.getValue();
-        String status = statusFilter.getValue();
+        String role = roleFilter.getSelectedValue();
+        String status = statusFilter.getSelectedValue();
 
         List<User> matches = allUsers.stream()
                 .filter(user -> query.isEmpty() || user.getUsername().toLowerCase().contains(query))

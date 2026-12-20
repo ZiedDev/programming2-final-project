@@ -8,6 +8,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -59,6 +60,10 @@ public final class FormBuilder {
             fields.add(field);
 
             Node node = field.buildNode();
+            if (node instanceof Region region) {
+                region.setPrefWidth(0);
+                region.setMaxWidth(Double.MAX_VALUE);
+            }
             HBox.setHgrow(node, Priority.ALWAYS);
 
             row.getChildren().add(node);
